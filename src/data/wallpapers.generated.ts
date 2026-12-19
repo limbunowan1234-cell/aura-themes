@@ -2598,6 +2598,656 @@ export const WALLPAPER_META: WallpaperMeta[] = [
     "height": 2556,
     "createdAt": "2026-08-21",
     "popularity": 70
+  },
+  {
+    "dominantColor": "#202024",
+    "palette": [
+      "#202024",
+      "#1d1c20",
+      "#121215",
+      "#18181b",
+      "#161518"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "gilded-arch",
+    "title": "Gilded Arch",
+    "category": "luxury",
+    "tags": [
+      "dark",
+      "luxury",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-08-19",
+    "popularity": 72
+  },
+  {
+    "dominantColor": "#17171a",
+    "palette": [
+      "#17171a",
+      "#121215",
+      "#1f1f23",
+      "#1a191d",
+      "#1d1c20"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "gold-orbit",
+    "title": "Gold Orbit",
+    "category": "luxury",
+    "tags": [
+      "dark",
+      "luxury",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-09-17",
+    "popularity": 88
+  },
+  {
+    "dominantColor": "#1b0e38",
+    "palette": [
+      "#1b0e38",
+      "#2a114d",
+      "#331652",
+      "#782f8a",
+      "#57177d"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "violet-glass",
+    "title": "Violet Glass",
+    "category": "abstract",
+    "tags": [
+      "dark",
+      "violet",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-09-01",
+    "popularity": 44
+  },
+  {
+    "dominantColor": "#27144d",
+    "palette": [
+      "#27144d",
+      "#1f1040",
+      "#1a0e37",
+      "#2e1756",
+      "#231147"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "violet-halo",
+    "title": "Violet Halo",
+    "category": "abstract",
+    "tags": [
+      "dark",
+      "violet",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-08-18",
+    "popularity": 43
+  },
+  {
+    "dominantColor": "#dcd6cd",
+    "palette": [
+      "#dcd6cd",
+      "#f0ede9",
+      "#ebe9e5",
+      "#f2f0ec",
+      "#d0cac1"
+    ],
+    "tone": "light",
+    "clockFriendly": true,
+    "id": "stacked-stones",
+    "title": "Stacked Stones",
+    "category": "minimal",
+    "tags": [
+      "light",
+      "minimal",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-09-06",
+    "popularity": 54
+  },
+  {
+    "dominantColor": "#dcd6cd",
+    "palette": [
+      "#dcd6cd",
+      "#edeae6",
+      "#f0ede9",
+      "#f2f0ec",
+      "#e9e6e2"
+    ],
+    "tone": "light",
+    "clockFriendly": true,
+    "id": "clay-sun",
+    "title": "Clay Sun",
+    "category": "minimal",
+    "tags": [
+      "light",
+      "minimal",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-10-19",
+    "popularity": 86
+  },
+  {
+    "dominantColor": "#130f23",
+    "palette": [
+      "#130f23",
+      "#38235a",
+      "#1d1533",
+      "#2f173f",
+      "#62418c"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "ringed-world",
+    "title": "Ringed World",
+    "category": "space",
+    "tags": [
+      "dark",
+      "space",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-08-24",
+    "popularity": 97
+  },
+  {
+    "dominantColor": "#140f24",
+    "palette": [
+      "#140f24",
+      "#423863",
+      "#584c7f",
+      "#2c2245",
+      "#1e1733"
+    ],
+    "tone": "dark",
+    "clockFriendly": false,
+    "id": "milky-band",
+    "title": "Milky Band",
+    "category": "space",
+    "tags": [
+      "dark",
+      "space",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-10-04",
+    "popularity": 86
+  },
+  {
+    "dominantColor": "#1898c7",
+    "palette": [
+      "#1898c7",
+      "#7cbce0",
+      "#d6ecf8",
+      "#22bbda",
+      "#88d5ec"
+    ],
+    "tone": "light",
+    "clockFriendly": false,
+    "id": "lagoon-light",
+    "title": "Lagoon Light",
+    "category": "ocean",
+    "tags": [
+      "light",
+      "blue",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-08-18",
+    "popularity": 43
+  },
+  {
+    "dominantColor": "#0a3662",
+    "palette": [
+      "#0a3662",
+      "#266e9c",
+      "#3591c0",
+      "#5ab9d9",
+      "#4f9bc3"
+    ],
+    "tone": "light",
+    "clockFriendly": true,
+    "id": "below-the-surface",
+    "title": "Below the Surface",
+    "category": "ocean",
+    "tags": [
+      "light",
+      "blue",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-09-16",
+    "popularity": 44
+  },
+  {
+    "dominantColor": "#1a0b2e",
+    "palette": [
+      "#1a0b2e",
+      "#29104f",
+      "#681a54",
+      "#2d0c35",
+      "#521140"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "neon-horizon",
+    "title": "Neon Horizon",
+    "category": "retro",
+    "tags": [
+      "dark",
+      "retro",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-09-20",
+    "popularity": 70
+  },
+  {
+    "dominantColor": "#1a0b31",
+    "palette": [
+      "#1a0b31",
+      "#2b1155",
+      "#581349",
+      "#8b2e6e",
+      "#300d39"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "sunset-grid",
+    "title": "Sunset Grid",
+    "category": "retro",
+    "tags": [
+      "dark",
+      "retro",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-10-08",
+    "popularity": 82
+  },
+  {
+    "dominantColor": "#d3defa",
+    "palette": [
+      "#d3defa",
+      "#ddccfb",
+      "#faf7fa",
+      "#efccfc",
+      "#f8d3fc"
+    ],
+    "tone": "light",
+    "clockFriendly": true,
+    "id": "cotton-sky",
+    "title": "Cotton Sky",
+    "category": "cute",
+    "tags": [
+      "light",
+      "pastel",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-09-25",
+    "popularity": 50
+  },
+  {
+    "dominantColor": "#cdb9fc",
+    "palette": [
+      "#cdb9fc",
+      "#edcbfc",
+      "#f7d2fc",
+      "#e0c3fc",
+      "#d9c0fc"
+    ],
+    "tone": "light",
+    "clockFriendly": true,
+    "id": "lilac-moon",
+    "title": "Lilac Moon",
+    "category": "cute",
+    "tags": [
+      "light",
+      "pastel",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-08-28",
+    "popularity": 63
+  },
+  {
+    "dominantColor": "#302345",
+    "palette": [
+      "#302345",
+      "#473764",
+      "#855472",
+      "#684872",
+      "#ad6982"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "himalayan-gold",
+    "title": "Himalayan Gold",
+    "category": "mountains",
+    "tags": [
+      "dark",
+      "nature",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-08-25",
+    "popularity": 66
+  },
+  {
+    "dominantColor": "#302345",
+    "palette": [
+      "#302345",
+      "#2d2d5b",
+      "#1c1a38",
+      "#b46f83",
+      "#25254f"
+    ],
+    "tone": "dark",
+    "clockFriendly": false,
+    "id": "moonlit-ridges",
+    "title": "Moonlit Ridges",
+    "category": "mountains",
+    "tags": [
+      "dark",
+      "nature",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-10-03",
+    "popularity": 57
+  },
+  {
+    "dominantColor": "#0e0d11",
+    "palette": [
+      "#0e0d11",
+      "#0b0b0d",
+      "#0d0c0f",
+      "#0a0a0b",
+      "#1d1e27"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "electric-ribbons",
+    "title": "Electric Ribbons",
+    "category": "amoled",
+    "tags": [
+      "dark",
+      "amoled",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-09-27",
+    "popularity": 93
+  },
+  {
+    "dominantColor": "#0d0d10",
+    "palette": [
+      "#0d0d10",
+      "#0b0b0d",
+      "#0c0c0f",
+      "#0a0a0b",
+      "#190f16"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "neon-halo",
+    "title": "Neon Halo",
+    "category": "amoled",
+    "tags": [
+      "dark",
+      "amoled",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-08-27",
+    "popularity": 64
+  },
+  {
+    "dominantColor": "#141414",
+    "palette": [
+      "#141414",
+      "#26262a",
+      "#2d2d31",
+      "#464648",
+      "#5d5d60"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "ink-ranges",
+    "title": "Ink Ranges",
+    "category": "dark",
+    "tags": [
+      "dark",
+      "minimal",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-08-15",
+    "popularity": 46
+  },
+  {
+    "dominantColor": "#1a1a1c",
+    "palette": [
+      "#1a1a1c",
+      "#1d1d20",
+      "#222225",
+      "#1f1f22",
+      "#161618"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "one-fine-line",
+    "title": "One Fine Line",
+    "category": "dark",
+    "tags": [
+      "dark",
+      "minimal",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-09-20",
+    "popularity": 55
+  },
+  {
+    "dominantColor": "#1d1423",
+    "palette": [
+      "#1d1423",
+      "#884e30",
+      "#7b3c21",
+      "#53281d",
+      "#2a1923"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "amber-moonrise",
+    "title": "Amber Moonrise",
+    "category": "seasonal",
+    "tags": [
+      "dark",
+      "seasonal",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-10-04",
+    "popularity": 41
+  },
+  {
+    "dominantColor": "#1d1424",
+    "palette": [
+      "#1d1424",
+      "#301a22",
+      "#804124",
+      "#6b321d",
+      "#4b2621"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "amber-fall",
+    "title": "Amber Fall",
+    "category": "seasonal",
+    "tags": [
+      "dark",
+      "seasonal",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-10-06",
+    "popularity": 84
+  },
+  {
+    "dominantColor": "#1e3459",
+    "palette": [
+      "#1e3459",
+      "#1b2045",
+      "#1f2c56",
+      "#192d4b",
+      "#2e475d"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "circuit-bloom",
+    "title": "Circuit Bloom",
+    "category": "abstract",
+    "tags": [
+      "dark",
+      "cyber",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-09-10",
+    "popularity": 65
+  },
+  {
+    "dominantColor": "#1e335a",
+    "palette": [
+      "#1e335a",
+      "#1a2a4b",
+      "#1b1f44",
+      "#1c3055",
+      "#1e2b56"
+    ],
+    "tone": "dark",
+    "clockFriendly": true,
+    "id": "core-chip",
+    "title": "Core Chip",
+    "category": "abstract",
+    "tags": [
+      "dark",
+      "cyber",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-10-19",
+    "popularity": 71
+  },
+  {
+    "dominantColor": "#285635",
+    "palette": [
+      "#285635",
+      "#e5ebda",
+      "#91af93",
+      "#ebeede",
+      "#6b8f71"
+    ],
+    "tone": "light",
+    "clockFriendly": true,
+    "id": "darjeeling-terraces",
+    "title": "Darjeeling Terraces",
+    "category": "nature",
+    "tags": [
+      "light",
+      "nature",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-10-06",
+    "popularity": 84
+  },
+  {
+    "dominantColor": "#315d3d",
+    "palette": [
+      "#315d3d",
+      "#aacbad",
+      "#c3d9c1",
+      "#b7d2b7",
+      "#d0e0ca"
+    ],
+    "tone": "light",
+    "clockFriendly": true,
+    "id": "monsoon-mist",
+    "title": "Monsoon Mist",
+    "category": "nature",
+    "tags": [
+      "light",
+      "nature",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-08-21",
+    "popularity": 55
   }
 ];
 
@@ -2710,6 +3360,32 @@ export const WALLPAPER_FULL: Record<string, number> = {
   'smoke': require('../../assets/wallpapers/full/smoke.jpg'),
   'ink-coast': require('../../assets/wallpapers/full/ink-coast.jpg'),
   'ink-coast-night': require('../../assets/wallpapers/full/ink-coast-night.jpg'),
+  'gilded-arch': require('../../assets/wallpapers/full/gilded-arch.jpg'),
+  'gold-orbit': require('../../assets/wallpapers/full/gold-orbit.jpg'),
+  'violet-glass': require('../../assets/wallpapers/full/violet-glass.jpg'),
+  'violet-halo': require('../../assets/wallpapers/full/violet-halo.jpg'),
+  'stacked-stones': require('../../assets/wallpapers/full/stacked-stones.jpg'),
+  'clay-sun': require('../../assets/wallpapers/full/clay-sun.jpg'),
+  'ringed-world': require('../../assets/wallpapers/full/ringed-world.jpg'),
+  'milky-band': require('../../assets/wallpapers/full/milky-band.jpg'),
+  'lagoon-light': require('../../assets/wallpapers/full/lagoon-light.jpg'),
+  'below-the-surface': require('../../assets/wallpapers/full/below-the-surface.jpg'),
+  'neon-horizon': require('../../assets/wallpapers/full/neon-horizon.jpg'),
+  'sunset-grid': require('../../assets/wallpapers/full/sunset-grid.jpg'),
+  'cotton-sky': require('../../assets/wallpapers/full/cotton-sky.jpg'),
+  'lilac-moon': require('../../assets/wallpapers/full/lilac-moon.jpg'),
+  'himalayan-gold': require('../../assets/wallpapers/full/himalayan-gold.jpg'),
+  'moonlit-ridges': require('../../assets/wallpapers/full/moonlit-ridges.jpg'),
+  'electric-ribbons': require('../../assets/wallpapers/full/electric-ribbons.jpg'),
+  'neon-halo': require('../../assets/wallpapers/full/neon-halo.jpg'),
+  'ink-ranges': require('../../assets/wallpapers/full/ink-ranges.jpg'),
+  'one-fine-line': require('../../assets/wallpapers/full/one-fine-line.jpg'),
+  'amber-moonrise': require('../../assets/wallpapers/full/amber-moonrise.jpg'),
+  'amber-fall': require('../../assets/wallpapers/full/amber-fall.jpg'),
+  'circuit-bloom': require('../../assets/wallpapers/full/circuit-bloom.jpg'),
+  'core-chip': require('../../assets/wallpapers/full/core-chip.jpg'),
+  'darjeeling-terraces': require('../../assets/wallpapers/full/darjeeling-terraces.jpg'),
+  'monsoon-mist': require('../../assets/wallpapers/full/monsoon-mist.jpg'),
 };
 
 export const WALLPAPER_THUMB: Record<string, number> = {
@@ -2821,4 +3497,30 @@ export const WALLPAPER_THUMB: Record<string, number> = {
   'smoke': require('../../assets/wallpapers/thumb/smoke.jpg'),
   'ink-coast': require('../../assets/wallpapers/thumb/ink-coast.jpg'),
   'ink-coast-night': require('../../assets/wallpapers/thumb/ink-coast-night.jpg'),
+  'gilded-arch': require('../../assets/wallpapers/thumb/gilded-arch.jpg'),
+  'gold-orbit': require('../../assets/wallpapers/thumb/gold-orbit.jpg'),
+  'violet-glass': require('../../assets/wallpapers/thumb/violet-glass.jpg'),
+  'violet-halo': require('../../assets/wallpapers/thumb/violet-halo.jpg'),
+  'stacked-stones': require('../../assets/wallpapers/thumb/stacked-stones.jpg'),
+  'clay-sun': require('../../assets/wallpapers/thumb/clay-sun.jpg'),
+  'ringed-world': require('../../assets/wallpapers/thumb/ringed-world.jpg'),
+  'milky-band': require('../../assets/wallpapers/thumb/milky-band.jpg'),
+  'lagoon-light': require('../../assets/wallpapers/thumb/lagoon-light.jpg'),
+  'below-the-surface': require('../../assets/wallpapers/thumb/below-the-surface.jpg'),
+  'neon-horizon': require('../../assets/wallpapers/thumb/neon-horizon.jpg'),
+  'sunset-grid': require('../../assets/wallpapers/thumb/sunset-grid.jpg'),
+  'cotton-sky': require('../../assets/wallpapers/thumb/cotton-sky.jpg'),
+  'lilac-moon': require('../../assets/wallpapers/thumb/lilac-moon.jpg'),
+  'himalayan-gold': require('../../assets/wallpapers/thumb/himalayan-gold.jpg'),
+  'moonlit-ridges': require('../../assets/wallpapers/thumb/moonlit-ridges.jpg'),
+  'electric-ribbons': require('../../assets/wallpapers/thumb/electric-ribbons.jpg'),
+  'neon-halo': require('../../assets/wallpapers/thumb/neon-halo.jpg'),
+  'ink-ranges': require('../../assets/wallpapers/thumb/ink-ranges.jpg'),
+  'one-fine-line': require('../../assets/wallpapers/thumb/one-fine-line.jpg'),
+  'amber-moonrise': require('../../assets/wallpapers/thumb/amber-moonrise.jpg'),
+  'amber-fall': require('../../assets/wallpapers/thumb/amber-fall.jpg'),
+  'circuit-bloom': require('../../assets/wallpapers/thumb/circuit-bloom.jpg'),
+  'core-chip': require('../../assets/wallpapers/thumb/core-chip.jpg'),
+  'darjeeling-terraces': require('../../assets/wallpapers/thumb/darjeeling-terraces.jpg'),
+  'monsoon-mist': require('../../assets/wallpapers/thumb/monsoon-mist.jpg'),
 };

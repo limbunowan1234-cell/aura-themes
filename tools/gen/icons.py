@@ -167,7 +167,13 @@ def luxe(theme, glyph_name):
     ring = np.exp(-((rd - 0.405) / 0.0075) ** 2)
     halo = np.exp(-((rd - 0.405) / 0.03) ** 2) * 0.18
     light = np.clip(1.15 - (xx + yy) * 0.75, 0.35, 1.0)
-    gold_hi, gold_lo = np.array([243, 227, 181], np.float32), np.array([143, 118, 71], np.float32)
+    if theme["id"] in ("ink-coast", "midnight-luxury"):
+        gold_hi, gold_lo = np.array([243, 227, 181], np.float32), np.array([143, 118, 71], np.float32)
+    else:
+        acc = hx(theme["accent"])
+        gold_hi = np.array(with_lightness(acc, 0.82), np.float32)
+        gold_lo = np.array(with_lightness(acc, 0.4), np.float32)
+    lightbg = sum(hx(st["bg"][0])) / 765 > 0.6
     gold = gold_hi * light[..., None] + gold_lo * (1 - light[..., None])
     a = np.clip(ring + halo, 0, 1)[..., None]
     out = bg * (1 - a) + gold * a
@@ -178,7 +184,7 @@ def luxe(theme, glyph_name):
     off = (S - mask.size[0]) // 2
     m.paste(mask, (off, off))
     shadow = np.asarray(m.filter(ImageFilter.GaussianBlur(5)), np.float32) / 255
-    shadow = np.roll(shadow, 5, axis=0)[..., None] * 0.75
+    shadow = np.roll(shadow, 5, axis=0)[..., None] * (0.28 if lightbg else 0.75)
     out = out * (1 - shadow)
     g = np.asarray(m, np.float32)[..., None] / 255
     top, bot = np.array(hx(st["glyph"]), np.float32), np.array(hx(st["glyph"]), np.float32) * 0.82
@@ -186,7 +192,7 @@ def luxe(theme, glyph_name):
     fill = top * (1 - t) + bot * t
     out = out * (1 - g) + fill * g
     # glass sheen across the upper half
-    sheen = np.exp(-(((yy - 0.08) / 0.22) ** 2)) * np.clip(1 - np.abs(xx - 0.5) * 1.6, 0, 1) * 16
+    sheen = np.exp(-(((yy - 0.08) / 0.22) ** 2)) * np.clip(1 - np.abs(xx - 0.5) * 1.6, 0, 1) * (8 if lightbg else 16)
     out = out + sheen[..., None]
     out = out + rng.normal(0, 2.2, (S, S, 1)).astype(np.float32)
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
