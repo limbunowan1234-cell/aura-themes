@@ -14,6 +14,7 @@ import {
   PanResponder,
   Pressable,
   ScrollView,
+  FlatList,
   SectionList,
   StyleSheet,
   Text,
@@ -21,6 +22,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useFonts } from 'expo-font';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as L from '../../modules/aura-launcher';
 import { getTheme, THEMES } from '../data/catalog';
@@ -30,7 +32,9 @@ import { appKey, DEMO_APPS, filterApps, homeClock, launcherLook, sections, type 
 import { setWallpaperAndroid } from '../lib/actions';
 import { setWallpaperAsync } from '../../modules/aura-wallpaper';
 import { pickHomePhoto, removeHomePhoto } from '../launcher/photo';
+import { HomeFace } from '../launcher/HomeFace';
 import { AppTile, GestureGuide, Hairline, SERIF, SheetRow } from '../launcher/parts';
+import { DESIGNS, FAV_MAX, FONT_FILES, FONTS, fontPack } from '../launcher/style';
 import { useStore } from '../store/store';
 
 const RAIL_W = 86;
@@ -51,6 +55,8 @@ export default function AuraHome() {
   const theme = getTheme(prefs.theme) ?? THEMES[0];
   const look = launcherLook(theme, prefs.photo ? { ink: prefs.photoInk } : undefined);
   const { width: W, height: H } = useWindowDimensions();
+  const [fontsReady] = useFonts(FONT_FILES);
+  const font = fontsReady ? fontPack(prefs.font) : FONTS[0];
   const insets = useSafeAreaInsets();
 
   const [apps, setApps] = useState<LaunchableApp[]>(loadApps);
@@ -194,6 +200,23 @@ export default function AuraHome() {
     setLauncher({ pinned: on ? prefs.pinned.filter((x) => x !== k) : [...prefs.pinned, k].slice(-RAIL_MAX) });
     setActionsFor(null);
   };
+  const favorites = prefs.favorites.map((k) => apps.find((a) => appKey(a) === k)).filter((a): a is LaunchableApp => !!a);
+  const toggleFav = (a: LaunchableApp) => {
+    const k = appKey(a);
+    const on = prefs.favorites.includes(k);
+    if (!on && prefs.favorites.length >= FAV_MAX) return;
+    setLauncher({ favorites: on ? prefs.favorites.filter((x) => x !== k) : [...prefs.favorites, k] });
+    setActionsFor(null);
+  };
+  const openSettings = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    setIsHome(L.isDefaultHome());
+    setPanel('settings');
+  };
+  const holdApp = (a: LaunchableApp) => {
+    tick();
+    setActionsFor(a);
+  };
   const toggleHide = (a: LaunchableApp) => {
     const k = appKey(a);
     const on = prefs.hidden.includes(k);
@@ -201,12 +224,7 @@ export default function AuraHome() {
     setActionsFor(null);
   };
 
-  // Editorial home layout.
   const clock = homeClock(now);
-  const top = insets.top + 26;
-  const bottom = insets.bottom + 26;
-  const span = H - top - bottom;
-  const fs = Math.min(W * 0.27, span / (clock.weekday.length * 0.66));
   const wallpaper = prefs.photo ? { uri: prefs.photo } : WALLPAPER_FULL[theme.homeWallpaper];
   const matchLockScreen = async () => {
     setLockState('busy');
@@ -237,49 +255,26 @@ export default function AuraHome() {
         <View style={[StyleSheet.absoluteFill, { backgroundColor: prefs.photoInk === 'dark' ? 'rgba(255,250,245,0.10)' : 'rgba(8,4,5,0.18)' }]} pointerEvents="none" />
       ) : null}
 
-      {/* Weekday, rotated, reading upwards along the left edge. Hold for settings. */}
-      <Pressable
-        onLongPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
-          setIsHome(L.isDefaultHome());
-          setPanel('settings');
-        }}
-        delayLongPress={550}
-        accessibilityLabel={`${clock.weekday}. Hold for Aura Home settings`}
-        style={{
-          position: 'absolute',
-          width: span,
-          height: fs * 1.05,
-          left: insets.left + 4 + fs * 0.52 - span / 2,
-          top: top + span / 2 - (fs * 1.05) / 2,
-          transform: [{ rotate: '-90deg' }],
-          justifyContent: 'center',
-        }}
-      >
-        <Text numberOfLines={1} style={[styles.weekday, { fontSize: fs, lineHeight: fs * 1.05, color: look.accent, letterSpacing: -fs * 0.03 }]}>
-          {clock.weekday}
-        </Text>
-      </Pressable>
-
-      {/* Time, date and battery, set right. */}
-      <View style={[styles.meta, { top, right: insets.right + 26 }]} pointerEvents="box-none">
-        <Pressable onPress={() => L.openClock()} hitSlop={8} accessibilityLabel={`${clock.time}. Open clock`}>
-          <Text style={[styles.time, { color: look.fg }]}>{clock.time}</Text>
-        </Pressable>
-        <Pressable onPress={() => L.openCalendar()} hitSlop={8} accessibilityLabel={`${clock.date}. Open calendar`}>
-          <Text style={[styles.date, { color: look.fg }]}>{clock.date}</Text>
-        </Pressable>
-        <View style={[styles.rule, { backgroundColor: look.accent }]} />
-        {battery.level >= 0 ? (
-          <Text style={[styles.small, { color: look.fgSoft }]}>
-            BATTERY {battery.level}%{battery.charging ? <Text style={{ color: look.accent }}>  ·  CHARGING</Text> : null}
-          </Text>
-        ) : null}
-      </View>
-
-      <Text style={[styles.colophon, { color: look.fgSoft, bottom, right: insets.right + 26 }]} pointerEvents="none">
-        WEEK {weekOfYear(now)} · {clock.year}
-      </Text>
+      <HomeFace
+        design={prefs.design}
+        fontId={fontsReady ? prefs.font : 'classic'}
+        font={font}
+        look={look}
+        theme={theme}
+        clock={clock}
+        week={weekOfYear(now)}
+        battery={battery}
+        W={W}
+        H={H}
+        insets={insets}
+        favorites={favorites}
+        favLabels={prefs.favLabels}
+        onLaunch={launch}
+        onAppLongPress={holdApp}
+        onHold={openSettings}
+        onClock={() => L.openClock()}
+        onCalendar={() => L.openCalendar()}
+      />
       <View style={[styles.handle, { backgroundColor: look.fg, top: H * 0.44 }]} pointerEvents="none" />
 
       {/* Rail */}
@@ -309,6 +304,8 @@ export default function AuraHome() {
         pointerEvents={panel === 'drawer' ? 'auto' : 'none'}
         style={[styles.drawer, { backgroundColor: look.panel, paddingTop: insets.top + 18, transform: [{ translateY: drawerY }] }]}
       >
+        {wallpaper ? <Image source={wallpaper} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={36} /> : null}
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: look.panel, opacity: 0.86 }]} />
         <View {...drawerPan.panHandlers} style={styles.drawerHead}>
           <View style={styles.drawerTop}>
             <Text style={[styles.kicker, { color: look.accent }]}>{vault ? 'VAULT' : 'AURA'}</Text>
@@ -328,9 +325,26 @@ export default function AuraHome() {
             autoCapitalize="none"
             returnKeyType="go"
             onSubmitEditing={() => (list[0] ? launch(list[0]) : query.trim() && (L.openWebSearch(query.trim()), closeAll()))}
-            style={[styles.search, { color: look.panelText, borderBottomColor: look.accent }]}
+            style={[styles.search, font.text, { color: look.panelText, borderBottomColor: look.accent }]}
           />
         </View>
+        {prefs.drawer === 'grid' ? (
+          <FlatList
+            key="grid"
+            data={list}
+            numColumns={4}
+            keyExtractor={(a) => appKey(a)}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 18, paddingBottom: insets.bottom + 60 }}
+            renderItem={({ item }) => (
+              <Pressable onPress={() => launch(item)} onLongPress={() => holdApp(item)} style={({ pressed }) => [styles.gridCell, pressed && { opacity: 0.55 }]}>
+                <AppTile app={item} theme={theme} size={54} />
+                <Text numberOfLines={1} style={[font.text, styles.gridLabel, { color: look.panelText }]}>{item.label}</Text>
+              </Pressable>
+            )}
+          />
+        ) : (
         <SectionList
           sections={grouped}
           keyExtractor={(a) => appKey(a)}
@@ -344,15 +358,13 @@ export default function AuraHome() {
           renderItem={({ item }) => (
             <Pressable
               onPress={() => launch(item)}
-              onLongPress={() => {
-                tick();
-                setActionsFor(item);
-              }}
+              onLongPress={() => holdApp(item)}
               style={({ pressed }) => [styles.appRow, pressed && { opacity: 0.5 }]}
             >
-              <Text numberOfLines={1} style={[styles.appName, { color: look.panelText }]}>
+              <Text numberOfLines={1} style={[styles.appName, font.text, { color: look.panelText }]}>
                 {item.label}
               </Text>
+              {prefs.favorites.includes(appKey(item)) ? <Text style={[styles.favMark, { color: look.accent }]}>HOME</Text> : null}
               {prefs.pinned.includes(appKey(item)) ? <View style={[styles.pinDot, { backgroundColor: look.accent }]} /> : null}
             </Pressable>
           )}
@@ -366,6 +378,7 @@ export default function AuraHome() {
             ) : undefined
           }
         />
+        )}
       </Animated.View>
 
       {/* Long-press actions for one app */}
@@ -374,8 +387,15 @@ export default function AuraHome() {
           <Pressable style={[styles.sheet, { backgroundColor: look.panel, paddingBottom: insets.bottom + 18 }]}>
             <View style={styles.sheetHead}>
               <AppTile app={actionsFor} theme={theme} size={46} />
-              <Text numberOfLines={1} style={[styles.sheetTitle, { color: look.panelText }]}>{actionsFor.label}</Text>
+              <Text numberOfLines={1} style={[styles.sheetTitle, font.text, { color: look.panelText }]}>{actionsFor.label}</Text>
             </View>
+            <Hairline color={look.panelText} />
+            <SheetRow
+              look={look}
+              label={prefs.favorites.includes(appKey(actionsFor)) ? 'Remove from home screen' : 'Add to home screen'}
+              detail={!prefs.favorites.includes(appKey(actionsFor)) && favorites.length >= FAV_MAX ? 'home is full' : `${favorites.length} / ${FAV_MAX}`}
+              onPress={() => toggleFav(actionsFor)}
+            />
             <Hairline color={look.panelText} />
             <SheetRow
               look={look}
@@ -408,7 +428,7 @@ export default function AuraHome() {
                 <Text style={[styles.kicker, { color: look.panelText }]}>CLOSE</Text>
               </Pressable>
             </View>
-            <Text style={[styles.settingsTitle, { color: look.panelText }]}>Only you{'\n'}know the way in.</Text>
+            <Text style={[styles.settingsTitle, font.text, { color: look.panelText }]}>Only you{'\n'}know the way in.</Text>
 
             <Text style={[styles.group, { color: look.accent }]}>HOME APP</Text>
             <SheetRow
@@ -417,6 +437,74 @@ export default function AuraHome() {
               detail={isHome ? 'change' : 'Android settings'}
               onPress={() => L.openHomeSettings()}
             />
+
+            <Text style={[styles.group, { color: look.accent }]}>DESIGN</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 6 }}>
+              {DESIGNS.map((d) => {
+                const on = prefs.design === d.id;
+                return (
+                  <Pressable
+                    key={d.id}
+                    onPress={() => setLauncher({ design: d.id })}
+                    accessibilityState={{ selected: on }}
+                    style={[styles.chip, { borderColor: on ? look.accent : `${look.panelText}30`, backgroundColor: on ? `${look.accent}22` : 'transparent' }]}
+                  >
+                    <Text style={[styles.chipTitle, { color: look.panelText }]}>{d.label}</Text>
+                    <Text style={[styles.chipNote, { color: look.panelText }]}>{d.note}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+
+            <Text style={[styles.group, { color: look.accent }]}>FONT</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 6 }}>
+              {FONTS.map((fp) => {
+                const on = prefs.font === fp.id;
+                return (
+                  <Pressable
+                    key={fp.id}
+                    onPress={() => setLauncher({ font: fp.id })}
+                    accessibilityLabel={`${fp.label} font`}
+                    accessibilityState={{ selected: on }}
+                    style={[styles.fontChip, { borderColor: on ? look.accent : `${look.panelText}30`, backgroundColor: on ? `${look.accent}22` : 'transparent' }]}
+                  >
+                    <Text style={[fontsReady ? fp.display : FONTS[0].display, { fontSize: 30, color: on ? look.accent : look.panelText }]}>Aa</Text>
+                    <Text style={[fontsReady ? fp.time : FONTS[0].time, { fontSize: 18, color: look.panelText, marginTop: 2 }]}>12:45</Text>
+                    <Text style={[styles.chipNote, { color: look.panelText, marginTop: 6 }]}>{fp.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+
+            <Text style={[styles.group, { color: look.accent }]}>HOME SCREEN APPS · {favorites.length} / {FAV_MAX}</Text>
+            {favorites.length ? (
+              <View style={styles.favRow}>
+                {favorites.map((a) => (
+                  <Pressable key={appKey(a)} onPress={() => toggleFav(a)} accessibilityLabel={`Remove ${a.label} from home`}>
+                    <AppTile app={a} theme={theme} size={40} />
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+            <Text style={[styles.note, { color: look.panelText }]}>
+              Swipe up, hold any app and choose “Add to home screen”. Tap an icon here to remove it.
+            </Text>
+            <SheetRow
+              look={look}
+              label="Names under icons"
+              detail={prefs.favLabels ? 'on' : 'off'}
+              onPress={() => setLauncher({ favLabels: !prefs.favLabels })}
+            />
+            <Hairline color={look.panelText} />
+
+            <Text style={[styles.group, { color: look.accent }]}>APP DRAWER</Text>
+            <SheetRow
+              look={look}
+              label="Layout"
+              detail={prefs.drawer === 'grid' ? 'grid of themed icons — tap for list' : 'list of names — tap for grid'}
+              onPress={() => setLauncher({ drawer: prefs.drawer === 'grid' ? 'list' : 'grid' })}
+            />
+            <Hairline color={look.panelText} />
 
             <Text style={[styles.group, { color: look.accent }]}>LOOK</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingVertical: 6 }}>
@@ -551,6 +639,15 @@ const styles = StyleSheet.create({
   letter: { fontSize: 11, letterSpacing: 3, fontWeight: '700', paddingTop: 22, paddingBottom: 4 },
   appRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9 },
   appName: { fontFamily: SERIF, fontSize: 25, flexShrink: 1 },
+  favMark: { fontSize: 9, letterSpacing: 2, fontWeight: '700', marginLeft: 10 },
+  drawerGlow: { position: 'absolute', top: -120, right: -80, width: 260, height: 260, borderRadius: 130, opacity: 0.12 },
+  gridCell: { width: '25%', alignItems: 'center', marginBottom: 22 },
+  gridLabel: { fontSize: 11, marginTop: 7, paddingHorizontal: 4, textAlign: 'center' },
+  chip: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12, width: 150 },
+  chipTitle: { fontSize: 13, letterSpacing: 2, fontWeight: '700', textTransform: 'uppercase' },
+  chipNote: { fontSize: 11, opacity: 0.6, marginTop: 4 },
+  fontChip: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center', minWidth: 92 },
+  favRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 10 },
   pinDot: { width: 5, height: 5, borderRadius: 3, marginLeft: 10 },
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(8,4,5,0.55)', justifyContent: 'flex-end' },
   sheet: { borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 28, paddingTop: 24 },

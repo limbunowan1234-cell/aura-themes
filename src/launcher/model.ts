@@ -1,6 +1,7 @@
 // Aura Home: pure helpers (no native calls) so they can be unit-tested.
 import brands from '../../tools/gen/brands.json';
 import systemApps from '../../tools/gen/system-apps.json';
+import { HOME_TONES } from '../data/home-tones.generated';
 import { ICON_IMAGES } from '../data/icons.generated';
 import type { ThemeCollection } from '../data/types';
 import type { LaunchableApp } from '../../modules/aura-launcher';
@@ -73,10 +74,16 @@ export function launcherLook(theme: ThemeCollection, photo?: { ink: 'dark' | 'li
   const sorted = [...theme.palette].sort((a, b) => lum(a) - lum(b));
   const dark = sorted[0];
   const light = sorted[sorted.length - 1];
-  const lightWallpaper = photo ? photo.ink === 'dark' : theme.mood.includes('light');
+  // Text colour follows the measured brightness behind it: top band (clock) and bottom band (favourites).
+  const tones = HOME_TONES[theme.homeWallpaper];
+  const fallback = theme.mood.includes('light') ? 'light' : 'dark';
+  const lightWallpaper = photo ? photo.ink === 'dark' : (tones?.top ?? fallback) === 'light';
+  const lightBottom = photo ? photo.ink === 'dark' : (tones?.bottom ?? fallback) === 'light';
   return {
     fg: lightWallpaper ? dark : light,
     fgSoft: lightWallpaper ? `${dark}99` : `${light}99`,
+    fgBottom: lightBottom ? dark : light,
+    fgBottomSoft: lightBottom ? `${dark}99` : `${light}99`,
     accent: theme.accent,
     lightWallpaper,
     panel: theme.icon.bg[1],

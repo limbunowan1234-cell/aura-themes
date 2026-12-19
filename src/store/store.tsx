@@ -27,6 +27,12 @@ export interface LauncherPrefs {
   photo: string;
   /** Text colour over your photo. */
   photoInk: 'dark' | 'light';
+  /** Apps shown on the home screen itself (max 8). */
+  favorites: string[];
+  favLabels: boolean;
+  design: 'editorial' | 'centered' | 'minimal' | 'poster' | 'calendar';
+  font: 'classic' | 'editorial' | 'poster' | 'luxe' | 'modern' | 'heavy';
+  drawer: 'list' | 'grid';
 }
 
 export const defaultLauncher: LauncherPrefs = {
@@ -37,6 +43,11 @@ export const defaultLauncher: LauncherPrefs = {
   guided: false,
   photo: '',
   photoInk: 'light',
+  favorites: [],
+  favLabels: false,
+  design: 'editorial',
+  font: 'classic',
+  drawer: 'list',
 };
 
 export interface AppState {
