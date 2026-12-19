@@ -13,11 +13,3 @@ export const homeBus = {
     listeners.forEach((fn) => fn());
   },
 };
-
-/** The first screen asks this once: true when Android opened Aura through the HOME button. */
-let homeLaunchConsumed = false;
-export function consumeHomeLaunch(check: () => boolean) {
-  if (homeLaunchConsumed) return false;
-  homeLaunchConsumed = true;
-  return check();
-}

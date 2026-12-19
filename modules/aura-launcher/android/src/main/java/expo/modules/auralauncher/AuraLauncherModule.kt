@@ -91,6 +91,17 @@ class AuraLauncherModule : Module() {
       isHomeIntent(appContext.currentActivity?.intent)
     }
 
+    /**
+     * True once per activity instance opened by HOME (or the Aura Home icon). Marks the intent, so a
+     * recreated activity (Android often recreates launchers) asks again and lands on Aura Home.
+     */
+    Function("consumeHomeLaunch") {
+      val intent = appContext.currentActivity?.intent ?: return@Function false
+      if (!isHomeIntent(intent) || intent.getBooleanExtra("aura.homeHandled", false)) return@Function false
+      intent.putExtra("aura.homeHandled", true)
+      true
+    }
+
     Function("getBattery") {
       val ctx = context ?: return@Function mapOf<String, Any>("level" to -1, "charging" to false)
       val status = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))

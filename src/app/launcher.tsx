@@ -27,6 +27,8 @@ import { getTheme, THEMES } from '../data/catalog';
 import { WALLPAPER_FULL, WALLPAPER_THUMB } from '../data/wallpapers.generated';
 import { homeBus } from '../launcher/bus';
 import { appKey, DEMO_APPS, filterApps, homeClock, launcherLook, sections, type LaunchableApp } from '../launcher/model';
+import { setWallpaperAndroid } from '../lib/actions';
+import { setWallpaperAsync } from '../../modules/aura-wallpaper';
 import { pickHomePhoto, removeHomePhoto } from '../launcher/photo';
 import { AppTile, GestureGuide, Hairline, SERIF, SheetRow } from '../launcher/parts';
 import { useStore } from '../store/store';
@@ -58,6 +60,7 @@ export default function AuraHome() {
   const [query, setQuery] = useState('');
   const [actionsFor, setActionsFor] = useState<LaunchableApp | null>(null);
   const [isHome, setIsHome] = useState(L.isDefaultHome);
+  const [lockState, setLockState] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle');
 
   const panelRef = useRef(panel);
   panelRef.current = panel;
@@ -205,6 +208,20 @@ export default function AuraHome() {
   const span = H - top - bottom;
   const fs = Math.min(W * 0.27, span / (clock.weekday.length * 0.66));
   const wallpaper = prefs.photo ? { uri: prefs.photo } : WALLPAPER_FULL[theme.homeWallpaper];
+  const matchLockScreen = async () => {
+    setLockState('busy');
+    try {
+      if (prefs.photo) {
+        await setWallpaperAsync(prefs.photo, 'lock');
+        setLockState('done');
+      } else {
+        const r = await setWallpaperAndroid(WALLPAPER_FULL[theme.lockWallpaper], `aura-home-lock-${theme.id}.jpg`, 'lock');
+        setLockState(r.ok ? 'done' : 'failed');
+      }
+    } catch {
+      setLockState('failed');
+    }
+  };
   const choosePhoto = async () => {
     try {
       const uri = await pickHomePhoto(prefs.photo);
@@ -444,6 +461,19 @@ export default function AuraHome() {
                 </Text>
               </>
             ) : null}
+
+            <Text style={[styles.group, { color: look.accent }]}>LOCK SCREEN</Text>
+            <SheetRow
+              look={look}
+              label="Match lock screen"
+              detail={{ idle: prefs.photo ? 'your photo' : `${theme.name} lock art`, busy: 'setting…', done: 'done', failed: 'not allowed here' }[lockState]}
+              onPress={matchLockScreen}
+            />
+            <Hairline color={look.panelText} />
+            <Text style={[styles.note, { color: look.panelText }]}>
+              Android keeps its own clock and notifications on the lock screen; no launcher can replace them. This sets the
+              matching wallpaper there.
+            </Text>
 
             <Text style={[styles.group, { color: look.accent }]}>SECRET WORD</Text>
             <TextInput

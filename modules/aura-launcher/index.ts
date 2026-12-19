@@ -18,6 +18,7 @@ interface AuraLauncherNative {
   openHomeSettings(): boolean;
   isDefaultHome(): boolean;
   launchedAsHome(): boolean;
+  consumeHomeLaunch(): boolean;
   getBattery(): { level: number; charging: boolean };
   openCalendar(): boolean;
   openClock(): boolean;
@@ -46,6 +47,7 @@ export const uninstallApp = (pkg: string) => safe(() => native!.uninstall(pkg), 
 export const openHomeSettings = () => safe(() => native!.openHomeSettings(), false);
 export const isDefaultHome = () => safe(() => native!.isDefaultHome(), false);
 export const launchedAsHome = () => safe(() => native!.launchedAsHome(), false);
+export const consumeHomeLaunch = () => safe(() => native!.consumeHomeLaunch(), false);
 export const getBattery = () => safe(() => native!.getBattery(), { level: -1, charging: false });
 export const openCalendar = () => safe(() => native!.openCalendar(), false);
 export const openClock = () => safe(() => native!.openClock(), false);
