@@ -23,9 +23,21 @@ export interface LauncherPrefs {
   hidden: string[];
   secret: string;
   guided: boolean;
+  /** Your own home photo (private file copy); empty = use the theme wallpaper. */
+  photo: string;
+  /** Text colour over your photo. */
+  photoInk: 'dark' | 'light';
 }
 
-export const defaultLauncher: LauncherPrefs = { theme: 'crimson-drift', pinned: [], hidden: [], secret: '', guided: false };
+export const defaultLauncher: LauncherPrefs = {
+  theme: 'crimson-drift',
+  pinned: [],
+  hidden: [],
+  secret: '',
+  guided: false,
+  photo: '',
+  photoInk: 'light',
+};
 
 export interface AppState {
   hydrated: boolean;

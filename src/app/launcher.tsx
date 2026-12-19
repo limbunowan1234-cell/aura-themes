@@ -27,6 +27,7 @@ import { getTheme, THEMES } from '../data/catalog';
 import { WALLPAPER_FULL, WALLPAPER_THUMB } from '../data/wallpapers.generated';
 import { homeBus } from '../launcher/bus';
 import { appKey, DEMO_APPS, filterApps, homeClock, launcherLook, sections, type LaunchableApp } from '../launcher/model';
+import { pickHomePhoto, removeHomePhoto } from '../launcher/photo';
 import { AppTile, GestureGuide, Hairline, SERIF, SheetRow } from '../launcher/parts';
 import { useStore } from '../store/store';
 
@@ -46,7 +47,7 @@ export default function AuraHome() {
   const { state, setLauncher } = useStore();
   const prefs = state.launcher;
   const theme = getTheme(prefs.theme) ?? THEMES[0];
-  const look = launcherLook(theme);
+  const look = launcherLook(theme, prefs.photo ? { ink: prefs.photoInk } : undefined);
   const { width: W, height: H } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
@@ -203,12 +204,21 @@ export default function AuraHome() {
   const bottom = insets.bottom + 26;
   const span = H - top - bottom;
   const fs = Math.min(W * 0.27, span / (clock.weekday.length * 0.66));
-  const wallpaper = WALLPAPER_FULL[theme.homeWallpaper];
+  const wallpaper = prefs.photo ? { uri: prefs.photo } : WALLPAPER_FULL[theme.homeWallpaper];
+  const choosePhoto = async () => {
+    try {
+      const uri = await pickHomePhoto(prefs.photo);
+      if (uri) setLauncher({ photo: uri });
+    } catch {}
+  };
 
   return (
     <View style={[styles.root, { backgroundColor: theme.palette[0] }]} {...homePan.panHandlers}>
       <StatusBar style={look.lightWallpaper ? 'dark' : 'light'} />
       {wallpaper ? <Image source={wallpaper} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} /> : null}
+      {prefs.photo ? (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: prefs.photoInk === 'dark' ? 'rgba(255,250,245,0.10)' : 'rgba(8,4,5,0.18)' }]} pointerEvents="none" />
+      ) : null}
 
       {/* Weekday, rotated, reading upwards along the left edge. Hold for settings. */}
       <Pressable
@@ -393,10 +403,22 @@ export default function AuraHome() {
 
             <Text style={[styles.group, { color: look.accent }]}>LOOK</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingVertical: 6 }}>
+              <Pressable onPress={choosePhoto} accessibilityLabel="Use my own photo" accessibilityState={{ selected: !!prefs.photo }}>
+                {prefs.photo ? (
+                  <Image source={{ uri: prefs.photo }} style={[styles.lookThumb, { borderColor: look.accent }]} contentFit="cover" />
+                ) : (
+                  <View style={[styles.lookThumb, styles.lookAdd, { borderColor: `${look.panelText}40` }]}>
+                    <Text style={[styles.lookPlus, { color: look.panelText }]}>+</Text>
+                  </View>
+                )}
+                <Text numberOfLines={1} style={[styles.lookName, { color: look.panelText, opacity: prefs.photo ? 1 : 0.5 }]}>
+                  {prefs.photo ? 'Change photo' : 'Your photo'}
+                </Text>
+              </Pressable>
               {THEMES.map((t) => {
-                const on = t.id === theme.id;
+                const on = !prefs.photo && t.id === theme.id;
                 return (
-                  <Pressable key={t.id} onPress={() => setLauncher({ theme: t.id })} accessibilityLabel={t.name} accessibilityState={{ selected: on }}>
+                  <Pressable key={t.id} onPress={() => (removeHomePhoto(prefs.photo), setLauncher({ theme: t.id, photo: '' }))} accessibilityLabel={t.name} accessibilityState={{ selected: on }}>
                     <Image
                       source={WALLPAPER_THUMB[t.homeWallpaper]}
                       style={[styles.lookThumb, { borderColor: on ? look.accent : 'transparent' }]}
@@ -407,6 +429,21 @@ export default function AuraHome() {
                 );
               })}
             </ScrollView>
+
+            {prefs.photo ? (
+              <>
+                <SheetRow
+                  look={look}
+                  label="Text colour"
+                  detail={prefs.photoInk === 'dark' ? 'dark ink — tap for light' : 'light — tap for dark ink'}
+                  onPress={() => setLauncher({ photoInk: prefs.photoInk === 'dark' ? 'light' : 'dark' })}
+                />
+                <Hairline color={look.panelText} />
+                <Text style={[styles.note, { color: look.panelText }]}>
+                  Accent and app icons follow {theme.name}. Pick a theme above to go back to Aura artwork.
+                </Text>
+              </>
+            ) : null}
 
             <Text style={[styles.group, { color: look.accent }]}>SECRET WORD</Text>
             <TextInput
@@ -492,6 +529,8 @@ const styles = StyleSheet.create({
   settingsTitle: { fontFamily: SERIF, fontSize: 36, lineHeight: 42, marginTop: 26 },
   group: { fontSize: 11, letterSpacing: 4, fontWeight: '700', marginTop: 34, marginBottom: 4 },
   lookThumb: { width: 76, height: 150, borderRadius: 16, borderWidth: 2 },
+  lookAdd: { alignItems: 'center', justifyContent: 'center', borderStyle: 'dashed', borderWidth: 1 },
+  lookPlus: { fontSize: 34, fontWeight: '200', opacity: 0.7 },
   lookName: { fontSize: 10, letterSpacing: 1.4, marginTop: 6, width: 76, textAlign: 'center' },
   note: { fontSize: 13, lineHeight: 20, opacity: 0.55, marginTop: 10, fontFamily: SERIF, fontStyle: 'italic' },
 });

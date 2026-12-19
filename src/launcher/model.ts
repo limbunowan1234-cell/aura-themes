@@ -65,7 +65,7 @@ export function iconFor(theme: ThemeCollection, packageName: string): number | u
 }
 
 /** Colours for the launcher: ink on light wallpapers, paper on dark ones. Matte panels take the icon tile tone. */
-export function launcherLook(theme: ThemeCollection) {
+export function launcherLook(theme: ThemeCollection, photo?: { ink: 'dark' | 'light' }) {
   const lum = (h: string) => {
     const n = parseInt(h.slice(1), 16);
     return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
@@ -73,7 +73,7 @@ export function launcherLook(theme: ThemeCollection) {
   const sorted = [...theme.palette].sort((a, b) => lum(a) - lum(b));
   const dark = sorted[0];
   const light = sorted[sorted.length - 1];
-  const lightWallpaper = theme.mood.includes('light');
+  const lightWallpaper = photo ? photo.ink === 'dark' : theme.mood.includes('light');
   return {
     fg: lightWallpaper ? dark : light,
     fgSoft: lightWallpaper ? `${dark}99` : `${light}99`,
