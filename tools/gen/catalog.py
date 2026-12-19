@@ -163,3 +163,8 @@ wp("Graphite Contours", "dark", ["topographic", "grey", "lines"], S.topo, bg="#0
 wp("Plum Shadow", "dark", ["plum", "violet", "deep"], S.mesh, colors=["#07030c", "#1c0b2b", "#3d1259", "#0e0614"])
 wp("Abyss", "dark", ["blue", "deep", "glow"], S.amoled, kind="orb", color="#0d47a1", color2="#1e88e5")
 wp("Smoke", "dark", ["grey", "liquid", "smoke"], S.liquid, colors=["#060607", "#16171a", "#3a3c42", "#9a9da5"], strength=4.2, gloss=0.0)
+
+# INK (monochrome sumi-e coast; pairs with the Ink Coast theme)
+wp("Ink Coast", "dark", ["ink", "monochrome", "sea", "cliff"], S.ink_coast)
+wp("Ink Coast Night", "amoled", ["ink", "monochrome", "black", "sea"], S.ink_coast,
+   paper="#050506", ink="#2a2a2c", mid="#77736c", foam="#e9e3d6", cliff_side=-1, dock_ink="#000000", moon="#ece6da")

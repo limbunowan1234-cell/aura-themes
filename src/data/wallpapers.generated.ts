@@ -2546,6 +2546,56 @@ export const WALLPAPER_META: WallpaperMeta[] = [
     "height": 2556,
     "createdAt": "2026-08-30",
     "popularity": 91
+  },
+  {
+    "dominantColor": "#0c0c0d",
+    "palette": [
+      "#0c0c0d",
+      "#eae5d9",
+      "#ede7db",
+      "#0b0b0c",
+      "#d2cdc3"
+    ],
+    "tone": "light",
+    "clockFriendly": false,
+    "id": "ink-coast",
+    "title": "Ink Coast",
+    "category": "dark",
+    "tags": [
+      "ink",
+      "monochrome",
+      "sea",
+      "cliff"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-10-15",
+    "popularity": 90
+  },
+  {
+    "dominantColor": "#262628",
+    "palette": [
+      "#262628",
+      "#070708",
+      "#010101",
+      "#131213",
+      "#050506"
+    ],
+    "tone": "dark",
+    "clockFriendly": false,
+    "id": "ink-coast-night",
+    "title": "Ink Coast Night",
+    "category": "amoled",
+    "tags": [
+      "ink",
+      "monochrome",
+      "black",
+      "sea"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-08-21",
+    "popularity": 70
   }
 ];
 
@@ -2656,6 +2706,8 @@ export const WALLPAPER_FULL: Record<string, number> = {
   'plum-shadow': require('../../assets/wallpapers/full/plum-shadow.jpg'),
   'abyss': require('../../assets/wallpapers/full/abyss.jpg'),
   'smoke': require('../../assets/wallpapers/full/smoke.jpg'),
+  'ink-coast': require('../../assets/wallpapers/full/ink-coast.jpg'),
+  'ink-coast-night': require('../../assets/wallpapers/full/ink-coast-night.jpg'),
 };
 
 export const WALLPAPER_THUMB: Record<string, number> = {
@@ -2765,4 +2817,6 @@ export const WALLPAPER_THUMB: Record<string, number> = {
   'plum-shadow': require('../../assets/wallpapers/thumb/plum-shadow.jpg'),
   'abyss': require('../../assets/wallpapers/thumb/abyss.jpg'),
   'smoke': require('../../assets/wallpapers/thumb/smoke.jpg'),
+  'ink-coast': require('../../assets/wallpapers/thumb/ink-coast.jpg'),
+  'ink-coast-night': require('../../assets/wallpapers/thumb/ink-coast-night.jpg'),
 };

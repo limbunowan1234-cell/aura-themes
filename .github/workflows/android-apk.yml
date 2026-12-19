@@ -1,0 +1,62 @@
+name: Android APK
+
+# Builds an installable release .apk on GitHub's Ubuntu runners.
+# Download it from the run's "Artifacts" section, copy it to your phone and open it
+# (allow "Install unknown apps" for your browser / file manager when Android asks).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['**.md', 'tools/**']
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Type check and tests
+        run: |
+          npx tsc --noEmit
+          npx jest --ci
+
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --clean --no-install
+
+      # The Expo template signs release builds with the template's fixed debug keystore,
+      # so every build has the same signature and installs over the previous one.
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk out/AuraThemes.apk
+          ls -lh out/AuraThemes.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AuraThemes-apk
+          path: out/AuraThemes.apk
+          retention-days: 30

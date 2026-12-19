@@ -584,3 +584,56 @@ def rolling_hills(rng, sky, greens, sun="#fff4d6"):
     near = smoothstep(0.7, 0.95, V)
     img = img * (1 - 0.12 * rows[..., None] * near[..., None])
     return img
+
+
+# ---------------------------------------------------------------- ink wash (sumi-e coast)
+def ink_coast(rng, paper="#ece6da", ink="#0c0c0d", mid="#6d6a66", foam="#f7f4ee", cliff_side=1, dock_ink=None, moon=None):
+    """Monochrome ink-wash sea cliff: dry-brush cliff, streaked surf, a dark brushed dock band."""
+    nz = Noise(rng)
+    P, K, M, F = hexc(paper), hexc(ink), hexc(mid), hexc(foam)
+    tex = nz.fbm(U * 40, V * 40 * ASPECT, 3)
+    img = np.ones((H, W, 3), np.float32) * P * (0.97 + 0.05 * tex[..., None])
+    ys = np.arange(H, dtype=np.float32) / H
+    xr = U if cliff_side > 0 else 1 - U          # 1 = cliff side of the screen
+
+    if moon:
+        mx = W * (0.74 if cliff_side < 0 else 0.26)
+        img = screen(img, moon, glow(mx, H * 0.2, W * 0.16, 1.4) * 0.18)
+        img = over(img, moon, disc(mx, H * 0.2, W * 0.075) * (0.85 + 0.15 * tex))
+    # --- cliff silhouette: rugged edge, sheer at the top, stepping out toward the sea
+    sea_top = 0.53
+    rough = noise1d(rng, ys + rng.uniform(0, 40), 7.0, 6, True)
+    ledges = 0.035 * np.floor(np.clip(ys - 0.12, 0, None) / 0.07)
+    edge = 0.66 - 0.16 * smoothstep(0.05, sea_top, ys) - ledges + (rough - 0.5) * 0.07
+    edge = np.clip(edge, 0.22, 0.95)[:, None]
+    dist = xr - edge                               # >0 inside the cliff
+    bristle = nz.fbm(U * 5, V * 260, 3)
+    a_cliff = smoothstep(-0.002, 0.002, dist + (bristle - 0.5) * 0.03)
+    a_cliff *= 1 - smoothstep(sea_top - 0.01, sea_top + 0.05, V + (bristle - 0.5) * 0.02)
+    strata = nz.fbm(U * 9 + 4, V * 3.5, 5)
+    scrape = smoothstep(0.66, 0.78, nz.fbm(U * 3 + 2, V * 140, 3)) * smoothstep(0.0, 0.08, dist) * 0.35
+    cliff_col = K * (1 - 0.15 * strata[..., None]) + (M - K) * scrape[..., None]
+    img = img * (1 - a_cliff[..., None]) + cliff_col * a_cliff[..., None]
+
+    # --- surf: crisp horizontal dry-brush streaks
+    t = np.clip((V - sea_top) / 0.30, 0, 1)
+    band = smoothstep(sea_top - 0.005, sea_top + 0.02, V)
+    wash = nz.fbm(U * 1.8 + 11, V * 55, 5)
+    streak = nz.fbm(U * 1.2 + 3.1, V * 240, 4)
+    swell = 0.5 + 0.5 * np.sin(V * 95 + nz.fbm(U * 2, V * 6, 3) * 6)
+    ink_amt = smoothstep(0.42, 0.62, wash * 0.7 + swell * 0.3) * (0.25 + 0.75 * t)
+    ink_amt *= smoothstep(0.35, 0.55, streak)        # dry-brush gaps
+    sea_col = P * (1 - ink_amt[..., None]) + (M * (1 - t[..., None]) + K * t[..., None]) * ink_amt[..., None]
+    foam_a = smoothstep(0.66, 0.74, streak) * (1 - t) * smoothstep(0.35, 0.8, xr)
+    sea_col = sea_col * (1 - foam_a[..., None]) + F * foam_a[..., None]
+    img = img * (1 - band[..., None]) + sea_col * band[..., None]
+
+    # --- dark dry-brushed dock band at the bottom (where the icons sit)
+    xs = np.arange(W, dtype=np.float32) / W
+    top = 0.81 + (noise1d(rng, xs + rng.uniform(0, 40), 3.0, 6) - 0.5) * 0.04 \
+        - 0.04 * (xs if cliff_side > 0 else 1 - xs)
+    d = V - top[None, :]
+    dry = nz.fbm(U * 2.5 + 7, V * 300, 3)
+    dock = smoothstep(0.0, 0.003, d + (dry - 0.5) * 0.05 * smoothstep(0.06, 0.0, d))
+    img = img * (1 - dock[..., None]) + ((hexc(dock_ink) if dock_ink else K) * (0.96 + 0.06 * tex[..., None])) * dock[..., None]
+    return img

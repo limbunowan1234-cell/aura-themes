@@ -32,3 +32,9 @@ def halo(size, bg=True):
 halo(1024).save(os.path.join(OUT, "icon.png"))
 halo(512, bg=False).save(os.path.join(OUT, "splash.png"))
 print("brand assets written")
+
+# Android adaptive icon: the same mark inside the 66% safe zone so launcher masks never crop it.
+_fg = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+_mark = halo(1024, bg=False).resize((640, 640), Image.LANCZOS)
+_fg.paste(_mark, (192, 192), _mark)
+_fg.save(os.path.join(OUT, "adaptive-foreground.png"))

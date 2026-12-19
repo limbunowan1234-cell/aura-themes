@@ -5,7 +5,9 @@
 import { Asset } from 'expo-asset';
 import * as Clipboard from 'expo-clipboard';
 import { File, Paths } from 'expo-file-system';
+import { getContentUriAsync } from 'expo-file-system/legacy';
 import * as Haptics from 'expo-haptics';
+import * as IntentLauncher from 'expo-intent-launcher';
 import * as MediaLibrary from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 import { Linking, Platform } from 'react-native';
@@ -48,7 +50,10 @@ export async function ensurePhotosPermission(): Promise<ActionResult> {
         ok: false,
         reason: 'denied',
         canAskAgain: false,
-        message: 'Photos access is turned off for Aura. Open Settings → Aura → Photos and choose "Add Photos Only".',
+        message:
+          Platform.OS === 'android'
+            ? 'Storage access is turned off for Aura. Open Settings → Apps → Aura → Permissions to allow it.'
+            : 'Photos access is turned off for Aura. Open Settings → Aura → Photos and choose "Add Photos Only".',
       };
     }
     const req = await MediaLibrary.requestPermissionsAsync(true);
@@ -57,7 +62,7 @@ export async function ensurePhotosPermission(): Promise<ActionResult> {
       ok: false,
       reason: 'denied',
       canAskAgain: req.canAskAgain,
-      message: 'Aura needs permission to add images to Photos. Nothing else in your library is read.',
+      message: `Aura needs permission to add images to ${Platform.OS === 'android' ? 'your Gallery' : 'Photos'}. Nothing else in your library is read.`,
     };
   } catch (e: any) {
     return { ok: false, reason: 'error', message: e?.message ?? 'Could not check Photos permission.' };
@@ -150,6 +155,39 @@ export async function applyViaShortcut(module: number, fileName: string): Promis
     return { ok: false, reason: 'error', message: e?.message ?? 'Could not start the Apply shortcut.' };
   }
 }
+
+const FLAG_GRANT_READ_URI_PERMISSION = 1;
+
+/**
+ * Android: hands the image to the system "Set as" sheet (ACTION_ATTACH_DATA). The user picks
+ * their wallpaper app, then Home screen, Lock screen or both. Aura cannot see whether they
+ * finished, so callers must not claim it was applied.
+ */
+export async function applyOnAndroid(module: number, fileName: string): Promise<ActionResult> {
+  if (Platform.OS !== 'android') {
+    return { ok: false, reason: 'unavailable', message: 'This Apply flow is for Android.' };
+  }
+  try {
+    const uri = await localFile(module, fileName);
+    const contentUri = await getContentUriAsync(uri);
+    await IntentLauncher.startActivityAsync('android.intent.action.ATTACH_DATA', {
+      data: contentUri,
+      type: 'image/jpeg',
+      flags: FLAG_GRANT_READ_URI_PERMISSION,
+      extra: { mimeType: 'image/jpeg' },
+    });
+    return { ok: true };
+  } catch (e: any) {
+    return {
+      ok: false,
+      reason: 'error',
+      message: 'Could not open “Set as wallpaper”. Save it to your Gallery and set it from there.',
+    };
+  }
+}
+
+/** Gallery on Android, Photos on iPhone. */
+export const PHOTOS_NAME = Platform.OS === 'android' ? 'Gallery' : 'Photos';
 
 export function openShortcutsApp() {
   return Linking.openURL('shortcuts://create-shortcut').catch(() => Linking.openURL('shortcuts://'));

@@ -349,5 +349,33 @@
       "nature",
       "green"
     ]
+  },
+  {
+    "id": "ink-coast",
+    "name": "Ink Coast",
+    "tagline": "Sumi ink, cream paper, a touch of champagne",
+    "homeWallpaper": "ink-coast",
+    "lockWallpaper": "ink-coast-night",
+    "palette": [
+      "#0a0a0b",
+      "#1c1b1d",
+      "#cbb68a",
+      "#ece6da"
+    ],
+    "accent": "#cbb68a",
+    "icon": {
+      "bg": [
+        "#111112",
+        "#000000"
+      ],
+      "glyph": "#ece6da",
+      "outline": true
+    },
+    "mood": [
+      "dark",
+      "ink",
+      "luxury",
+      "mono"
+    ]
   }
 ]

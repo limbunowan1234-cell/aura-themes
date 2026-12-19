@@ -3,15 +3,17 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert, Animated, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Animated, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToast } from '../../components/Toast';
 import { Badge, Button, EmptyState, IconButton, Tap } from '../../components/ui';
 import { WallpaperCard } from '../../components/wallpaper';
 import { categoryLabel, getWallpaper, related } from '../../data/catalog';
-import { applyViaShortcut, fileNameFor, openAppSettings, saveImageToPhotos, shareImage } from '../../lib/actions';
+import { applyOnAndroid, applyViaShortcut, fileNameFor, openAppSettings, PHOTOS_NAME, saveImageToPhotos, shareImage } from '../../lib/actions';
 import { useStore } from '../../store/store';
 import { colors, radius, space, type } from '../../theme/tokens';
+
+const IS_ANDROID = Platform.OS === 'android';
 
 type Overlay = 'none' | 'lock' | 'home';
 
@@ -53,9 +55,12 @@ export default function WallpaperPreview() {
     setBusy(null);
     if (r.ok) {
       recordSave(w.id, 'wallpaper');
-      toast('Saved to Photos. Set it from Settings → Wallpaper.', 'success');
+      toast(
+        IS_ANDROID ? 'Saved to Gallery. Long-press your Home screen → Wallpaper to set it.' : 'Saved to Photos. Set it from Settings → Wallpaper.',
+        'success',
+      );
     } else if (r.reason === 'denied') {
-      Alert.alert('Photos access needed', r.message, [
+      Alert.alert(`${PHOTOS_NAME} access needed`, r.message, [
         { text: 'Not now', style: 'cancel' },
         ...(r.canAskAgain === false ? [{ text: 'Open Settings', onPress: () => openAppSettings() }] : []),
       ]);
@@ -63,6 +68,14 @@ export default function WallpaperPreview() {
   };
 
   const onApply = async () => {
+    if (IS_ANDROID) {
+      setBusy('apply');
+      const r = await applyOnAndroid(w.full, fileName);
+      setBusy(null);
+      if (r.ok) toast('Choose your wallpaper app, then Home screen, Lock screen or both.', 'info');
+      else toast(r.message, 'error');
+      return;
+    }
     if (!state.shortcutReady) {
       router.push({ pathname: '/apply-setup', params: { then: w.id } });
       return;
@@ -188,13 +201,13 @@ export default function WallpaperPreview() {
 
         <View style={styles.actions}>
           <Button
-            label={busy === 'save' ? 'Saving…' : 'Save to Photos'}
+            label={busy === 'save' ? 'Saving…' : `Save to ${PHOTOS_NAME}`}
             icon="download-outline"
             variant="light"
             loading={busy === 'save'}
             onPress={onSave}
             style={{ flex: 1 }}
-            accessibilityHint="Adds the full-resolution image to your Photos"
+            accessibilityHint={`Adds the full-resolution image to your ${PHOTOS_NAME}`}
           />
           <Button
             label="Apply"
@@ -202,11 +215,13 @@ export default function WallpaperPreview() {
             loading={busy === 'apply'}
             onPress={onApply}
             style={{ flex: 1 }}
-            accessibilityHint={state.shortcutReady ? 'Runs your Aura Apply shortcut to set this wallpaper' : 'Opens the one-time setup for one-tap apply'}
+            accessibilityHint={IS_ANDROID ? 'Opens Android’s Set as wallpaper sheet' : state.shortcutReady ? 'Runs your Aura Apply shortcut to set this wallpaper' : 'Opens the one-time setup for one-tap apply'}
           />
         </View>
         <Text style={styles.note}>
-          {state.shortcutReady
+          {IS_ANDROID
+            ? 'Apply opens Android’s “Set as” sheet, where you choose Home, Lock or both.'
+            : state.shortcutReady
             ? 'Apply runs your “Aura Apply” shortcut. iOS may ask you to confirm.'
             : 'iPhone apps can’t change your wallpaper on their own. Save it, or set up one-tap Apply once.'}
         </Text>

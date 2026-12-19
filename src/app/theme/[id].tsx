@@ -3,7 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HomePreview, LockPreview } from '../../components/PhonePreview';
 import { useToast } from '../../components/Toast';
@@ -11,7 +11,7 @@ import { Button, Chip, EmptyState, IconButton, Tap } from '../../components/ui';
 import { getTheme, getWallpaper } from '../../data/catalog';
 import { ICON_GROUPS, ICON_IMAGES, ICON_SLOTS, ICON_VARIANTS, type IconVariant } from '../../data/icons.generated';
 import type { Wallpaper } from '../../data/types';
-import { fileNameFor, openAppSettings, openShortcutsApp, saveImageToPhotos, saveManyToPhotos } from '../../lib/actions';
+import { fileNameFor, openAppSettings, openShortcutsApp, PHOTOS_NAME, saveImageToPhotos, saveManyToPhotos } from '../../lib/actions';
 import { useStore } from '../../store/store';
 import { colors, radius, space, type } from '../../theme/tokens';
 
@@ -127,7 +127,7 @@ export default function ThemeDetail() {
   const doneCount = Object.values(steps).filter(Boolean).length;
 
   const permissionAlert = (msg: string, canAskAgain?: boolean) =>
-    Alert.alert('Photos access needed', msg, [
+    Alert.alert(`${PHOTOS_NAME} access needed`, msg, [
       { text: 'Not now', style: 'cancel' },
       ...(canAskAgain === false ? [{ text: 'Open Settings', onPress: () => openAppSettings() }] : []),
     ]);
@@ -145,7 +145,7 @@ export default function ThemeDetail() {
     if (ok.length) markIconsSaved(t.id, ok);
     if (r.ok) {
       recordSave(t.id, 'icon');
-      toast(`${r.count} ${variantLabel.toLowerCase()} icons saved to Photos`, 'success');
+      toast(`${r.count} ${variantLabel.toLowerCase()} icons saved to ${PHOTOS_NAME}`, 'success');
     } else if (r.reason === 'denied') permissionAlert(r.message, r.canAskAgain);
     else toast(r.message, 'error');
   };
@@ -276,7 +276,7 @@ export default function ThemeDetail() {
                   onPress={() => saveOne(s)}
                   disabled={!!progress}
                   accessibilityRole="button"
-                  accessibilityLabel={`${s.label} icon${isSaved ? ', saved' : ''}. Tap to save to Photos`}
+                  accessibilityLabel={`${s.label} icon${isSaved ? ', saved' : ''}. Tap to save to ${PHOTOS_NAME}`}
                   style={{ width: iconW, alignItems: 'center' }}
                 >
                   <View>
@@ -327,11 +327,17 @@ export default function ThemeDetail() {
         <Step
           n={4}
           title="Add them to your Home Screen"
-          body="In Shortcuts, make one “Open App” shortcut per app and give it your Aura icon. Start with your dock and most-used apps."
+          body={
+            Platform.OS === 'android'
+              ? 'Use a launcher that allows custom icons (for example Nova, Lawnchair or Smart Launcher). Long-press an app → Edit → tap its icon → pick the Aura icon from your Gallery. Start with your dock.'
+              : 'In Shortcuts, make one “Open App” shortcut per app and give it your Aura icon. Start with your dock and most-used apps.'
+          }
           done={steps.homescreen}
           onToggle={() => toggleKitStep(t.id, 'homescreen')}
         >
-          <Button label="Open Shortcuts" icon="open-outline" variant="secondary" onPress={openShortcutsApp} />
+          {Platform.OS !== 'android' && (
+            <Button label="Open Shortcuts" icon="open-outline" variant="secondary" onPress={openShortcutsApp} />
+          )}
           <Button
             label="Step-by-step guide"
             icon="help-circle-outline"
