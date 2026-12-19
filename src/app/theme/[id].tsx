@@ -102,7 +102,7 @@ export default function ThemeDetail() {
   const { width } = useWindowDimensions();
   const { state, toggleFavTheme, recordSave, kit, setKitVariant, markIconsSaved, toggleKitStep } = useStore();
   const toast = useToast();
-  const [group, setGroup] = useState<string>('essentials');
+  const [group, setGroup] = useState<string>('apps');
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [applying, setApplying] = useState(false);
 

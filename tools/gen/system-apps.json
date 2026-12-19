@@ -1,0 +1,14 @@
+{
+  "phone": ["com.google.android.dialer/com.google.android.dialer.extensions.GoogleDialtactsActivity", "com.samsung.android.dialer/com.samsung.android.dialer.DialtactsActivity"],
+  "messages": ["com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity", "com.samsung.android.messaging/com.android.mms.ui.ConversationComposer"],
+  "camera": ["com.google.android.GoogleCamera/com.android.camera.CameraLauncher", "com.sec.android.app.camera/com.sec.android.app.camera.Camera"],
+  "photos": ["com.sec.android.gallery3d/com.samsung.android.gallery.app.activity.GalleryActivity"],
+  "settings": ["com.android.settings/com.android.settings.Settings"],
+  "clock": ["com.google.android.deskclock/com.android.deskclock.DeskClock", "com.sec.android.app.clockpackage/com.sec.android.app.clockpackage.ClockPackage"],
+  "calculator": ["com.google.android.calculator/com.android.calculator2.Calculator", "com.sec.android.app.popupcalculator/com.sec.android.app.popupcalculator.Calculator"],
+  "contacts": ["com.google.android.contacts/com.android.contacts.activities.PeopleActivity", "com.samsung.android.app.contacts/com.samsung.android.contacts.contactslist.PeopleActivity"],
+  "files": ["com.google.android.apps.nbu.files/com.google.android.apps.nbu.files.home.HomeActivity", "com.sec.android.app.myfiles/com.sec.android.app.myfiles.external.ui.MainActivity"],
+  "calendar": ["com.samsung.android.calendar/com.samsung.android.app.calendar.activity.MainActivity"],
+  "notes": ["com.samsung.android.app.notes/com.samsung.android.app.notes.memolist.MemoListActivity"],
+  "store": ["com.sec.android.app.samsungapps/com.sec.android.app.samsungapps.SamsungAppsMainActivity"]
+}

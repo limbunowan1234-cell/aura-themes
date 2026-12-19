@@ -33,7 +33,8 @@ const DOCS: Record<string, { title: string; sections: [string, string][] }> = {
     title: 'Artwork & licences',
     sections: [
       ['Wallpapers', `All wallpapers are original procedural artwork created by ${BRAND.studio} for ${BRAND.appName}. No stock or third-party images are used.`],
-      ['Icon glyphs', 'Icon packs are composed by Darjeeling Web Studio using glyphs from Ionicons (MIT licence, © Ionic). Brand logos are deliberately not included.'],
+      ['Icon glyphs', 'Icon packs are composed by Darjeeling Web Studio using glyphs from Ionicons (MIT licence, © Ionic).'],
+      ['App logos', 'The Apps set uses logo shapes from Simple Icons (CC0). Each logo is a trademark of its owner, is used only to label that app on your own device, and does not imply endorsement.'],
       ['Open-source software', 'Built with Expo and React Native (MIT licence) and related open-source libraries, each under its own licence.'],
     ],
   },

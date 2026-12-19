@@ -29,7 +29,7 @@ THEMES = json.load(open(os.path.join(ROOT, "src/data/themes.json")))
 S = 256
 
 GROUPS = [
-    ("essentials", "Essentials"), ("social", "Social"), ("media", "Media"), ("productivity", "Productivity"),
+    ("apps", "Apps"), ("essentials", "Essentials"), ("social", "Social"), ("media", "Media"), ("productivity", "Productivity"),
     ("lifestyle", "Lifestyle"), ("travel", "Travel & money"), ("utilities", "Utilities"),
 ]
 
@@ -83,6 +83,12 @@ SLOTS = [
     ("qr", "QR Code", "qr-code", "utilities"), ("cloud", "Cloud", "cloud-download", "utilities"),
 ]
 
+# Real app glyphs from Simple Icons (CC0 artwork; the logos remain their owners' trademarks).
+# For personal use on your own device.
+BRANDS = json.load(open(os.path.join(os.path.dirname(__file__), "brands.json")))
+SLOTS = [(f"app-{b['id']}", b["label"], "brand:" + b["id"], "apps") for b in BRANDS] + SLOTS
+BRAND_MASKS = os.path.join(os.path.dirname(__file__), "brand-masks")
+
 VARIANTS = [
     ("signature", "Signature"), ("light", "Light"), ("dark", "Dark"), ("tinted", "Tinted"),
 ]
@@ -114,6 +120,8 @@ def gradient(c0, c1):
 
 
 def glyph_mask(glyph_name, outline):
+    if glyph_name.startswith("brand:"):
+        return Image.open(os.path.join(BRAND_MASKS, glyph_name[6:] + ".png")).convert("L")
     name = glyph_name + ("-outline" if outline and (glyph_name + "-outline") in GLYPHS else "")
     ch = chr(GLYPHS[name])
     font = ImageFont.truetype(FONT, int(S * 0.5))
