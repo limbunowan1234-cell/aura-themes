@@ -195,3 +195,5 @@ wp("Circuit Bloom", "abstract", ["dark", "cyber", "premium", "home"], S.from_fil
 wp("Core Chip", "abstract", ["dark", "cyber", "premium", "lock"], S.from_file, path="premium/out/neon-circuit-lock.png")
 wp("Darjeeling Terraces", "nature", ["light", "nature", "premium", "home"], S.from_file, path="premium/out/tea-garden-home.png")
 wp("Monsoon Mist", "nature", ["light", "nature", "premium", "lock"], S.from_file, path="premium/out/tea-garden-lock.png")
+wp("Crimson Drift", "abstract", ["crimson", "editorial", "premium", "home"], S.from_file, path="premium/out/crimson-drift-home.png")
+wp("Crimson Drift Lock", "abstract", ["crimson", "editorial", "premium", "lock"], S.from_file, path="premium/out/crimson-drift-lock.png")

@@ -1,5 +1,34 @@
 [
   {
+    "id": "crimson-drift",
+    "name": "Crimson Drift",
+    "tagline": "Matte paper, crimson wind, a hidden home screen",
+    "homeWallpaper": "crimson-drift",
+    "lockWallpaper": "crimson-drift-lock",
+    "palette": [
+      "#f2e9e6",
+      "#1a0d10",
+      "#7d1022",
+      "#c9576a"
+    ],
+    "accent": "#a3182f",
+    "icon": {
+      "bg": [
+        "#1d1013",
+        "#120709"
+      ],
+      "glyph": "#f2e9e6",
+      "outline": true,
+      "style": "matte"
+    },
+    "mood": [
+      "light",
+      "editorial",
+      "crimson",
+      "matte"
+    ]
+  },
+  {
     "id": "midnight-luxury",
     "name": "Midnight Luxury",
     "tagline": "Black marble, gold detailing",

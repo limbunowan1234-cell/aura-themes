@@ -3248,6 +3248,56 @@ export const WALLPAPER_META: WallpaperMeta[] = [
     "height": 2556,
     "createdAt": "2026-08-21",
     "popularity": 55
+  },
+  {
+    "dominantColor": "#efe6e4",
+    "palette": [
+      "#efe6e4",
+      "#77444d",
+      "#eae1de",
+      "#d9c1c2",
+      "#eee6e3"
+    ],
+    "tone": "light",
+    "clockFriendly": false,
+    "id": "crimson-drift",
+    "title": "Crimson Drift",
+    "category": "abstract",
+    "tags": [
+      "crimson",
+      "editorial",
+      "premium",
+      "home"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-09-10",
+    "popularity": 50
+  },
+  {
+    "dominantColor": "#efe6e4",
+    "palette": [
+      "#efe6e4",
+      "#decdcc",
+      "#915c65",
+      "#ebe2df",
+      "#eee6e3"
+    ],
+    "tone": "light",
+    "clockFriendly": true,
+    "id": "crimson-drift-lock",
+    "title": "Crimson Drift Lock",
+    "category": "abstract",
+    "tags": [
+      "crimson",
+      "editorial",
+      "premium",
+      "lock"
+    ],
+    "width": 1179,
+    "height": 2556,
+    "createdAt": "2026-10-03",
+    "popularity": 57
   }
 ];
 
@@ -3386,6 +3436,8 @@ export const WALLPAPER_FULL: Record<string, number> = {
   'core-chip': require('../../assets/wallpapers/full/core-chip.jpg'),
   'darjeeling-terraces': require('../../assets/wallpapers/full/darjeeling-terraces.jpg'),
   'monsoon-mist': require('../../assets/wallpapers/full/monsoon-mist.jpg'),
+  'crimson-drift': require('../../assets/wallpapers/full/crimson-drift.jpg'),
+  'crimson-drift-lock': require('../../assets/wallpapers/full/crimson-drift-lock.jpg'),
 };
 
 export const WALLPAPER_THUMB: Record<string, number> = {
@@ -3523,4 +3575,6 @@ export const WALLPAPER_THUMB: Record<string, number> = {
   'core-chip': require('../../assets/wallpapers/thumb/core-chip.jpg'),
   'darjeeling-terraces': require('../../assets/wallpapers/thumb/darjeeling-terraces.jpg'),
   'monsoon-mist': require('../../assets/wallpapers/thumb/monsoon-mist.jpg'),
+  'crimson-drift': require('../../assets/wallpapers/thumb/crimson-drift.jpg'),
+  'crimson-drift-lock': require('../../assets/wallpapers/thumb/crimson-drift-lock.jpg'),
 };

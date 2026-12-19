@@ -198,9 +198,35 @@ def luxe(theme, glyph_name):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
 
 
+def matte(theme, glyph_name):
+    """Matte tile: flat colour with paper grain, a faint top-left lift, flat glyph, soft shadow. No gloss."""
+    st = theme["icon"]
+    rng = np.random.default_rng(int.from_bytes(glyph_name.encode(), "little") % (2 ** 32))
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32) / S
+    c0, c1 = np.array(hx(st["bg"][0]), np.float32), np.array(hx(st["bg"][1]), np.float32)
+    t = np.clip((xx + yy) / 2, 0, 1)[..., None]
+    out = c0 * (1 - t) + c1 * t
+    out = out + rng.normal(0, 3.2, (S, S, 1)).astype(np.float32)
+    mask = glyph_mask(glyph_name, st.get("outline"))
+    m = Image.new("L", (S, S), 0)
+    g = mask.resize((int(S * 0.8), int(S * 0.8)), Image.LANCZOS)
+    off = (S - g.size[0]) // 2
+    m.paste(g, (off, off))
+    sh = np.roll(np.asarray(m.filter(ImageFilter.GaussianBlur(7)), np.float32) / 255, 4, axis=0)[..., None] * 0.45
+    out = out * (1 - sh)
+    a = np.asarray(m, np.float32)[..., None] / 255
+    out = out * (1 - a) + np.array(hx(st["glyph"]), np.float32) * a
+    acc = np.array(hx(theme["accent"]), np.float32)
+    bar = ((yy > 0.86) & (yy < 0.875) & (np.abs(xx - 0.5) < 0.06)).astype(np.float32)[..., None]
+    out = out * (1 - bar) + acc * bar
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
+
+
 def render_icon(theme, glyph_name, variant):
     st = theme["icon"]
     accent = hx(theme["accent"])
+    if variant == "signature" and st.get("style") == "matte":
+        return matte(theme, glyph_name)
     if variant == "signature" and st.get("style") == "luxe":
         return luxe(theme, glyph_name)
     if variant == "signature":
