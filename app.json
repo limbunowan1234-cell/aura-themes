@@ -126,7 +126,8 @@
           "theme": "ink-coast",
           "variant": "signature"
         }
-      ]
+      ],
+      "./plugins/with-aura-home"
     ],
     "experiments": {
       "typedRoutes": false

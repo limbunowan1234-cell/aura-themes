@@ -5,6 +5,8 @@ import React from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Tap } from '../../components/ui';
+import { launchedAsHome } from '../../../modules/aura-launcher';
+import { consumeHomeLaunch } from '../../launcher/bus';
 import { useStore } from '../../store/store';
 import { colors, radius } from '../../theme/tokens';
 
@@ -54,6 +56,7 @@ function AuraTabBar({ state, navigateToTab }: BottomTabBarProps) {
 
 export default function TabsLayout() {
   const { state } = useStore();
+  if (Platform.OS === 'android' && consumeHomeLaunch(launchedAsHome)) return <Redirect href="/launcher" />;
   if (!state.onboarded) return <Redirect href="/onboarding" />;
   return (
     <Tabs tabBar={(p) => <AuraTabBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>

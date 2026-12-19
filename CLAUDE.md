@@ -9,6 +9,7 @@ Owner: Adhar Limbu, Darjeeling Web Studio. Keep replies concise; give complete c
 - App logos are allowed for personal use (Adhar's decision): `tools/gen/brands.json` + Simple Icons (CC0) → "Apps" icon group. Masks: `node tools/gen/brand_masks.mjs`. Remove/rethink before any Play Store release (trademarks).
 - `plugins/with-aura-icon-pack.js` makes Aura an ADW/Nova icon pack ("Aura Ink" = ink-coast/signature). Component names in brands.json / system-apps.json are best-known values; unverified on devices.
 - Premium look matters: cream #ece6da, ink #0c0c0d, champagne #cbb68a.
+- **Aura Home = Aura is a launcher** (decided 2026-12-19: "we are making launcher"). `src/app/launcher.tsx` + `src/launcher/*` + native `modules/aura-launcher` (app list, launch, HOME-press event, battery, notifications shade) + `plugins/with-aura-home.js` (HOME intent filter). Deliberately hidden UI: no icons on home; swipe up = typed app list, right-edge swipe = nameless pinned rail (7), swipe down = notifications, tap time/date = clock/calendar, hold weekday = settings, secret word in search = hidden-app vault. Default look Crimson Drift (matte). HOME press opens /launcher; opening Aura from its icon shows the Studio (themes app).
 
 ## Constraints (decided, iOS)
 - **No paid Apple Developer account.** Install route = unsigned `.ipa` from GitHub Actions → **Sideloadly** with a free Apple ID (apps expire after 7 days; re-sign to refresh).

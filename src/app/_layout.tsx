@@ -1,8 +1,10 @@
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider, router, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Platform, View } from 'react-native';
+import { onHomePressed } from '../../modules/aura-launcher';
+import { homeBus } from '../launcher/bus';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '../components/Toast';
 import { StoreProvider, useStore } from '../store/store';
@@ -22,6 +24,27 @@ function Gate({ children }: { children: React.ReactNode }) {
   }, [state.hydrated]);
   if (!state.hydrated) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return <>{children}</>;
+}
+
+/** HOME button while Aura is the Home app: return to Aura Home from anywhere in the app. */
+function HomeBridge() {
+  const pathname = usePathname();
+  const where = useRef(pathname);
+  where.current = pathname;
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = onHomePressed(() => {
+      if (where.current === '/launcher') return homeBus.emit();
+      try {
+        if (router.canDismiss()) router.dismissAll();
+      } catch {}
+      setTimeout(() => {
+        if (where.current !== '/launcher') router.replace('/launcher');
+      }, 0);
+    });
+    return () => sub.remove();
+  }, []);
+  return null;
 }
 
 export default function RootLayout() {
@@ -44,7 +67,9 @@ export default function RootLayout() {
                 <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
                 <Stack.Screen name="applied" options={{ presentation: 'transparentModal', animation: 'fade' }} />
                 <Stack.Screen name="search" options={{ animation: 'fade' }} />
+                <Stack.Screen name="launcher" options={{ animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#000' } }} />
               </Stack>
+              <HomeBridge />
             </Gate>
           </ToastProvider>
         </ThemeProvider>

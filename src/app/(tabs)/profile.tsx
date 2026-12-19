@@ -82,7 +82,10 @@ export default function Profile() {
 
       <Group title={Platform.OS === 'android' ? 'Customise your Android' : 'Customise your iPhone'}>
         {Platform.OS === 'android' ? (
-          <Row icon="grid-outline" label="Home-screen widgets" detail="4 ink styles" onPress={() => router.push('/widgets')} />
+          <>
+            <Row icon="finger-print-outline" label="Aura Home launcher" detail="Hidden, gesture-only" onPress={() => router.push('/launcher')} />
+            <Row icon="grid-outline" label="Home-screen widgets" detail="4 ink styles" onPress={() => router.push('/widgets')} />
+          </>
         ) : (
           <Row
             icon="flash-outline"

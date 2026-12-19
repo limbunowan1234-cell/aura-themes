@@ -1,0 +1,497 @@
+// Aura Home — a hidden, gesture-driven home screen. Nothing on show: a weekday, the time, the wallpaper.
+// Swipe up: app list (type to find, secret word reveals hidden apps). Right edge: pinned rail.
+// Swipe down: notifications. Tap time/date: clock/calendar. Hold the weekday: settings.
+import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
+import { router, useFocusEffect } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  AppState,
+  BackHandler,
+  Keyboard,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  SectionList,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as L from '../../modules/aura-launcher';
+import { getTheme, THEMES } from '../data/catalog';
+import { WALLPAPER_FULL, WALLPAPER_THUMB } from '../data/wallpapers.generated';
+import { homeBus } from '../launcher/bus';
+import { appKey, DEMO_APPS, filterApps, homeClock, launcherLook, sections, type LaunchableApp } from '../launcher/model';
+import { AppTile, GestureGuide, Hairline, SERIF, SheetRow } from '../launcher/parts';
+import { useStore } from '../store/store';
+
+const RAIL_W = 86;
+const RAIL_MAX = 7;
+const EDGE = 34;
+
+const loadApps = () => (L.launcherAvailable() ? L.getApps() : DEMO_APPS);
+const tick = () => Haptics.selectionAsync().catch(() => {});
+
+function weekOfYear(d: Date) {
+  const start = new Date(d.getFullYear(), 0, 1);
+  return Math.ceil(((d.getTime() - start.getTime()) / 86400000 + start.getDay() + 1) / 7);
+}
+
+export default function AuraHome() {
+  const { state, setLauncher } = useStore();
+  const prefs = state.launcher;
+  const theme = getTheme(prefs.theme) ?? THEMES[0];
+  const look = launcherLook(theme);
+  const { width: W, height: H } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
+  const [apps, setApps] = useState<LaunchableApp[]>(loadApps);
+  const [now, setNow] = useState(() => new Date());
+  const [battery, setBattery] = useState(L.getBattery);
+  const [panel, setPanel] = useState<'none' | 'drawer' | 'rail' | 'settings'>('none');
+  const [query, setQuery] = useState('');
+  const [actionsFor, setActionsFor] = useState<LaunchableApp | null>(null);
+  const [isHome, setIsHome] = useState(L.isDefaultHome);
+
+  const panelRef = useRef(panel);
+  panelRef.current = panel;
+  const drawerY = useRef(new Animated.Value(H)).current;
+  const railX = useRef(new Animated.Value(RAIL_W + 30)).current;
+  const input = useRef<React.ComponentRef<typeof TextInput>>(null);
+
+  // Live data: clock, battery, app list.
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 10_000);
+    const b = setInterval(() => setBattery(L.getBattery()), 60_000);
+    const app = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') return;
+      setNow(new Date());
+      setBattery(L.getBattery());
+      setApps(loadApps());
+      setIsHome(L.isDefaultHome());
+    });
+    const pk = L.onPackagesChanged(() => setApps(loadApps()));
+    return () => {
+      clearInterval(t);
+      clearInterval(b);
+      app.remove();
+      pk.remove();
+    };
+  }, []);
+
+  const closeAll = useCallback(() => {
+    Keyboard.dismiss();
+    setActionsFor(null);
+    Animated.parallel([
+      Animated.timing(drawerY, { toValue: H, duration: 240, useNativeDriver: true }),
+      Animated.timing(railX, { toValue: RAIL_W + 30, duration: 200, useNativeDriver: true }),
+    ]).start(() => {
+      setPanel('none');
+      setQuery('');
+    });
+  }, [H, drawerY, railX]);
+
+  const openDrawer = useCallback(() => {
+    setPanel('drawer');
+    tick();
+    Animated.spring(drawerY, { toValue: 0, useNativeDriver: true, damping: 24, stiffness: 210, mass: 0.9 }).start(() =>
+      input.current?.focus(),
+    );
+  }, [drawerY]);
+
+  const openRail = useCallback(() => {
+    setPanel('rail');
+    tick();
+    Animated.spring(railX, { toValue: 0, useNativeDriver: true, damping: 20, stiffness: 220 }).start();
+  }, [railX]);
+
+  // HOME while already home: fold everything away. Back on home does nothing.
+  useEffect(() => homeBus.on(closeAll), [closeAll]);
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (panelRef.current !== 'none') closeAll();
+        return true;
+      });
+      return () => sub.remove();
+    }, [closeAll]),
+  );
+
+  // Home-screen gestures. Panels follow the finger, then settle open or closed.
+  const homePan = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, g) => panelRef.current === 'none' && (Math.abs(g.dx) > 12 || Math.abs(g.dy) > 12),
+        onPanResponderMove: (_, g) => {
+          if (g.x0 > W - EDGE && g.dx < 0 && Math.abs(g.dx) > Math.abs(g.dy)) {
+            railX.setValue(Math.max(0, RAIL_W + 30 + g.dx));
+          } else if (g.dy < 0 && Math.abs(g.dy) > Math.abs(g.dx)) {
+            drawerY.setValue(Math.max(0, H + g.dy * 1.15));
+          }
+        },
+        onPanResponderRelease: (_, g) => {
+          const horizontal = Math.abs(g.dx) > Math.abs(g.dy);
+          if (horizontal && g.x0 > W - EDGE && (g.dx < -40 || g.vx < -0.4)) return openRail();
+          if (!horizontal && (g.dy < -H * 0.12 || g.vy < -0.45)) return openDrawer();
+          if (!horizontal && g.dy > 50) L.expandNotifications();
+          closeAll();
+        },
+        onPanResponderTerminate: () => closeAll(),
+      }),
+    [W, H, drawerY, railX, openDrawer, openRail, closeAll],
+  );
+
+  // Drag the drawer's top area down to close it.
+  const drawerPan = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_, g) => g.dy > 14 && Math.abs(g.dy) > Math.abs(g.dx) * 1.4,
+        onPanResponderMove: (_, g) => drawerY.setValue(Math.max(0, g.dy)),
+        onPanResponderRelease: (_, g) => {
+          if (g.dy > 110 || g.vy > 0.5) closeAll();
+          else Animated.spring(drawerY, { toValue: 0, useNativeDriver: true, damping: 24, stiffness: 210 }).start();
+        },
+      }),
+    [drawerY, closeAll],
+  );
+
+  const railPan = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, g) => g.dx > 10 && Math.abs(g.dx) > Math.abs(g.dy),
+        onPanResponderMove: (_, g) => railX.setValue(Math.max(0, g.dx)),
+        onPanResponderRelease: (_, g) => {
+          if (g.dx > 30 || g.vx > 0.3) closeAll();
+          else Animated.spring(railX, { toValue: 0, useNativeDriver: true }).start();
+        },
+      }),
+    [railX, closeAll],
+  );
+
+  const launch = (a: LaunchableApp) => {
+    tick();
+    L.launchApp(a);
+    setTimeout(closeAll, 350);
+  };
+
+  const { vault, list } = filterApps(apps, query, prefs.hidden, prefs.secret);
+  const grouped = useMemo(() => sections(list), [list]);
+  const pinned = prefs.pinned.map((k) => apps.find((a) => appKey(a) === k)).filter((a): a is LaunchableApp => !!a);
+  const hiddenApps = apps.filter((a) => prefs.hidden.includes(appKey(a)));
+
+  const togglePin = (a: LaunchableApp) => {
+    const k = appKey(a);
+    const on = prefs.pinned.includes(k);
+    setLauncher({ pinned: on ? prefs.pinned.filter((x) => x !== k) : [...prefs.pinned, k].slice(-RAIL_MAX) });
+    setActionsFor(null);
+  };
+  const toggleHide = (a: LaunchableApp) => {
+    const k = appKey(a);
+    const on = prefs.hidden.includes(k);
+    setLauncher({ hidden: on ? prefs.hidden.filter((x) => x !== k) : [...prefs.hidden, k] });
+    setActionsFor(null);
+  };
+
+  // Editorial home layout.
+  const clock = homeClock(now);
+  const top = insets.top + 26;
+  const bottom = insets.bottom + 26;
+  const span = H - top - bottom;
+  const fs = Math.min(W * 0.27, span / (clock.weekday.length * 0.66));
+  const wallpaper = WALLPAPER_FULL[theme.homeWallpaper];
+
+  return (
+    <View style={[styles.root, { backgroundColor: theme.palette[0] }]} {...homePan.panHandlers}>
+      <StatusBar style={look.lightWallpaper ? 'dark' : 'light'} />
+      {wallpaper ? <Image source={wallpaper} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} /> : null}
+
+      {/* Weekday, rotated, reading upwards along the left edge. Hold for settings. */}
+      <Pressable
+        onLongPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+          setIsHome(L.isDefaultHome());
+          setPanel('settings');
+        }}
+        delayLongPress={550}
+        accessibilityLabel={`${clock.weekday}. Hold for Aura Home settings`}
+        style={{
+          position: 'absolute',
+          width: span,
+          height: fs * 1.05,
+          left: insets.left + 4 + fs * 0.52 - span / 2,
+          top: top + span / 2 - (fs * 1.05) / 2,
+          transform: [{ rotate: '-90deg' }],
+          justifyContent: 'center',
+        }}
+      >
+        <Text numberOfLines={1} style={[styles.weekday, { fontSize: fs, lineHeight: fs * 1.05, color: look.accent, letterSpacing: -fs * 0.03 }]}>
+          {clock.weekday}
+        </Text>
+      </Pressable>
+
+      {/* Time, date and battery, set right. */}
+      <View style={[styles.meta, { top, right: insets.right + 26 }]} pointerEvents="box-none">
+        <Pressable onPress={() => L.openClock()} hitSlop={8} accessibilityLabel={`${clock.time}. Open clock`}>
+          <Text style={[styles.time, { color: look.fg }]}>{clock.time}</Text>
+        </Pressable>
+        <Pressable onPress={() => L.openCalendar()} hitSlop={8} accessibilityLabel={`${clock.date}. Open calendar`}>
+          <Text style={[styles.date, { color: look.fg }]}>{clock.date}</Text>
+        </Pressable>
+        <View style={[styles.rule, { backgroundColor: look.accent }]} />
+        {battery.level >= 0 ? (
+          <Text style={[styles.small, { color: look.fgSoft }]}>
+            BATTERY {battery.level}%{battery.charging ? <Text style={{ color: look.accent }}>  ·  CHARGING</Text> : null}
+          </Text>
+        ) : null}
+      </View>
+
+      <Text style={[styles.colophon, { color: look.fgSoft, bottom, right: insets.right + 26 }]} pointerEvents="none">
+        WEEK {weekOfYear(now)} · {clock.year}
+      </Text>
+      <View style={[styles.handle, { backgroundColor: look.fg, top: H * 0.44 }]} pointerEvents="none" />
+
+      {/* Rail */}
+      {panel === 'rail' ? <Pressable style={StyleSheet.absoluteFill} onPress={closeAll} accessibilityLabel="Close rail" /> : null}
+      <Animated.View
+        {...railPan.panHandlers}
+        pointerEvents={panel === 'rail' ? 'auto' : 'none'}
+        style={[styles.rail, { backgroundColor: look.panel, top: H * 0.2, transform: [{ translateX: railX }] }]}
+      >
+        {pinned.length ? (
+          pinned.map((a) => (
+            <Pressable key={appKey(a)} onPress={() => launch(a)} onLongPress={() => setActionsFor(a)} accessibilityLabel={a.label}>
+              {({ pressed }) => (
+                <View style={{ opacity: pressed ? 0.6 : 1, transform: [{ scale: pressed ? 0.94 : 1 }] }}>
+                  <AppTile app={a} theme={theme} size={54} />
+                </View>
+              )}
+            </Pressable>
+          ))
+        ) : (
+          <Text style={[styles.railEmpty, { color: look.panelText }]}>Hold an app in the list to pin it here</Text>
+        )}
+      </Animated.View>
+
+      {/* Drawer */}
+      <Animated.View
+        pointerEvents={panel === 'drawer' ? 'auto' : 'none'}
+        style={[styles.drawer, { backgroundColor: look.panel, paddingTop: insets.top + 18, transform: [{ translateY: drawerY }] }]}
+      >
+        <View {...drawerPan.panHandlers} style={styles.drawerHead}>
+          <View style={styles.drawerTop}>
+            <Text style={[styles.kicker, { color: look.accent }]}>{vault ? 'VAULT' : 'AURA'}</Text>
+            <Text style={[styles.kicker, { color: look.panelText, opacity: 0.45 }]}>
+              {list.length} {vault ? 'HIDDEN' : 'APPS'}
+            </Text>
+          </View>
+          <TextInput
+            ref={input}
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Type to find"
+            placeholderTextColor={`${look.panelText}55`}
+            selectionColor={look.accent}
+            cursorColor={look.accent}
+            autoCorrect={false}
+            autoCapitalize="none"
+            returnKeyType="go"
+            onSubmitEditing={() => (list[0] ? launch(list[0]) : query.trim() && (L.openWebSearch(query.trim()), closeAll()))}
+            style={[styles.search, { color: look.panelText, borderBottomColor: look.accent }]}
+          />
+        </View>
+        <SectionList
+          sections={grouped}
+          keyExtractor={(a) => appKey(a)}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          stickySectionHeadersEnabled={false}
+          contentContainerStyle={{ paddingHorizontal: 30, paddingBottom: insets.bottom + 60 }}
+          renderSectionHeader={({ section }) => (
+            <Text style={[styles.letter, { color: look.accent }]}>{section.letter}</Text>
+          )}
+          renderItem={({ item }) => (
+            <Pressable
+              onPress={() => launch(item)}
+              onLongPress={() => {
+                tick();
+                setActionsFor(item);
+              }}
+              style={({ pressed }) => [styles.appRow, pressed && { opacity: 0.5 }]}
+            >
+              <Text numberOfLines={1} style={[styles.appName, { color: look.panelText }]}>
+                {item.label}
+              </Text>
+              {prefs.pinned.includes(appKey(item)) ? <View style={[styles.pinDot, { backgroundColor: look.accent }]} /> : null}
+            </Pressable>
+          )}
+          ListEmptyComponent={
+            query.trim() ? (
+              <Pressable onPress={() => (L.openWebSearch(query.trim()), closeAll())} style={styles.appRow}>
+                <Text style={[styles.appName, { color: look.panelText, opacity: 0.7, fontStyle: 'italic' }]}>
+                  Search the web for “{query.trim()}”
+                </Text>
+              </Pressable>
+            ) : undefined
+          }
+        />
+      </Animated.View>
+
+      {/* Long-press actions for one app */}
+      {actionsFor ? (
+        <Pressable style={styles.scrim} onPress={() => setActionsFor(null)}>
+          <Pressable style={[styles.sheet, { backgroundColor: look.panel, paddingBottom: insets.bottom + 18 }]}>
+            <View style={styles.sheetHead}>
+              <AppTile app={actionsFor} theme={theme} size={46} />
+              <Text numberOfLines={1} style={[styles.sheetTitle, { color: look.panelText }]}>{actionsFor.label}</Text>
+            </View>
+            <Hairline color={look.panelText} />
+            <SheetRow
+              look={look}
+              label={prefs.pinned.includes(appKey(actionsFor)) ? 'Remove from rail' : 'Pin to rail'}
+              detail={`${pinned.length} / ${RAIL_MAX}`}
+              onPress={() => togglePin(actionsFor)}
+            />
+            <Hairline color={look.panelText} />
+            <SheetRow
+              look={look}
+              label={prefs.hidden.includes(appKey(actionsFor)) ? 'Unhide' : 'Hide from list'}
+              detail={prefs.secret ? 'secret word reveals' : 'set a secret word first'}
+              onPress={() => toggleHide(actionsFor)}
+            />
+            <Hairline color={look.panelText} />
+            <SheetRow look={look} label="App info" onPress={() => L.openAppInfo(actionsFor.packageName)} />
+            <Hairline color={look.panelText} />
+            <SheetRow look={look} label="Uninstall" danger onPress={() => L.uninstallApp(actionsFor.packageName)} />
+          </Pressable>
+        </Pressable>
+      ) : null}
+
+      {/* Settings (hold the weekday) */}
+      {panel === 'settings' ? (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: look.panel }]}>
+          <ScrollView contentContainerStyle={{ padding: 30, paddingTop: insets.top + 30, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">
+            <View style={styles.drawerTop}>
+              <Text style={[styles.kicker, { color: look.accent }]}>AURA HOME</Text>
+              <Pressable onPress={() => setPanel('none')} hitSlop={14} accessibilityLabel="Close settings">
+                <Text style={[styles.kicker, { color: look.panelText }]}>CLOSE</Text>
+              </Pressable>
+            </View>
+            <Text style={[styles.settingsTitle, { color: look.panelText }]}>Only you{'\n'}know the way in.</Text>
+
+            <Text style={[styles.group, { color: look.accent }]}>HOME APP</Text>
+            <SheetRow
+              look={look}
+              label={isHome ? 'Aura is your Home app' : 'Set Aura as Home app'}
+              detail={isHome ? 'change' : 'Android settings'}
+              onPress={() => L.openHomeSettings()}
+            />
+
+            <Text style={[styles.group, { color: look.accent }]}>LOOK</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingVertical: 6 }}>
+              {THEMES.map((t) => {
+                const on = t.id === theme.id;
+                return (
+                  <Pressable key={t.id} onPress={() => setLauncher({ theme: t.id })} accessibilityLabel={t.name} accessibilityState={{ selected: on }}>
+                    <Image
+                      source={WALLPAPER_THUMB[t.homeWallpaper]}
+                      style={[styles.lookThumb, { borderColor: on ? look.accent : 'transparent' }]}
+                      contentFit="cover"
+                    />
+                    <Text numberOfLines={1} style={[styles.lookName, { color: look.panelText, opacity: on ? 1 : 0.5 }]}>{t.name}</Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+
+            <Text style={[styles.group, { color: look.accent }]}>SECRET WORD</Text>
+            <TextInput
+              defaultValue={prefs.secret}
+              onEndEditing={(e) => setLauncher({ secret: e.nativeEvent.text.trim() })}
+              onSubmitEditing={(e) => setLauncher({ secret: e.nativeEvent.text.trim() })}
+              placeholder="Choose a word"
+              placeholderTextColor={`${look.panelText}55`}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              selectionColor={look.accent}
+              style={[styles.search, { color: look.panelText, borderBottomColor: look.accent, fontSize: 24 }]}
+            />
+            <Text style={[styles.note, { color: look.panelText }]}>
+              Hidden apps never appear in the list. Type this word in the app search to open the vault.
+            </Text>
+
+            <Text style={[styles.group, { color: look.accent }]}>HIDDEN · {hiddenApps.length}</Text>
+            {hiddenApps.length ? (
+              hiddenApps.map((a) => (
+                <React.Fragment key={appKey(a)}>
+                  <SheetRow look={look} label={a.label} detail="unhide" onPress={() => toggleHide(a)} />
+                  <Hairline color={look.panelText} />
+                </React.Fragment>
+              ))
+            ) : (
+              <Text style={[styles.note, { color: look.panelText }]}>Hold any app in the list and choose “Hide”.</Text>
+            )}
+
+            <Text style={[styles.group, { color: look.accent }]}>RAIL · {pinned.length} / {RAIL_MAX}</Text>
+            <SheetRow look={look} label="Clear the rail" onPress={() => setLauncher({ pinned: [] })} />
+            <Hairline color={look.panelText} />
+            <SheetRow look={look} label="Show the gesture guide" onPress={() => (setPanel('none'), setLauncher({ guided: false }))} />
+            <Hairline color={look.panelText} />
+            <SheetRow look={look} label="Open Aura Studio" detail="themes · icons · widgets" onPress={() => (setPanel('none'), router.push('/(tabs)'))} />
+            <Hairline color={look.panelText} />
+            <SheetRow look={look} label="Android settings" onPress={() => L.openSettings()} />
+          </ScrollView>
+        </View>
+      ) : null}
+
+      {!prefs.guided ? <GestureGuide look={look} onDone={() => setLauncher({ guided: true })} /> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, overflow: 'hidden' },
+  weekday: { fontWeight: '900', includeFontPadding: false },
+  meta: { position: 'absolute', alignItems: 'flex-end' },
+  time: { fontSize: 66, fontWeight: '200', letterSpacing: -2, fontVariant: ['tabular-nums'], includeFontPadding: false },
+  date: { fontSize: 12, letterSpacing: 4, fontWeight: '700', marginTop: 2 },
+  rule: { width: 30, height: 2, borderRadius: 1, marginVertical: 14 },
+  small: { fontSize: 10, letterSpacing: 3.4, fontWeight: '600' },
+  colophon: { position: 'absolute', fontSize: 10, letterSpacing: 3.4, fontWeight: '600' },
+  handle: { position: 'absolute', right: 5, width: 2, height: 46, borderRadius: 1, opacity: 0.16 },
+  rail: {
+    position: 'absolute',
+    right: 0,
+    width: RAIL_W,
+    paddingVertical: 18,
+    alignItems: 'center',
+    gap: 16,
+    borderTopLeftRadius: 30,
+    borderBottomLeftRadius: 30,
+    elevation: 12,
+  },
+  railEmpty: { fontSize: 11, lineHeight: 16, textAlign: 'center', paddingHorizontal: 10, opacity: 0.6, fontFamily: SERIF, fontStyle: 'italic' },
+  drawer: { ...StyleSheet.absoluteFill },
+  drawerHead: { paddingHorizontal: 30, paddingBottom: 6 },
+  drawerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  kicker: { fontSize: 11, letterSpacing: 4, fontWeight: '700' },
+  search: { fontFamily: SERIF, fontSize: 34, paddingVertical: 10, marginTop: 14, borderBottomWidth: 1, outlineStyle: 'none' } as object,
+  letter: { fontSize: 11, letterSpacing: 3, fontWeight: '700', paddingTop: 22, paddingBottom: 4 },
+  appRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9 },
+  appName: { fontFamily: SERIF, fontSize: 25, flexShrink: 1 },
+  pinDot: { width: 5, height: 5, borderRadius: 3, marginLeft: 10 },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(8,4,5,0.55)', justifyContent: 'flex-end' },
+  sheet: { borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 28, paddingTop: 24 },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 18 },
+  sheetTitle: { fontFamily: SERIF, fontSize: 26, flexShrink: 1 },
+  settingsTitle: { fontFamily: SERIF, fontSize: 36, lineHeight: 42, marginTop: 26 },
+  group: { fontSize: 11, letterSpacing: 4, fontWeight: '700', marginTop: 34, marginBottom: 4 },
+  lookThumb: { width: 76, height: 150, borderRadius: 16, borderWidth: 2 },
+  lookName: { fontSize: 10, letterSpacing: 1.4, marginTop: 6, width: 76, textAlign: 'center' },
+  note: { fontSize: 13, lineHeight: 20, opacity: 0.55, marginTop: 10, fontFamily: SERIF, fontStyle: 'italic' },
+});

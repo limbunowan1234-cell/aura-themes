@@ -16,6 +16,17 @@ export interface KitProgress {
   done: string[];
 }
 
+/** Aura Home (launcher) preferences. Apps are keyed "package/activity". */
+export interface LauncherPrefs {
+  theme: string;
+  pinned: string[];
+  hidden: string[];
+  secret: string;
+  guided: boolean;
+}
+
+export const defaultLauncher: LauncherPrefs = { theme: 'crimson-drift', pinned: [], hidden: [], secret: '', guided: false };
+
 export interface AppState {
   hydrated: boolean;
   favWallpapers: string[];
@@ -27,6 +38,7 @@ export interface AppState {
   name: string;
   reduceMotion: boolean;
   kits: Record<string, KitProgress>;
+  launcher: LauncherPrefs;
 }
 
 const initial: AppState = {
@@ -40,6 +52,7 @@ const initial: AppState = {
   name: '',
   reduceMotion: false,
   kits: {},
+  launcher: defaultLauncher,
 };
 
 const emptyKit: KitProgress = { savedIcons: [], done: [] };
@@ -54,6 +67,7 @@ type Action =
   | { type: 'kitVariant'; theme: string; variant: string }
   | { type: 'kitIconsSaved'; theme: string; ids: string[] }
   | { type: 'kitToggleStep'; theme: string; step: string }
+  | { type: 'launcher'; patch: Partial<LauncherPrefs> }
   | { type: 'clearHistory' }
   | { type: 'reset' };
 
@@ -85,10 +99,12 @@ function reducer(s: AppState, a: Action): AppState {
       const k = { ...emptyKit, ...s.kits[a.theme] };
       return { ...s, kits: { ...s.kits, [a.theme]: { ...k, done: toggle(k.done, a.step) } } };
     }
+    case 'launcher':
+      return { ...s, launcher: { ...s.launcher, ...a.patch } };
     case 'clearHistory':
       return { ...s, recent: [], saved: [] };
     case 'reset':
-      return { ...initial, hydrated: true, onboarded: true };
+      return { ...initial, hydrated: true, onboarded: true, launcher: s.launcher };
   }
 }
 
@@ -103,8 +119,13 @@ interface Ctx {
   setKitVariant(theme: string, variant: string): void;
   markIconsSaved(theme: string, ids: string[]): void;
   toggleKitStep(theme: string, step: string): void;
+  setLauncher(patch: Partial<LauncherPrefs>): void;
   clearHistory(): void;
   resetAll(): void;
+}
+
+function hydrateSaved(saved: Partial<AppState>): Partial<AppState> {
+  return { kits: {}, ...saved, launcher: { ...defaultLauncher, ...saved.launcher } };
 }
 
 const StoreContext = createContext<Ctx | null>(null);
@@ -117,7 +138,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         const raw = await AsyncStorage.getItem(KEY);
-        dispatch({ type: 'hydrate', state: raw ? { kits: {}, ...JSON.parse(raw) } : {} });
+        dispatch({ type: 'hydrate', state: raw ? hydrateSaved(JSON.parse(raw)) : {} });
       } catch {
         dispatch({ type: 'hydrate', state: {} });
       } finally {
@@ -144,15 +165,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const setKitVariant = useCallback((theme: string, variant: string) => dispatch({ type: 'kitVariant', theme, variant }), []);
   const markIconsSaved = useCallback((theme: string, ids: string[]) => dispatch({ type: 'kitIconsSaved', theme, ids }), []);
   const toggleKitStep = useCallback((theme: string, step: string) => dispatch({ type: 'kitToggleStep', theme, step }), []);
+  const setLauncher = useCallback((patch: Partial<LauncherPrefs>) => dispatch({ type: 'launcher', patch }), []);
   const clearHistory = useCallback(() => dispatch({ type: 'clearHistory' }), []);
   const resetAll = useCallback(() => dispatch({ type: 'reset' }), []);
 
   const value = useMemo(
     () => ({
       state, toggleFavWallpaper, toggleFavTheme, markViewed, recordSave, set,
-      kit, setKitVariant, markIconsSaved, toggleKitStep, clearHistory, resetAll,
+      kit, setKitVariant, markIconsSaved, toggleKitStep, setLauncher, clearHistory, resetAll,
     }),
-    [state, toggleFavWallpaper, toggleFavTheme, markViewed, recordSave, set, kit, setKitVariant, markIconsSaved, toggleKitStep, clearHistory, resetAll],
+    [state, toggleFavWallpaper, toggleFavTheme, markViewed, recordSave, set, kit, setKitVariant, markIconsSaved, toggleKitStep, setLauncher, clearHistory, resetAll],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
