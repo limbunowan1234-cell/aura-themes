@@ -3,13 +3,14 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useMemo } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Badge, SectionHeader, Tap } from '../../components/ui';
 import { PaletteDots, ThemeCard, WallpaperRail } from '../../components/wallpaper';
 import { BRAND } from '../../config/brand';
 import { byCategory, getWallpaper, sortWallpapers, THEMES, WALLPAPERS } from '../../data/catalog';
 import { editorsPicks, resolveCollection } from '../../data/collections';
+import { WALLPAPER_FULL } from '../../data/wallpapers.generated';
 import { useStore } from '../../store/store';
 import { colors, radius, space, type } from '../../theme/tokens';
 
@@ -72,6 +73,23 @@ export default function Discover() {
         <Ionicons name="search" size={18} color={colors.textMuted} />
         <Text style={styles.searchText}>Search colours, moods, themes…</Text>
       </Tap>
+
+      {/* Aura Home launcher */}
+      {Platform.OS !== 'ios' ? (
+        <Tap onPress={() => router.push('/launcher')} accessibilityRole="button" accessibilityLabel="Open Aura Home, the hidden launcher" style={styles.homeCard}>
+          <Image source={WALLPAPER_FULL['crimson-drift']} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" />
+          <LinearGradient colors={['rgba(18,7,9,0.92)', 'rgba(18,7,9,0.55)', 'rgba(18,7,9,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+          <View style={styles.homeBody}>
+            <Text style={styles.homeKicker}>AURA HOME · LAUNCHER</Text>
+            <Text style={styles.homeTitle}>Open Aura Home</Text>
+            <Text style={styles.homeSub}>A hidden, gesture-only home screen.{'\n'}Only you know the way in.</Text>
+            <View style={styles.homeBtn}>
+              <Text style={styles.homeBtnText}>OPEN</Text>
+              <Ionicons name="arrow-forward" size={14} color="#f2e9e6" />
+            </View>
+          </View>
+        </Tap>
+      ) : null}
 
       {/* Featured theme */}
       <Tap
@@ -137,6 +155,13 @@ export default function Discover() {
 }
 
 const styles = StyleSheet.create({
+  homeCard: { marginHorizontal: space.lg, marginTop: space.md, marginBottom: space.lg, height: 190, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#120709' },
+  homeBody: { flex: 1, padding: 22, justifyContent: 'center' },
+  homeKicker: { color: '#c9576a', fontSize: 10, letterSpacing: 3.2, fontWeight: '700' },
+  homeTitle: { color: '#f2e9e6', fontFamily: 'serif', fontSize: 28, marginTop: 8 },
+  homeSub: { color: 'rgba(242,233,230,0.7)', fontSize: 13, lineHeight: 19, marginTop: 6 },
+  homeBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', marginTop: 14, backgroundColor: '#a3182f', paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999 },
+  homeBtnText: { color: '#f2e9e6', fontSize: 11, letterSpacing: 2.4, fontWeight: '700' },
   header: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: space.lg, marginBottom: space.md },
   search: {
     marginHorizontal: space.lg,

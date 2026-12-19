@@ -17,6 +17,11 @@ import expo.modules.kotlin.modules.ModuleDefinition
 class AuraLauncherModule : Module() {
   private var packageReceiver: BroadcastReceiver? = null
 
+  /** HOME button, or the "Aura Home" app icon (activity-alias). */
+  private fun isHomeIntent(intent: Intent?): Boolean =
+    intent != null && (intent.hasCategory(Intent.CATEGORY_HOME) ||
+      intent.component?.className?.endsWith("AuraHomeAlias") == true)
+
   private val context: Context?
     get() = appContext.reactContext
 
@@ -83,7 +88,7 @@ class AuraLauncherModule : Module() {
 
     /** True when the current activity was opened by the HOME button rather than from the app drawer. */
     Function("launchedAsHome") {
-      appContext.currentActivity?.intent?.hasCategory(Intent.CATEGORY_HOME) == true
+      isHomeIntent(appContext.currentActivity?.intent)
     }
 
     Function("getBattery") {
@@ -124,7 +129,7 @@ class AuraLauncherModule : Module() {
     }
 
     OnNewIntent { intent ->
-      if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
+      if (intent.action == Intent.ACTION_MAIN && isHomeIntent(intent)) {
         sendEvent("onHome", mapOf<String, Any>())
       }
     }

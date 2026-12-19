@@ -20,6 +20,27 @@ module.exports = function withAuraHome(config) {
         ],
       });
     }
+    // Second app icon, "Aura Home", that opens straight into the launcher.
+    const app = AndroidConfig.Manifest.getMainApplicationOrThrow(cfg.modResults);
+    const aliases = (app['activity-alias'] = app['activity-alias'] || []);
+    if (!aliases.some((a) => a.$['android:name'] === '.AuraHomeAlias')) {
+      aliases.push({
+        $: {
+          'android:name': '.AuraHomeAlias',
+          'android:targetActivity': '.MainActivity',
+          'android:label': 'Aura Home',
+          'android:icon': '@mipmap/ic_launcher',
+          'android:roundIcon': '@mipmap/ic_launcher_round',
+          'android:exported': 'true',
+        },
+        'intent-filter': [
+          {
+            action: [{ $: { 'android:name': 'android.intent.action.MAIN' } }],
+            category: [{ $: { 'android:name': 'android.intent.category.LAUNCHER' } }],
+          },
+        ],
+      });
+    }
     return cfg;
   });
 };
