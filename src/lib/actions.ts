@@ -11,6 +11,7 @@ import * as IntentLauncher from 'expo-intent-launcher';
 import * as MediaLibrary from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 import { Linking, Platform } from 'react-native';
+import { canSetWallpaperDirectly, setWallpaperAsync, type WallpaperTarget } from '../../modules/aura-wallpaper';
 import { BRAND } from '../config/brand';
 
 export type ActionResult =
@@ -185,6 +186,33 @@ export async function applyOnAndroid(module: number, fileName: string): Promise<
     };
   }
 }
+
+export type { WallpaperTarget };
+export { canSetWallpaperDirectly };
+
+/**
+ * Android: sets the wallpaper directly through WallpaperManager. Success here is real —
+ * the system accepted the image — so callers may say it was applied.
+ */
+export async function setWallpaperAndroid(module: number, fileName: string, target: WallpaperTarget): Promise<ActionResult> {
+  if (Platform.OS !== 'android' || !canSetWallpaperDirectly()) {
+    return { ok: false, reason: 'unavailable', message: 'This device does not let apps set the wallpaper directly.' };
+  }
+  try {
+    const uri = await localFile(module, fileName);
+    await setWallpaperAsync(uri, target);
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    return { ok: true };
+  } catch (e: any) {
+    return { ok: false, reason: 'error', message: e?.message ?? 'Could not set the wallpaper.' };
+  }
+}
+
+export const TARGET_LABEL: Record<WallpaperTarget, string> = {
+  home: 'Home screen',
+  lock: 'Lock screen',
+  both: 'Home and Lock screens',
+};
 
 /** Gallery on Android, Photos on iPhone. */
 export const PHOTOS_NAME = Platform.OS === 'android' ? 'Gallery' : 'Photos';

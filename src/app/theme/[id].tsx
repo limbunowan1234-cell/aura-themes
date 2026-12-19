@@ -11,7 +11,16 @@ import { Button, Chip, EmptyState, IconButton, Tap } from '../../components/ui';
 import { getTheme, getWallpaper } from '../../data/catalog';
 import { ICON_GROUPS, ICON_IMAGES, ICON_SLOTS, ICON_VARIANTS, type IconVariant } from '../../data/icons.generated';
 import type { Wallpaper } from '../../data/types';
-import { fileNameFor, openAppSettings, openShortcutsApp, PHOTOS_NAME, saveImageToPhotos, saveManyToPhotos } from '../../lib/actions';
+import {
+  canSetWallpaperDirectly,
+  fileNameFor,
+  openAppSettings,
+  openShortcutsApp,
+  PHOTOS_NAME,
+  saveImageToPhotos,
+  saveManyToPhotos,
+  setWallpaperAndroid,
+} from '../../lib/actions';
 import { useStore } from '../../store/store';
 import { colors, radius, space, type } from '../../theme/tokens';
 
@@ -95,6 +104,7 @@ export default function ThemeDetail() {
   const toast = useToast();
   const [group, setGroup] = useState<string>('essentials');
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [applying, setApplying] = useState(false);
 
   if (!t) {
     return (
@@ -131,6 +141,20 @@ export default function ThemeDetail() {
       { text: 'Not now', style: 'cancel' },
       ...(canAskAgain === false ? [{ text: 'Open Settings', onPress: () => openAppSettings() }] : []),
     ]);
+
+  const applyBoth = async () => {
+    if (!home || !lock) return;
+    setApplying(true);
+    const a = await setWallpaperAndroid(home.full, fileNameFor(home.title), 'home');
+    const b = a.ok ? await setWallpaperAndroid(lock.full, fileNameFor(lock.title), 'lock') : a;
+    setApplying(false);
+    if (!a.ok) toast(a.message, 'error');
+    else if (!b.ok) toast(b.message, 'error');
+    else {
+      if (!steps.wallpapers) toggleKitStep(t.id, 'wallpapers');
+      toast(`${t.name} wallpapers set on Home and Lock screens`, 'success');
+    }
+  };
 
   const fileName = (s: Slot) => fileNameFor(`${t.name}-${variantLabel}-${s.label}`, 'jpg');
 
@@ -225,6 +249,15 @@ export default function ThemeDetail() {
 
         <Step n={1} title="Wallpapers" body="Save or apply the matching home and lock screens." done={steps.wallpapers} onToggle={() => toggleKitStep(t.id, 'wallpapers')}>
           <View style={{ gap: space.md }}>
+            {Platform.OS === 'android' && canSetWallpaperDirectly() && home && lock && (
+              <Button
+                label={applying ? 'Applying…' : 'Apply both wallpapers'}
+                icon="sparkles-outline"
+                loading={applying}
+                onPress={applyBoth}
+                accessibilityHint="Sets the theme's Home and Lock screen wallpapers now"
+              />
+            )}
             <WallpaperStep w={home} label="Home screen" />
             <WallpaperStep w={lock} label="Lock screen" />
           </View>

@@ -9,7 +9,19 @@ import { useToast } from '../../components/Toast';
 import { Badge, Button, EmptyState, IconButton, Tap } from '../../components/ui';
 import { WallpaperCard } from '../../components/wallpaper';
 import { categoryLabel, getWallpaper, related } from '../../data/catalog';
-import { applyOnAndroid, applyViaShortcut, fileNameFor, openAppSettings, PHOTOS_NAME, saveImageToPhotos, shareImage } from '../../lib/actions';
+import {
+  applyOnAndroid,
+  applyViaShortcut,
+  canSetWallpaperDirectly,
+  fileNameFor,
+  openAppSettings,
+  PHOTOS_NAME,
+  saveImageToPhotos,
+  setWallpaperAndroid,
+  shareImage,
+  TARGET_LABEL,
+  type WallpaperTarget,
+} from '../../lib/actions';
 import { useStore } from '../../store/store';
 import { colors, radius, space, type } from '../../theme/tokens';
 
@@ -69,11 +81,28 @@ export default function WallpaperPreview() {
 
   const onApply = async () => {
     if (IS_ANDROID) {
-      setBusy('apply');
-      const r = await applyOnAndroid(w.full, fileName);
-      setBusy(null);
-      if (r.ok) toast('Choose your wallpaper app, then Home screen, Lock screen or both.', 'info');
-      else toast(r.message, 'error');
+      if (!canSetWallpaperDirectly()) {
+        setBusy('apply');
+        const r = await applyOnAndroid(w.full, fileName);
+        setBusy(null);
+        if (r.ok) toast('Choose your wallpaper app, then Home screen, Lock screen or both.', 'info');
+        else toast(r.message, 'error');
+        return;
+      }
+      const run = async (target: WallpaperTarget) => {
+        setBusy('apply');
+        const r = await setWallpaperAndroid(w.full, fileName, target);
+        setBusy(null);
+        if (r.ok) {
+          recordSave(w.id, 'wallpaper');
+          toast(`Set on your ${TARGET_LABEL[target]}`, 'success');
+        } else toast(r.message, 'error');
+      };
+      Alert.alert('Set wallpaper', w.title, [
+        { text: 'Home screen', onPress: () => run('home') },
+        { text: 'Lock screen', onPress: () => run('lock') },
+        { text: 'Both', onPress: () => run('both') },
+      ], { cancelable: true });
       return;
     }
     if (!state.shortcutReady) {
@@ -215,12 +244,12 @@ export default function WallpaperPreview() {
             loading={busy === 'apply'}
             onPress={onApply}
             style={{ flex: 1 }}
-            accessibilityHint={IS_ANDROID ? 'Opens Android’s Set as wallpaper sheet' : state.shortcutReady ? 'Runs your Aura Apply shortcut to set this wallpaper' : 'Opens the one-time setup for one-tap apply'}
+            accessibilityHint={IS_ANDROID ? 'Sets this as your Home screen, Lock screen or both' : state.shortcutReady ? 'Runs your Aura Apply shortcut to set this wallpaper' : 'Opens the one-time setup for one-tap apply'}
           />
         </View>
         <Text style={styles.note}>
           {IS_ANDROID
-            ? 'Apply opens Android’s “Set as” sheet, where you choose Home, Lock or both.'
+            ? 'Apply sets it straight away — Home screen, Lock screen or both.'
             : state.shortcutReady
             ? 'Apply runs your “Aura Apply” shortcut. iOS may ask you to confirm.'
             : 'iPhone apps can’t change your wallpaper on their own. Save it, or set up one-tap Apply once.'}

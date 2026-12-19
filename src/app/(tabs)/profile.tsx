@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import React from 'react';
-import { Alert, Linking, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Row } from '../../components/ui';
 import { BRAND } from '../../config/brand';
@@ -80,13 +80,17 @@ export default function Profile() {
         />
       </Group>
 
-      <Group title="Customise your iPhone">
-        <Row
-          icon="flash-outline"
-          label="One-tap Apply setup"
-          detail={state.shortcutReady ? 'Ready' : 'Not set up'}
-          onPress={() => router.push('/apply-setup')}
-        />
+      <Group title={Platform.OS === 'android' ? 'Customise your Android' : 'Customise your iPhone'}>
+        {Platform.OS === 'android' ? (
+          <Row icon="grid-outline" label="Home-screen widgets" detail="4 ink styles" onPress={() => router.push('/widgets')} />
+        ) : (
+          <Row
+            icon="flash-outline"
+            label="One-tap Apply setup"
+            detail={state.shortcutReady ? 'Ready' : 'Not set up'}
+            onPress={() => router.push('/apply-setup')}
+          />
+        )}
         <Row icon="image-outline" label="Set a wallpaper manually" onPress={() => router.push({ pathname: '/guide/[topic]', params: { topic: 'wallpaper' } })} />
         <Row icon="apps-outline" label="Custom app icons" onPress={() => router.push({ pathname: '/guide/[topic]', params: { topic: 'icons' } })} />
         <Row icon="lock-closed-outline" label="Lock-screen tips" onPress={() => router.push({ pathname: '/guide/[topic]', params: { topic: 'lockscreen' } })} />

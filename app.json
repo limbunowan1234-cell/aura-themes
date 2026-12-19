@@ -64,6 +64,61 @@
           "savePhotosPermission": "Aura saves wallpapers and icons you choose to your Photos so you can set them as your wallpaper or home-screen icons.",
           "isAccessMediaLocationEnabled": false
         }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "AuraGreeting",
+              "label": "Aura \u00b7 Greeting",
+              "description": "Good morning to good night, with the date",
+              "minWidth": "250dp",
+              "minHeight": "100dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000,
+              "previewImage": "./assets/widgets/AuraGreeting.png"
+            },
+            {
+              "name": "AuraQuote",
+              "label": "Aura \u00b7 Quote",
+              "description": "A short line for the day in editorial ink type",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000,
+              "previewImage": "./assets/widgets/AuraQuote.png"
+            },
+            {
+              "name": "AuraDial",
+              "label": "Aura \u00b7 Day dial",
+              "description": "How much of the day has passed, on a fine ring",
+              "minWidth": "110dp",
+              "minHeight": "120dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000,
+              "previewImage": "./assets/widgets/AuraDial.png"
+            },
+            {
+              "name": "AuraSearch",
+              "label": "Aura \u00b7 Search",
+              "description": "A cream pill that opens a web search",
+              "minWidth": "250dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 1,
+              "resizeMode": "horizontal",
+              "updatePeriodMillis": 0,
+              "previewImage": "./assets/widgets/AuraSearch.png"
+            }
+          ]
+        }
       ]
     ],
     "experiments": {
