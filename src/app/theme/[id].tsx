@@ -212,7 +212,7 @@ export default function ThemeDetail() {
           </View>
         </ScrollView>
         <Text style={[type.caption, { paddingHorizontal: space.lg, marginTop: space.xs }]}>
-          Illustrative preview. Your real screen depends on your apps, widgets and iOS settings.
+          Illustrative preview. Your real screen depends on your apps, widgets and launcher.
         </Text>
 
         <View style={{ paddingHorizontal: space.lg, marginTop: space.lg }}>

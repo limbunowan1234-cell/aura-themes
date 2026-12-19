@@ -2548,13 +2548,13 @@ export const WALLPAPER_META: WallpaperMeta[] = [
     "popularity": 91
   },
   {
-    "dominantColor": "#0c0c0d",
+    "dominantColor": "#151516",
     "palette": [
-      "#0c0c0d",
-      "#eae5d9",
-      "#ede7db",
-      "#0b0b0c",
-      "#d2cdc3"
+      "#151516",
+      "#e6e0d4",
+      "#d6d0c4",
+      "#2b2b2a",
+      "#e8e2d7"
     ],
     "tone": "light",
     "clockFriendly": false,
@@ -2565,7 +2565,8 @@ export const WALLPAPER_META: WallpaperMeta[] = [
       "ink",
       "monochrome",
       "sea",
-      "cliff"
+      "cliff",
+      "premium"
     ],
     "width": 1179,
     "height": 2556,
@@ -2573,13 +2574,13 @@ export const WALLPAPER_META: WallpaperMeta[] = [
     "popularity": 90
   },
   {
-    "dominantColor": "#262628",
+    "dominantColor": "#060606",
     "palette": [
-      "#262628",
-      "#070708",
-      "#010101",
-      "#131213",
-      "#050506"
+      "#060606",
+      "#26262a",
+      "#333336",
+      "#1e1f21",
+      "#0f0f0f"
     ],
     "tone": "dark",
     "clockFriendly": false,
@@ -2589,8 +2590,9 @@ export const WALLPAPER_META: WallpaperMeta[] = [
     "tags": [
       "ink",
       "monochrome",
-      "black",
-      "sea"
+      "moon",
+      "sea",
+      "premium"
     ],
     "width": 1179,
     "height": 2556,

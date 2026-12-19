@@ -637,3 +637,13 @@ def ink_coast(rng, paper="#ece6da", ink="#0c0c0d", mid="#6d6a66", foam="#f7f4ee"
     dock = smoothstep(0.0, 0.003, d + (dry - 0.5) * 0.05 * smoothstep(0.06, 0.0, d))
     img = img * (1 - dock[..., None]) + ((hexc(dock_ink) if dock_ink else K) * (0.96 + 0.06 * tex[..., None])) * dock[..., None]
     return img
+
+
+# ---------------------------------------------------------------- premium (designed in SVG)
+def from_file(rng, path):
+    """Load a premium wallpaper rendered by tools/gen/premium/*.mjs (run that script first)."""
+    from PIL import Image
+    import os
+    full = os.path.join(os.path.dirname(__file__), path)
+    im = Image.open(full).convert("RGB").resize((W, H), Image.LANCZOS)
+    return np.asarray(im, dtype=np.float32) / 255

@@ -47,3 +47,4 @@ out/
 tools/gen/out/
 __pycache__/
 /android
+tools/gen/premium/out/

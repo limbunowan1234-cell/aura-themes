@@ -150,9 +150,53 @@ def composite(bg, fill, mask, glow=None):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
 
 
+def luxe(theme, glyph_name):
+    """Galaxy-theme style tile: ink-wash ground, champagne ring, lit glyph with drop shadow, glass sheen."""
+    st = theme["icon"]
+    rng = np.random.default_rng(int.from_bytes(glyph_name.encode(), "little") % (2 ** 32))
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32) / S
+    d = np.sqrt((xx - 0.5) ** 2 + (yy - 0.42) ** 2)
+    c0, c1 = np.array(hx(st["bg"][0]), np.float32), np.array(hx(st["bg"][1]), np.float32)
+    bg = c0 * (1 - np.clip(d / 0.7, 0, 1))[..., None] + c1 * np.clip(d / 0.7, 0, 1)[..., None]
+    # soft ink-wash mottling
+    small = rng.random((9, 9)).astype(np.float32)
+    wash = np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((S, S), Image.BICUBIC), np.float32) / 255
+    bg = bg + (wash[..., None] - 0.5) * 10
+    # champagne ring with a top-left light
+    rd = np.sqrt((xx - 0.5) ** 2 + (yy - 0.5) ** 2)
+    ring = np.exp(-((rd - 0.405) / 0.0075) ** 2)
+    halo = np.exp(-((rd - 0.405) / 0.03) ** 2) * 0.18
+    light = np.clip(1.15 - (xx + yy) * 0.75, 0.35, 1.0)
+    gold_hi, gold_lo = np.array([243, 227, 181], np.float32), np.array([143, 118, 71], np.float32)
+    gold = gold_hi * light[..., None] + gold_lo * (1 - light[..., None])
+    a = np.clip(ring + halo, 0, 1)[..., None]
+    out = bg * (1 - a) + gold * a
+    # glyph: shadow, then a cream-to-parchment fill
+    mask = glyph_mask(glyph_name, st.get("outline"))
+    mask = mask.resize((int(S * 0.86), int(S * 0.86)), Image.LANCZOS)
+    m = Image.new("L", (S, S), 0)
+    off = (S - mask.size[0]) // 2
+    m.paste(mask, (off, off))
+    shadow = np.asarray(m.filter(ImageFilter.GaussianBlur(5)), np.float32) / 255
+    shadow = np.roll(shadow, 5, axis=0)[..., None] * 0.75
+    out = out * (1 - shadow)
+    g = np.asarray(m, np.float32)[..., None] / 255
+    top, bot = np.array(hx(st["glyph"]), np.float32), np.array(hx(st["glyph"]), np.float32) * 0.82
+    t = yy[..., None]
+    fill = top * (1 - t) + bot * t
+    out = out * (1 - g) + fill * g
+    # glass sheen across the upper half
+    sheen = np.exp(-(((yy - 0.08) / 0.22) ** 2)) * np.clip(1 - np.abs(xx - 0.5) * 1.6, 0, 1) * 16
+    out = out + sheen[..., None]
+    out = out + rng.normal(0, 2.2, (S, S, 1)).astype(np.float32)
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
+
+
 def render_icon(theme, glyph_name, variant):
     st = theme["icon"]
     accent = hx(theme["accent"])
+    if variant == "signature" and st.get("style") == "luxe":
+        return luxe(theme, glyph_name)
     if variant == "signature":
         bg = gradient(hx(st["bg"][0]), hx(st["bg"][1]))
         g = hx(st["glyph"])
