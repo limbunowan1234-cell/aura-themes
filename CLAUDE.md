@@ -3,7 +3,7 @@
 Owner: Adhar Limbu, Darjeeling Web Studio. Android only. Keep replies concise; give complete copy-paste-ready files, not diffs. Ask before changing prices or logos.
 
 ## Android (decided 2026-12-19)
-- Android is the main target now: installable APK from `.github/workflows/android-apk.yml` (runs on pushes to main and `claude/**`; artifact `AuraThemes-apk`). Signed with the Expo template's fixed debug keystore, so new builds install over old ones.
+- Android is the main target now: installable APK from `.github/workflows/android-apk.yml` (runs on pushes to main and `claude/**`; artifact `AuraThemes-apk`). Signed with Aura's own private key (decided 2026-12-20, after Chrome flagged debug-key APKs as dangerous): `plugins/with-aura-signing.js` + repo secrets `AURA_KEYSTORE_BASE64` / `AURA_KEYSTORE_PASSWORD` (alias `aura`, SHA-256 B5:C9:5C:2F…53:EF:14). Never commit the keystore (public repo) and never change the key, or updates won't install over the app. Without the secrets the build falls back to the public debug key.
 - Apply sets the wallpaper directly via the local module `modules/aura-wallpaper` (WallpaperManager, Home / Lock / Both); falls back to the system "Set as" sheet.
 - Widgets (`src/widgets`, react-native-android-widget): Greeting, Quote, Day dial, Search. Cream or black ink. Picker previews: `node --experimental-strip-types tools/gen/widget_previews.mjs`.
 - App logos are allowed for personal use (Adhar's decision): `tools/gen/brands.json` + Simple Icons (CC0) → "Apps" icon group. Masks: `node tools/gen/brand_masks.mjs`. Remove/rethink before any Play Store release (trademarks).

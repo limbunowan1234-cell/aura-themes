@@ -60,7 +60,7 @@
           "widgets": [
             {
               "name": "AuraGreeting",
-              "label": "Aura \u00b7 Greeting",
+              "label": "Aura · Greeting",
               "description": "Good morning to good night, with the date",
               "minWidth": "250dp",
               "minHeight": "100dp",
@@ -72,7 +72,7 @@
             },
             {
               "name": "AuraQuote",
-              "label": "Aura \u00b7 Quote",
+              "label": "Aura · Quote",
               "description": "A short line for the day in editorial ink type",
               "minWidth": "250dp",
               "minHeight": "110dp",
@@ -84,7 +84,7 @@
             },
             {
               "name": "AuraDial",
-              "label": "Aura \u00b7 Day dial",
+              "label": "Aura · Day dial",
               "description": "How much of the day has passed, on a fine ring",
               "minWidth": "110dp",
               "minHeight": "120dp",
@@ -96,7 +96,7 @@
             },
             {
               "name": "AuraSearch",
-              "label": "Aura \u00b7 Search",
+              "label": "Aura · Search",
               "description": "A cream pill that opens a web search",
               "minWidth": "250dp",
               "minHeight": "50dp",
@@ -116,7 +116,8 @@
           "variant": "signature"
         }
       ],
-      "./plugins/with-aura-home"
+      "./plugins/with-aura-home",
+      "./plugins/with-aura-signing.js"
     ],
     "experiments": {
       "typedRoutes": false

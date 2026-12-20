@@ -43,17 +43,32 @@ jobs:
       - name: Generate native Android project
         run: npx expo prebuild --platform android --clean --no-install
 
-      # The Expo template signs release builds with the template's fixed debug keystore,
-      # so every build has the same signature and installs over the previous one.
+      # Signed with Aura's own private key from the repo secrets AURA_KEYSTORE_BASE64 and
+      # AURA_KEYSTORE_PASSWORD (alias "aura"). Keep the same key forever: a build signed with
+      # another key will not install over the app. Without the secrets, the template's
+      # public debug key is used (Chrome and Play Protect distrust that key).
       - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        env:
+          KEYSTORE_B64: ${{ secrets.AURA_KEYSTORE_BASE64 }}
+          KEYSTORE_PW: ${{ secrets.AURA_KEYSTORE_PASSWORD }}
+        run: |
+          SIGN=""
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PW" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/aura-release.jks"
+            SIGN="-PAURA_STORE_FILE=$RUNNER_TEMP/aura-release.jks -PAURA_STORE_PASSWORD=$KEYSTORE_PW -PAURA_KEY_ALIAS=aura"
+            echo "Signing with Aura's own release key"
+          else
+            echo "::warning::AURA_KEYSTORE_BASE64 / AURA_KEYSTORE_PASSWORD not set: signing with the public debug key"
+          fi
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a $SIGN
 
       - name: Collect APK
         run: |
           mkdir -p out
           cp android/app/build/outputs/apk/release/app-release.apk out/AuraThemes.apk
           ls -lh out/AuraThemes.apk
+          keytool -printcert -jarfile out/AuraThemes.apk | grep -E "Owner|SHA256" || true
 
       - uses: actions/upload-artifact@v4
         with:
