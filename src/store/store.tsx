@@ -27,10 +27,12 @@ export interface LauncherPrefs {
   photo: string;
   /** Text colour over your photo. */
   photoInk: 'dark' | 'light';
-  /** Apps shown on the home screen itself (max 8). */
+  /** Apps shown on the home screen itself (no limit). */
   favorites: string[];
   favLabels: boolean;
-  design: 'editorial' | 'centered' | 'minimal' | 'poster' | 'calendar';
+  design: 'widgets' | 'editorial' | 'centered' | 'minimal' | 'poster' | 'calendar';
+  /** Weather city for the widgets. */
+  place: { name: string; lat: number; lon: number };
   font: 'classic' | 'editorial' | 'poster' | 'luxe' | 'modern' | 'heavy';
   drawer: 'list' | 'grid';
 }
@@ -45,7 +47,8 @@ export const defaultLauncher: LauncherPrefs = {
   photoInk: 'light',
   favorites: [],
   favLabels: false,
-  design: 'editorial',
+  design: 'widgets',
+  place: { name: 'Darjeeling', lat: 27.041, lon: 88.2663 },
   font: 'classic',
   drawer: 'list',
 };

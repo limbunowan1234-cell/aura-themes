@@ -41,12 +41,12 @@ export function SheetRow({ look, label, detail, onPress, danger }: { look: Look;
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const STEPS: { icon: IconName; title: string; body: string }[] = [
-  { icon: 'eye-off-outline', title: 'Nothing on show', body: 'Aura Home has no icons and no dock. Only you know where things are.' },
-  { icon: 'arrow-up', title: 'Swipe up', body: 'Your apps, as a quiet list. Start typing — Enter opens the first match.' },
-  { icon: 'arrow-back', title: 'Swipe in from the right edge', body: 'The rail: up to seven pinned apps, without names.' },
+  { icon: 'eye-off-outline', title: 'Only what you choose', body: 'Aura Home shows widgets and the apps you add — nothing else. Only you know where the rest are.' },
+  { icon: 'arrow-up', title: 'Swipe up', body: 'All your apps. Tap the search icon to type — Enter opens the first match.' },
+  { icon: 'arrow-back', title: 'Swipe in from the right edge', body: 'The rail: your pinned apps, without names.' },
   { icon: 'arrow-down', title: 'Swipe down', body: 'Opens your notifications.' },
   { icon: 'time-outline', title: 'Tap the time or the date', body: 'Time opens the clock. Date opens the calendar.' },
-  { icon: 'finger-print-outline', title: 'Hold the weekday', body: 'Aura Home settings: look, rail, hidden apps and your secret word.' },
+  { icon: 'finger-print-outline', title: 'Hold any empty space', body: 'Aura Home settings: design, font, widgets, apps on home, hidden apps and your secret word.' },
   { icon: 'key-outline', title: 'Your secret word', body: 'Hidden apps never show in the list. Type the secret word in search to reveal them.' },
 ];
 

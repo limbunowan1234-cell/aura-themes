@@ -9,6 +9,8 @@ import { Button, Chip } from '../components/ui';
 import { colors, radius, space, type } from '../theme/tokens';
 import { WIDGET_TONE_KEY, type WidgetTone } from '../widgets/design';
 import { pinWidget, setWidgetTone } from '../widgets/update';
+import { router } from 'expo-router';
+import { isDefaultHome } from '../../modules/aura-launcher';
 
 const WIDGETS: { name: string; title: string; body: string; size: string; preview: number; aspect: number }[] = [
   { name: 'AuraGreeting', title: 'Greeting', body: 'Good morning to good night in heavy type, with the date beside it.', size: '4 × 2', preview: require('../../assets/widgets/AuraGreeting.png'), aspect: 500 / 200 },
@@ -34,7 +36,13 @@ export default function Widgets() {
     toast(t === 'cream' ? 'Widgets now use cream ink — for dark wallpapers' : 'Widgets now use black ink — for light wallpapers', 'success');
   };
 
+  const auraIsHome = IS_ANDROID && isDefaultHome();
+
   const add = async (name: string, title: string) => {
+    if (auraIsHome) {
+      toast('Aura Home has these built in: hold empty space → Design → Widgets', 'info');
+      return router.push('/launcher');
+    }
     const shown = await pinWidget(name);
     if (!shown) toast(`Long-press your Home screen → Widgets → Aura → ${title}`, 'info');
   };
@@ -44,6 +52,16 @@ export default function Widgets() {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 40 }}>
         <Header title="Widgets" subtitle="Editorial ink widgets for your Android Home screen" />
         <View style={{ paddingHorizontal: space.lg, gap: space.lg }}>
+          {auraIsHome && (
+            <View style={[styles.card, { borderColor: colors.accent }]}>
+              <Text style={type.title}>Aura is your Home app</Text>
+              <Text style={[type.bodyMuted, { marginTop: 4 }]}>
+                Aura Home draws its widgets itself — music, greeting, weather, battery, season and search. In Aura Home, hold any
+                empty space → Design → Widgets. These classic widgets below are for other launchers.
+              </Text>
+              <Button label="Open Aura Home" icon="home-outline" onPress={() => router.push('/launcher')} style={{ marginTop: space.md }} />
+            </View>
+          )}
           {!IS_ANDROID && (
             <Text style={type.bodyMuted}>These widgets are for Android. On iPhone they arrive with a later update.</Text>
           )}

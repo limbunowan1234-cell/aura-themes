@@ -1,9 +1,10 @@
 // The visible part of Aura Home: five layouts sharing one set of pieces (weekday, clock, favourites).
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ThemeCollection } from '../data/types';
 import { appKey, launcherLook, type LaunchableApp } from './model';
 import { AppTile } from './parts';
+import { WidgetsFace, type WidgetsExtra } from './WidgetsFace';
 import { DISPLAY_WIDTH, type DesignId, type FontId, type FontPack } from './style';
 
 type Look = ReturnType<typeof launcherLook>;
@@ -27,6 +28,7 @@ export interface HomeFaceProps {
   onHold(): void;
   onClock(): void;
   onCalendar(): void;
+  extra?: WidgetsExtra;
 }
 
 /** Favourites as icon rows (4 a row) or as words. */
@@ -36,17 +38,24 @@ function Favourites({
   size = 50,
   align = 'center',
   wordSize = 30,
+  maxRows = 2,
 }: {
   p: HomeFaceProps;
   mode: 'icons' | 'words';
   size?: number;
   align?: 'left' | 'center' | 'right';
   wordSize?: number;
+  maxRows?: number;
 }) {
   if (!p.favorites.length) return null;
   if (mode === 'words') {
     return (
-      <View style={{ gap: wordSize * 0.28, alignItems: align === 'right' ? 'flex-end' : 'flex-start' }}>
+      <ScrollView
+        style={{ maxHeight: (wordSize * 1.45) * 9, flexGrow: 0 }}
+        contentContainerStyle={{ gap: wordSize * 0.28, alignItems: align === 'right' ? 'flex-end' : 'flex-start' }}
+        showsVerticalScrollIndicator={false}
+        nestedScrollEnabled
+      >
         {p.favorites.map((a) => (
           <Pressable key={appKey(a)} onPress={() => p.onLaunch(a)} onLongPress={() => p.onAppLongPress(a)} hitSlop={6}>
             {({ pressed }) => (
@@ -56,7 +65,7 @@ function Favourites({
             )}
           </Pressable>
         ))}
-      </View>
+      </ScrollView>
     );
   }
   const gap = size * 0.3;
@@ -64,8 +73,14 @@ function Favourites({
   const rows: LaunchableApp[][] = [];
   for (let i = 0; i < p.favorites.length; i += 4) rows.push(p.favorites.slice(i, i + 4));
   const justify = align === 'left' ? 'flex-start' : align === 'right' ? 'flex-end' : 'center';
+  const rowH = size + (p.favLabels ? 22 : 0) + (p.favLabels ? gap * 0.6 : gap);
   return (
-    <View style={{ gap: p.favLabels ? gap * 0.6 : gap }}>
+    <ScrollView
+      style={{ maxHeight: rowH * maxRows - gap * 0.5, flexGrow: 0 }}
+      contentContainerStyle={{ gap: p.favLabels ? gap * 0.6 : gap }}
+      showsVerticalScrollIndicator={false}
+      nestedScrollEnabled
+    >
       {rows.map((row, r) => (
         <View key={r} style={{ flexDirection: 'row', justifyContent: justify }}>
           {row.map((a) => (
@@ -92,7 +107,7 @@ function Favourites({
           ))}
         </View>
       ))}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -153,7 +168,7 @@ function Editorial(p: HomeFaceProps) {
         <Battery p={p} />
       </View>
       <View style={[styles.abs, { right: insets.right + 14, bottom: bottom + 30, left: box + 30 }]}>
-        <Favourites p={p} mode="icons" size={44} align="right" />
+        <Favourites p={p} mode="icons" size={44} align="right" maxRows={3} />
       </View>
       <Text style={[styles.small, styles.abs, { color: look.fgBottomSoft, bottom, right: insets.right + 26 }]}>
         WEEK {p.week} · {clock.year}
@@ -263,6 +278,8 @@ function Calendar(p: HomeFaceProps) {
 
 export function HomeFace(p: HomeFaceProps) {
   switch (p.design) {
+    case 'widgets':
+      return p.extra ? <WidgetsFace {...p} extra={p.extra} /> : <Editorial {...p} />;
     case 'centered':
       return <Centered {...p} />;
     case 'minimal':

@@ -13,6 +13,7 @@ export const FONT_FILES = {
   SpaceGrotesk_400Regular: require('@expo-google-fonts/space-grotesk/400Regular/SpaceGrotesk_400Regular.ttf'),
   SpaceGrotesk_500Medium: require('@expo-google-fonts/space-grotesk/500Medium/SpaceGrotesk_500Medium.ttf'),
   SpaceGrotesk_700Bold: require('@expo-google-fonts/space-grotesk/700Bold/SpaceGrotesk_700Bold.ttf'),
+  MrsSaintDelafield_400Regular: require('@expo-google-fonts/mrs-saint-delafield/400Regular/MrsSaintDelafield_400Regular.ttf'),
   Anton_400Regular: require('@expo-google-fonts/anton/400Regular/Anton_400Regular.ttf'),
 };
 
@@ -45,9 +46,10 @@ export const fontPack = (id: string | undefined) => FONTS.find((x) => x.id === i
 /** Width of a capital in the display font, as a share of the font size (for fitting the weekday). */
 export const DISPLAY_WIDTH: Record<FontId, number> = { classic: 0.66, editorial: 0.72, poster: 0.42, luxe: 0.62, modern: 0.66, heavy: 0.5 };
 
-export type DesignId = 'editorial' | 'centered' | 'minimal' | 'poster' | 'calendar';
+export type DesignId = 'widgets' | 'editorial' | 'centered' | 'minimal' | 'poster' | 'calendar';
 
 export const DESIGNS: { id: DesignId; label: string; note: string }[] = [
+  { id: 'widgets', label: 'Widgets', note: 'Music, weather, season, glyph dock' },
   { id: 'editorial', label: 'Editorial', note: 'Vertical weekday, time set right' },
   { id: 'centered', label: 'Centred', note: 'Big centred clock, icon dock' },
   { id: 'minimal', label: 'Minimal', note: 'No icons — favourites as words' },
@@ -55,4 +57,3 @@ export const DESIGNS: { id: DesignId; label: string; note: string }[] = [
   { id: 'calendar', label: 'Calendar', note: 'Big date, favourites grid' },
 ];
 
-export const FAV_MAX = 8;

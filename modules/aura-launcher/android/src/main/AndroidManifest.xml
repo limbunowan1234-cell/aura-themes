@@ -8,4 +8,16 @@
       <category android:name="android.intent.category.LAUNCHER" />
     </intent>
   </queries>
+  <application>
+    <!-- Lets Aura Home's music widget see what is playing (title, artist, play/pause). -->
+    <service
+      android:name="expo.modules.auralauncher.AuraMediaListener"
+      android:label="Aura Home music widget"
+      android:exported="true"
+      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.notification.NotificationListenerService" />
+      </intent-filter>
+    </service>
+  </application>
 </manifest>

@@ -38,3 +38,18 @@ describe('Aura Home model', () => {
     expect(crimson.fg).toBe('#1a0d10');
   });
 });
+
+import { describe as wx, greetingOf, seasonOf } from '../src/launcher/weather';
+
+describe('Aura Home widgets', () => {
+  it('names seasons and greetings', () => {
+    expect(seasonOf(new Date(2026, 11, 20))).toBe('Winter');
+    expect(seasonOf(new Date(2026, 6, 1))).toBe('Monsoon');
+    expect(greetingOf(new Date(2026, 0, 1, 18))).toBe('Good evening');
+  });
+  it('maps weather codes', () => {
+    expect(wx(0, true).text).toBe('clear sky');
+    expect(wx(63, true).text).toBe('light rain');
+    expect(wx(95, false).icon).toBe('thunderstorm-outline');
+  });
+});

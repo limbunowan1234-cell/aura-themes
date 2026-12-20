@@ -34,11 +34,12 @@ import { setWallpaperAsync } from '../../modules/aura-wallpaper';
 import { pickHomePhoto, removeHomePhoto } from '../launcher/photo';
 import { HomeFace } from '../launcher/HomeFace';
 import { AppTile, GestureGuide, Hairline, SERIF, SheetRow } from '../launcher/parts';
-import { DESIGNS, FAV_MAX, FONT_FILES, FONTS, fontPack } from '../launcher/style';
+import { DESIGNS, FONT_FILES, FONTS, fontPack } from '../launcher/style';
+import { fetchWeather, findPlace, type Weather } from '../launcher/weather';
+import { Ionicons } from '@expo/vector-icons';
 import { useStore } from '../store/store';
 
 const RAIL_W = 86;
-const RAIL_MAX = 7;
 const EDGE = 34;
 
 const loadApps = () => (L.launcherAvailable() ? L.getApps() : DEMO_APPS);
@@ -64,6 +65,11 @@ export default function AuraHome() {
   const [battery, setBattery] = useState(L.getBattery);
   const [panel, setPanel] = useState<'none' | 'drawer' | 'rail' | 'settings'>('none');
   const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [nowPlaying, setNowPlaying] = useState(L.getNowPlaying);
+  const [mediaAccess, setMediaAccess] = useState(L.hasMediaAccess);
+  const [weather, setWeather] = useState<Weather | null>(null);
+  const [cityState, setCityState] = useState<'idle' | 'busy' | 'missing'>('idle');
   const [actionsFor, setActionsFor] = useState<LaunchableApp | null>(null);
   const [isHome, setIsHome] = useState(L.isDefaultHome);
   const [lockState, setLockState] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle');
@@ -94,6 +100,36 @@ export default function AuraHome() {
     };
   }, []);
 
+  // Music widget: poll the active session while Aura Home is showing.
+  useEffect(() => {
+    if (prefs.design !== 'widgets') return;
+    const poll = () => {
+      setMediaAccess(L.hasMediaAccess());
+      setNowPlaying(L.getNowPlaying());
+    };
+    poll();
+    const t = setInterval(() => {
+      if (AppState.currentState === 'active') poll();
+    }, 2000);
+    return () => clearInterval(t);
+  }, [prefs.design]);
+
+  // Weather: refresh every 30 minutes and whenever the city changes.
+  useEffect(() => {
+    if (prefs.design !== 'widgets') return;
+    let alive = true;
+    const load = () =>
+      fetchWeather(prefs.place)
+        .then((w) => alive && w && setWeather(w))
+        .catch(() => {});
+    load();
+    const t = setInterval(load, 30 * 60_000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [prefs.design, prefs.place]);
+
   const closeAll = useCallback(() => {
     Keyboard.dismiss();
     setActionsFor(null);
@@ -103,16 +139,26 @@ export default function AuraHome() {
     ]).start(() => {
       setPanel('none');
       setQuery('');
+      setSearchOpen(false);
     });
   }, [H, drawerY, railX]);
 
-  const openDrawer = useCallback(() => {
-    setPanel('drawer');
-    tick();
-    Animated.spring(drawerY, { toValue: 0, useNativeDriver: true, damping: 24, stiffness: 210, mass: 0.9 }).start(() =>
-      input.current?.focus(),
-    );
-  }, [drawerY]);
+  /** Opens the app drawer. The keyboard only comes up when asked for (search icon or the Search pill). */
+  const openDrawer = useCallback(
+    (withSearch = false) => {
+      setPanel('drawer');
+      setSearchOpen(withSearch);
+      tick();
+      Animated.spring(drawerY, { toValue: 0, useNativeDriver: true, damping: 24, stiffness: 210, mass: 0.9 }).start(() => {
+        if (withSearch) input.current?.focus();
+      });
+    },
+    [drawerY],
+  );
+  const startSearch = () => {
+    setSearchOpen(true);
+    setTimeout(() => input.current?.focus(), 60);
+  };
 
   const openRail = useCallback(() => {
     setPanel('rail');
@@ -147,7 +193,7 @@ export default function AuraHome() {
         onPanResponderRelease: (_, g) => {
           const horizontal = Math.abs(g.dx) > Math.abs(g.dy);
           if (horizontal && g.x0 > W - EDGE && (g.dx < -40 || g.vx < -0.4)) return openRail();
-          if (!horizontal && (g.dy < -H * 0.12 || g.vy < -0.45)) return openDrawer();
+          if (!horizontal && (g.dy < -H * 0.12 || g.vy < -0.45)) return openDrawer(false);
           if (!horizontal && g.dy > 50) L.expandNotifications();
           closeAll();
         },
@@ -197,14 +243,13 @@ export default function AuraHome() {
   const togglePin = (a: LaunchableApp) => {
     const k = appKey(a);
     const on = prefs.pinned.includes(k);
-    setLauncher({ pinned: on ? prefs.pinned.filter((x) => x !== k) : [...prefs.pinned, k].slice(-RAIL_MAX) });
+    setLauncher({ pinned: on ? prefs.pinned.filter((x) => x !== k) : [...prefs.pinned, k] });
     setActionsFor(null);
   };
   const favorites = prefs.favorites.map((k) => apps.find((a) => appKey(a) === k)).filter((a): a is LaunchableApp => !!a);
   const toggleFav = (a: LaunchableApp) => {
     const k = appKey(a);
     const on = prefs.favorites.includes(k);
-    if (!on && prefs.favorites.length >= FAV_MAX) return;
     setLauncher({ favorites: on ? prefs.favorites.filter((x) => x !== k) : [...prefs.favorites, k] });
     setActionsFor(null);
   };
@@ -255,6 +300,7 @@ export default function AuraHome() {
         <View style={[StyleSheet.absoluteFill, { backgroundColor: prefs.photoInk === 'dark' ? 'rgba(255,250,245,0.10)' : 'rgba(8,4,5,0.18)' }]} pointerEvents="none" />
       ) : null}
 
+      <Pressable style={StyleSheet.absoluteFill} onLongPress={openSettings} delayLongPress={600} accessibilityLabel="Hold for Aura Home settings" />
       <HomeFace
         design={prefs.design}
         fontId={fontsReady ? prefs.font : 'classic'}
@@ -273,6 +319,22 @@ export default function AuraHome() {
         onAppLongPress={holdApp}
         onHold={openSettings}
         onClock={() => L.openClock()}
+        extra={{
+          now,
+          nowPlaying,
+          mediaAccess,
+          weather,
+          placeName: prefs.place.name,
+          railApps: pinned,
+          onMedia: (c) => {
+            tick();
+            L.mediaCommand(c);
+            setTimeout(() => setNowPlaying(L.getNowPlaying()), 450);
+          },
+          onOpenPlayer: () => nowPlaying && L.openApp(nowPlaying.packageName),
+          onGrantMedia: () => L.openMediaAccessSettings(),
+          onSearch: () => openDrawer(true),
+        }}
         onCalendar={() => L.openCalendar()}
       />
       <View style={[styles.handle, { backgroundColor: look.fg, top: H * 0.44 }]} pointerEvents="none" />
@@ -285,7 +347,8 @@ export default function AuraHome() {
         style={[styles.rail, { backgroundColor: look.panel, top: H * 0.2, transform: [{ translateX: railX }] }]}
       >
         {pinned.length ? (
-          pinned.map((a) => (
+          <ScrollView style={{ maxHeight: H * 0.6 }} contentContainerStyle={{ gap: 16, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
+          {pinned.map((a) => (
             <Pressable key={appKey(a)} onPress={() => launch(a)} onLongPress={() => setActionsFor(a)} accessibilityLabel={a.label}>
               {({ pressed }) => (
                 <View style={{ opacity: pressed ? 0.6 : 1, transform: [{ scale: pressed ? 0.94 : 1 }] }}>
@@ -293,7 +356,8 @@ export default function AuraHome() {
                 </View>
               )}
             </Pressable>
-          ))
+          ))}
+          </ScrollView>
         ) : (
           <Text style={[styles.railEmpty, { color: look.panelText }]}>Hold an app in the list to pin it here</Text>
         )}
@@ -308,11 +372,20 @@ export default function AuraHome() {
         <View style={[StyleSheet.absoluteFill, { backgroundColor: look.panel, opacity: 0.86 }]} />
         <View {...drawerPan.panHandlers} style={styles.drawerHead}>
           <View style={styles.drawerTop}>
-            <Text style={[styles.kicker, { color: look.accent }]}>{vault ? 'VAULT' : 'AURA'}</Text>
-            <Text style={[styles.kicker, { color: look.panelText, opacity: 0.45 }]}>
-              {list.length} {vault ? 'HIDDEN' : 'APPS'}
-            </Text>
+            <View>
+              <Text style={[styles.kicker, { color: look.accent }]}>{vault ? 'VAULT' : `${list.length} APPS`}</Text>
+              <Text style={[font.text, styles.drawerTitle, { color: look.panelText }]}>{vault ? 'Hidden apps' : 'All apps'}</Text>
+            </View>
+            <Pressable
+              onPress={() => (searchOpen ? (setSearchOpen(false), setQuery(''), Keyboard.dismiss()) : startSearch())}
+              hitSlop={14}
+              accessibilityLabel={searchOpen ? 'Close search' : 'Search apps'}
+              style={[styles.searchIcon, { borderColor: `${look.panelText}40` }]}
+            >
+              <Ionicons name={searchOpen ? 'close' : 'search'} size={20} color={look.panelText} />
+            </Pressable>
           </View>
+          {searchOpen ? (
           <TextInput
             ref={input}
             value={query}
@@ -327,6 +400,7 @@ export default function AuraHome() {
             onSubmitEditing={() => (list[0] ? launch(list[0]) : query.trim() && (L.openWebSearch(query.trim()), closeAll()))}
             style={[styles.search, font.text, { color: look.panelText, borderBottomColor: look.accent }]}
           />
+          ) : null}
         </View>
         {prefs.drawer === 'grid' ? (
           <FlatList
@@ -393,14 +467,14 @@ export default function AuraHome() {
             <SheetRow
               look={look}
               label={prefs.favorites.includes(appKey(actionsFor)) ? 'Remove from home screen' : 'Add to home screen'}
-              detail={!prefs.favorites.includes(appKey(actionsFor)) && favorites.length >= FAV_MAX ? 'home is full' : `${favorites.length} / ${FAV_MAX}`}
+              detail={`${favorites.length} on home`}
               onPress={() => toggleFav(actionsFor)}
             />
             <Hairline color={look.panelText} />
             <SheetRow
               look={look}
               label={prefs.pinned.includes(appKey(actionsFor)) ? 'Remove from rail' : 'Pin to rail'}
-              detail={`${pinned.length} / ${RAIL_MAX}`}
+              detail={`${pinned.length} on rail`}
               onPress={() => togglePin(actionsFor)}
             />
             <Hairline color={look.panelText} />
@@ -476,7 +550,7 @@ export default function AuraHome() {
               })}
             </ScrollView>
 
-            <Text style={[styles.group, { color: look.accent }]}>HOME SCREEN APPS · {favorites.length} / {FAV_MAX}</Text>
+            <Text style={[styles.group, { color: look.accent }]}>HOME SCREEN APPS · {favorites.length}</Text>
             {favorites.length ? (
               <View style={styles.favRow}>
                 {favorites.map((a) => (
@@ -505,6 +579,45 @@ export default function AuraHome() {
               onPress={() => setLauncher({ drawer: prefs.drawer === 'grid' ? 'list' : 'grid' })}
             />
             <Hairline color={look.panelText} />
+
+            <Text style={[styles.group, { color: look.accent }]}>WIDGETS</Text>
+            <SheetRow
+              look={look}
+              label="Music widget"
+              detail={mediaAccess ? 'shows song names' : 'allow to show song names'}
+              onPress={() => L.openMediaAccessSettings()}
+            />
+            <Hairline color={look.panelText} />
+            <TextInput
+              defaultValue={prefs.place.name}
+              placeholder="Weather city"
+              placeholderTextColor={`${look.panelText}55`}
+              autoCorrect={false}
+              selectionColor={look.accent}
+              returnKeyType="done"
+              onSubmitEditing={async (e) => {
+                const q = e.nativeEvent.text.trim();
+                if (!q) return;
+                setCityState('busy');
+                try {
+                  const place = await findPlace(q);
+                  if (place) {
+                    setLauncher({ place });
+                    setCityState('idle');
+                  } else setCityState('missing');
+                } catch {
+                  setCityState('missing');
+                }
+              }}
+              style={[styles.search, font.text, { color: look.panelText, borderBottomColor: look.accent, fontSize: 22 }]}
+            />
+            <Text style={[styles.note, { color: look.panelText }]}>
+              {cityState === 'busy'
+                ? 'Finding it…'
+                : cityState === 'missing'
+                  ? 'Could not find that place — check the spelling and that you are online.'
+                  : `Weather for ${prefs.place.name}. Type another city and press done. Free Open-Meteo data, no location access.`}
+            </Text>
 
             <Text style={[styles.group, { color: look.accent }]}>LOOK</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingVertical: 6 }}>
@@ -592,7 +705,7 @@ export default function AuraHome() {
               <Text style={[styles.note, { color: look.panelText }]}>Hold any app in the list and choose “Hide”.</Text>
             )}
 
-            <Text style={[styles.group, { color: look.accent }]}>RAIL · {pinned.length} / {RAIL_MAX}</Text>
+            <Text style={[styles.group, { color: look.accent }]}>RAIL · {pinned.length}</Text>
             <SheetRow look={look} label="Clear the rail" onPress={() => setLauncher({ pinned: [] })} />
             <Hairline color={look.panelText} />
             <SheetRow look={look} label="Show the gesture guide" onPress={() => (setPanel('none'), setLauncher({ guided: false }))} />
@@ -639,6 +752,8 @@ const styles = StyleSheet.create({
   letter: { fontSize: 11, letterSpacing: 3, fontWeight: '700', paddingTop: 22, paddingBottom: 4 },
   appRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9 },
   appName: { fontFamily: SERIF, fontSize: 25, flexShrink: 1 },
+  drawerTitle: { fontSize: 30, marginTop: 4 },
+  searchIcon: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   favMark: { fontSize: 9, letterSpacing: 2, fontWeight: '700', marginLeft: 10 },
   drawerGlow: { position: 'absolute', top: -120, right: -80, width: 260, height: 260, borderRadius: 130, opacity: 0.12 },
   gridCell: { width: '25%', alignItems: 'center', marginBottom: 22 },
