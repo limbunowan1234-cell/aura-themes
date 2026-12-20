@@ -117,7 +117,7 @@
         }
       ],
       "./plugins/with-aura-home",
-      "./plugins/with-aura-signing.js"
+      "./plugins/with-aura-signing"
     ],
     "experiments": {
       "typedRoutes": false
