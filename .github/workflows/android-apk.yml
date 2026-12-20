@@ -16,6 +16,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # publish the signed APK as a GitHub Release
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -52,12 +54,14 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.AURA_KEYSTORE_BASE64 }}
           KEYSTORE_PW: ${{ secrets.AURA_KEYSTORE_PASSWORD }}
+        id: build
         run: |
           SIGN=""
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PW" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/aura-release.jks"
             SIGN="-PAURA_STORE_FILE=$RUNNER_TEMP/aura-release.jks -PAURA_STORE_PASSWORD=$KEYSTORE_PW -PAURA_KEY_ALIAS=aura"
             echo "Signing with Aura's own release key"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::AURA_KEYSTORE_BASE64 / AURA_KEYSTORE_PASSWORD not set: signing with the public debug key"
           fi
@@ -80,3 +84,17 @@ jobs:
           name: AuraThemes-apk
           path: out/AuraThemes.apk
           retention-days: 30
+
+      # Signed builds also go to a public Release, so the download link never expires:
+      # https://github.com/limbunowan1234-cell/aura-themes/releases/latest/download/AuraThemes.apk
+      # (used by the Khabar Darjeeling Apps & Games listing).
+      - name: Publish release
+        if: steps.build.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" out/AuraThemes.apk \
+            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Aura Home $TAG" --latest \
+            --notes "Android APK, signed with Aura's own key. Install: open the APK and allow Install unknown apps, then press Home and choose Aura."
