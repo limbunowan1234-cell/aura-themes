@@ -61,7 +61,12 @@ jobs:
           else
             echo "::warning::AURA_KEYSTORE_BASE64 / AURA_KEYSTORE_PASSWORD not set: signing with the public debug key"
           fi
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a $SIGN
+          # Plugin downloads from the Gradle portal sometimes fail on the runner: retry.
+          for attempt in 1 2 3; do
+            ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a $SIGN && exit 0
+            echo "Gradle attempt $attempt failed, retrying in 20s"; sleep 20
+          done
+          exit 1
 
       - name: Collect APK
         run: |
