@@ -6,14 +6,6 @@ export interface LaunchableApp {
   activity: string;
 }
 
-export interface NowPlaying {
-  title: string;
-  artist: string;
-  packageName: string;
-  playing: boolean;
-  art: string | null;
-}
-
 export type MediaCommand = 'play' | 'pause' | 'toggle' | 'next' | 'previous';
 
 interface Subscription {
@@ -35,10 +27,9 @@ interface AuraLauncherNative {
   openSettings(): boolean;
   openWebSearch(query: string): boolean;
   expandNotifications(): boolean;
-  hasMediaAccess(): boolean;
-  openMediaAccessSettings(): boolean;
-  getNowPlaying(): NowPlaying | null;
+  isMusicActive(): boolean;
   mediaCommand(command: MediaCommand): boolean;
+  openMusicApp(): boolean;
   openApp(packageName: string): boolean;
   addListener(event: 'onHome' | 'onPackagesChanged', fn: () => void): Subscription;
 }
@@ -70,9 +61,8 @@ export const openSettings = () => safe(() => native!.openSettings(), false);
 export const openWebSearch = (q: string) => safe(() => native!.openWebSearch(q), false);
 export const expandNotifications = () => safe(() => native!.expandNotifications(), false);
 
-export const hasMediaAccess = () => safe(() => native!.hasMediaAccess(), false);
-export const openMediaAccessSettings = () => safe(() => native!.openMediaAccessSettings(), false);
-export const getNowPlaying = () => safe(() => native!.getNowPlaying(), null as NowPlaying | null);
+export const isMusicActive = () => safe(() => native!.isMusicActive(), false);
+export const openMusicApp = () => safe(() => native!.openMusicApp(), false);
 export const mediaCommand = (c: MediaCommand) => safe(() => native!.mediaCommand(c), false);
 export const openApp = (pkg: string) => safe(() => native!.openApp(pkg), false);
 

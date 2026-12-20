@@ -66,8 +66,7 @@ export default function AuraHome() {
   const [panel, setPanel] = useState<'none' | 'drawer' | 'rail' | 'settings'>('none');
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
-  const [nowPlaying, setNowPlaying] = useState(L.getNowPlaying);
-  const [mediaAccess, setMediaAccess] = useState(L.hasMediaAccess);
+  const [musicOn, setMusicOn] = useState(L.isMusicActive);
   const [weather, setWeather] = useState<Weather | null>(null);
   const [cityState, setCityState] = useState<'idle' | 'busy' | 'missing'>('idle');
   const [actionsFor, setActionsFor] = useState<LaunchableApp | null>(null);
@@ -100,12 +99,11 @@ export default function AuraHome() {
     };
   }, []);
 
-  // Music widget: poll the active session while Aura Home is showing.
+  // Music widget: is anything playing? (no permission needed)
   useEffect(() => {
     if (prefs.design !== 'widgets') return;
     const poll = () => {
-      setMediaAccess(L.hasMediaAccess());
-      setNowPlaying(L.getNowPlaying());
+      setMusicOn(L.isMusicActive());
     };
     poll();
     const t = setInterval(() => {
@@ -321,18 +319,16 @@ export default function AuraHome() {
         onClock={() => L.openClock()}
         extra={{
           now,
-          nowPlaying,
-          mediaAccess,
+          musicOn,
           weather,
           placeName: prefs.place.name,
           railApps: pinned,
           onMedia: (c) => {
             tick();
             L.mediaCommand(c);
-            setTimeout(() => setNowPlaying(L.getNowPlaying()), 450);
+            setTimeout(() => setMusicOn(L.isMusicActive()), 600);
           },
-          onOpenPlayer: () => nowPlaying && L.openApp(nowPlaying.packageName),
-          onGrantMedia: () => L.openMediaAccessSettings(),
+          onOpenPlayer: () => L.openMusicApp(),
           onSearch: () => openDrawer(true),
         }}
         onCalendar={() => L.openCalendar()}
@@ -581,13 +577,6 @@ export default function AuraHome() {
             <Hairline color={look.panelText} />
 
             <Text style={[styles.group, { color: look.accent }]}>WIDGETS</Text>
-            <SheetRow
-              look={look}
-              label="Music widget"
-              detail={mediaAccess ? 'shows song names' : 'allow to show song names'}
-              onPress={() => L.openMediaAccessSettings()}
-            />
-            <Hairline color={look.panelText} />
             <TextInput
               defaultValue={prefs.place.name}
               placeholder="Weather city"

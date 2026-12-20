@@ -17,7 +17,7 @@ const DOCS: Record<string, { title: string; sections: [string, string][] }> = {
       ['Gallery', 'Aura asks permission to add images to your Gallery so it can save wallpapers and icons you choose. It never reads, uploads or analyses your photo library. A photo you pick for Aura Home is copied privately inside the app.'],
       ['Wallpaper', 'Apply sets the wallpaper directly through Android. Aura changes nothing else.'],
       ['Home app and apps list', 'As your Home app, Aura Home lists your installed apps on the phone to show and open them. The list never leaves your device.'],
-      ['Notification access (optional)', 'If you allow it, Aura Home reads only what music is playing (title, artist, play state) for its music widget. It does not read or store your notifications.'],
+      ['Music controls', 'The music widget sends play, pause and skip as media buttons to whatever app is playing. Aura needs no notification access and reads no song details.'],
       ['Weather', 'The weather widget sends only the city you choose to Open-Meteo to get a forecast. No location access is used.'],
       ['Contact', `Questions: ${BRAND.supportEmail}`],
     ],

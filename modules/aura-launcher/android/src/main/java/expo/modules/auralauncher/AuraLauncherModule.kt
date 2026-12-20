@@ -8,17 +8,10 @@ import android.content.IntentFilter
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
-import android.graphics.Bitmap
 import android.media.AudioManager
-import android.media.MediaMetadata
-import android.media.session.MediaController
-import android.media.session.MediaSessionManager
-import android.media.session.PlaybackState
 import android.os.SystemClock
 import android.provider.AlarmClock
-import android.util.Base64
 import android.view.KeyEvent
-import java.io.ByteArrayOutputStream
 import android.provider.Settings
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -34,36 +27,6 @@ class AuraLauncherModule : Module() {
 
   private val context: Context?
     get() = appContext.reactContext
-
-  private var artKey: String? = null
-  private var artData: String? = null
-
-  private fun hasMediaAccess(): Boolean {
-    val ctx = context ?: return false
-    val enabled = Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: return false
-    return enabled.contains(ctx.packageName)
-  }
-
-  /** The playing session first, else the most recent one. Null without notification access. */
-  private fun activeController(): MediaController? {
-    val ctx = context ?: return null
-    if (!hasMediaAccess()) return null
-    return try {
-      val msm = ctx.getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
-      val sessions = msm.getActiveSessions(ComponentName(ctx, AuraMediaListener::class.java))
-      sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: sessions.firstOrNull()
-    } catch (e: Exception) {
-      null
-    }
-  }
-
-  private fun encodeArt(bmp: Bitmap): String {
-    val side = 180
-    val scaled = Bitmap.createScaledBitmap(bmp, side, side * bmp.height / maxOf(1, bmp.width), true)
-    val out = ByteArrayOutputStream()
-    scaled.compress(Bitmap.CompressFormat.JPEG, 82, out)
-    return "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-  }
 
   private fun mediaKey(code: Int) {
     val am = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
@@ -186,53 +149,27 @@ class AuraLauncherModule : Module() {
       }
     }
 
-    Function("hasMediaAccess") { hasMediaAccess() }
-
-    Function("openMediaAccessSettings") {
-      start(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+    /** True while any app is playing audio (no permission needed). */
+    Function("isMusicActive") {
+      (context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.isMusicActive == true
     }
 
-    /** What is playing now: title, artist, app, playing, art (data URI, cached per track). */
-    Function("getNowPlaying") {
-      val c = activeController() ?: return@Function null
-      val meta = c.metadata
-      val title = meta?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: return@Function null
-      val artist = meta.getString(MediaMetadata.METADATA_KEY_ARTIST)
-        ?: meta.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
-      val key = c.packageName + "|" + title + "|" + artist
-      if (key != artKey) {
-        artKey = key
-        artData = try {
-          (meta.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: meta.getBitmap(MediaMetadata.METADATA_KEY_ART))?.let { encodeArt(it) }
-        } catch (e: Exception) {
-          null
-        }
-      }
-      mapOf<String, Any?>(
-        "title" to title,
-        "artist" to artist,
-        "packageName" to c.packageName,
-        "playing" to (c.playbackState?.state == PlaybackState.STATE_PLAYING),
-        "art" to artData,
-      )
-    }
-
-    /** play | pause | toggle | next | previous. Works without notification access via media keys. */
+    /** play | pause | toggle | next | previous, sent as media keys to whichever player is active. */
     Function("mediaCommand") { command: String ->
-      val t = activeController()?.transportControls
-      when (command) {
-        "next" -> t?.skipToNext() ?: mediaKey(KeyEvent.KEYCODE_MEDIA_NEXT)
-        "previous" -> t?.skipToPrevious() ?: mediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-        "play" -> t?.play() ?: mediaKey(KeyEvent.KEYCODE_MEDIA_PLAY)
-        "pause" -> t?.pause() ?: mediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
-        else -> {
-          val c = activeController()
-          if (c == null) mediaKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
-          else if (c.playbackState?.state == PlaybackState.STATE_PLAYING) c.transportControls.pause()
-          else c.transportControls.play()
-        }
-      }
+      mediaKey(
+        when (command) {
+          "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
+          "previous" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+          "play" -> KeyEvent.KEYCODE_MEDIA_PLAY
+          "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE
+          else -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+        },
+      )
       true
+    }
+
+    Function("openMusicApp") {
+      start(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC))
     }
 
     Function("openApp") { packageName: String ->

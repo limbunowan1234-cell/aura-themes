@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { NowPlaying } from '../../modules/aura-launcher';
 import { GLYPHS } from '../data/glyphs.generated';
 import type { HomeFaceProps } from './HomeFace';
 import { appKey, slotFor, type LaunchableApp } from './model';
@@ -12,14 +11,13 @@ import { greetingOf, seasonOf, type Weather } from './weather';
 
 export interface WidgetsExtra {
   now: Date;
-  nowPlaying: NowPlaying | null;
-  mediaAccess: boolean;
+  /** Some app is playing audio right now. */
+  musicOn: boolean;
   weather: Weather | null;
   placeName: string;
   railApps: LaunchableApp[];
   onMedia(cmd: 'toggle' | 'next' | 'previous'): void;
   onOpenPlayer(): void;
-  onGrantMedia(): void;
   onSearch(): void;
 }
 
@@ -81,7 +79,7 @@ export function WidgetsFace(p: HomeFaceProps & { extra: WidgetsExtra }) {
   const [page, setPage] = useState(0);
   const d = extra.now;
   const pageW = W;
-  const np = extra.nowPlaying;
+  const playing = extra.musicOn;
   const fg = look.fg;
   const fgB = look.fgBottom;
   const hh = String(d.getHours()).padStart(2, '0');
@@ -98,22 +96,21 @@ export function WidgetsFace(p: HomeFaceProps & { extra: WidgetsExtra }) {
         <Pressable
           onPress={() => extra.onMedia('toggle')}
           onLongPress={extra.onOpenPlayer}
-          accessibilityLabel={np?.playing ? 'Pause' : 'Play'}
+          accessibilityLabel={playing ? 'Pause' : 'Play'}
           style={[styles.playBtn, { borderColor: fg }]}
         >
-          {np?.art ? <Image source={{ uri: np.art }} style={[StyleSheet.absoluteFill, { borderRadius: 40, opacity: 0.55 }]} contentFit="cover" /> : null}
           <View style={[styles.playInner, { backgroundColor: `${look.accent}cc` }]}>
-            <Ionicons name={np?.playing ? 'pause' : 'play'} size={22} color="#fff" style={{ marginLeft: np?.playing ? 0 : 3 }} />
+            <Ionicons name={playing ? 'pause' : 'play'} size={22} color="#fff" style={{ marginLeft: playing ? 0 : 3 }} />
           </View>
         </Pressable>
-        <Wave color={fg} playing={!!np?.playing} width={W - 24 * 2 - 80 - 18} />
+        <Wave color={fg} playing={playing} width={W - 24 * 2 - 80 - 18} />
       </View>
-      <Pressable onPress={extra.mediaAccess ? extra.onOpenPlayer : extra.onGrantMedia} style={{ marginTop: 14 }}>
+      <Pressable onPress={extra.onOpenPlayer} style={{ marginTop: 14 }}>
         <Text numberOfLines={1} style={[font.text, { color: fg, fontSize: 19 }]}>
-          {np?.title ?? (extra.mediaAccess ? 'Nothing playing' : 'Your music')}
+          {playing ? 'Now playing' : 'Your music'}
         </Text>
         <Text numberOfLines={1} style={[styles.sub, { color: fg }]}>
-          {np ? np.artist || 'Now playing' : extra.mediaAccess ? 'Play something — controls work here' : 'Tap to show song names here'}
+          {playing ? 'Tap to open your player' : 'Tap to open your music app'}
         </Text>
       </Pressable>
       <View style={styles.mediaRow}>
@@ -121,7 +118,7 @@ export function WidgetsFace(p: HomeFaceProps & { extra: WidgetsExtra }) {
           <Ionicons name="play-skip-back" size={18} color={fg} />
         </Pressable>
         <Pressable onPress={() => extra.onMedia('toggle')} hitSlop={10} accessibilityLabel="Play or pause">
-          <Ionicons name={np?.playing ? 'pause' : 'play'} size={20} color={fg} />
+          <Ionicons name={playing ? 'pause' : 'play'} size={20} color={fg} />
         </Pressable>
         <Pressable onPress={() => extra.onMedia('next')} hitSlop={10} accessibilityLabel="Next">
           <Ionicons name="play-skip-forward" size={18} color={fg} />
