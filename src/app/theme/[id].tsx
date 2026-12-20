@@ -20,6 +20,7 @@ import {
   saveManyToPhotos,
   setWallpaperAndroid,
 } from '../../lib/actions';
+import { isDefaultHome, openHomeSettings } from '../../../modules/aura-launcher';
 import { useStore } from '../../store/store';
 import { colors, radius, space, type } from '../../theme/tokens';
 
@@ -99,7 +100,7 @@ export default function ThemeDetail() {
   const t = getTheme(id);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { state, toggleFavTheme, recordSave, kit, setKitVariant, markIconsSaved, toggleKitStep } = useStore();
+  const { state, toggleFavTheme, recordSave, kit, setKitVariant, markIconsSaved, toggleKitStep, setLauncher } = useStore();
   const toast = useToast();
   const [group, setGroup] = useState<string>('apps');
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -141,17 +142,39 @@ export default function ThemeDetail() {
       ...(canAskAgain === false ? [{ text: 'Open Settings', onPress: () => openAppSettings() }] : []),
     ]);
 
-  const applyBoth = async () => {
+  const isApplied = state.launcher.theme === t.id && !state.launcher.photo;
+
+  /** One tap: wallpapers on Home + Lock, Aura Home switches to this theme and its icons. */
+  const applyTheme = async () => {
     if (!home || !lock) return;
     setApplying(true);
-    const a = await setWallpaperAndroid(home.full, fileNameFor(home.title), 'home');
-    const b = a.ok ? await setWallpaperAndroid(lock.full, fileNameFor(lock.title), 'lock') : a;
+    setLauncher({ theme: t.id, photo: '' });
+    let wallOk = true;
+    let wallMsg = '';
+    if (canSetWallpaperDirectly()) {
+      const a = await setWallpaperAndroid(home.full, fileNameFor(home.title), 'home');
+      const b = a.ok ? await setWallpaperAndroid(lock.full, fileNameFor(lock.title), 'lock') : a;
+      wallOk = a.ok && b.ok;
+      if (!b.ok) wallMsg = b.message;
+    }
     setApplying(false);
-    if (!a.ok) toast(a.message, 'error');
-    else if (!b.ok) toast(b.message, 'error');
-    else {
+    if (wallOk) {
       if (!steps.wallpapers) toggleKitStep(t.id, 'wallpapers');
-      toast(`${t.name} wallpapers set on Home and Lock screens`, 'success');
+      if (!steps.homescreen) toggleKitStep(t.id, 'homescreen');
+    }
+    if (Platform.OS === 'android' && !isDefaultHome()) {
+      Alert.alert(
+        `${t.name} applied`,
+        `${wallOk ? 'Wallpapers are set. ' : ''}To get the ${t.name} icons and home screen too, make Aura Home your Home app.`,
+        [
+          { text: 'Later', style: 'cancel' },
+          { text: 'Set as Home', onPress: () => openHomeSettings() },
+        ],
+      );
+    } else if (wallOk) {
+      toast(`${t.name} applied — wallpapers, icons and home screen`, 'success');
+    } else {
+      toast(`${t.name} icons applied. Wallpaper: ${wallMsg}`, 'error');
     }
   };
 
@@ -184,9 +207,9 @@ export default function ThemeDetail() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 56, paddingBottom: insets.bottom + 40 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 56, paddingBottom: insets.bottom + 150 }} showsVerticalScrollIndicator={false}>
         <View style={{ paddingHorizontal: space.lg }}>
-          <Text style={[type.overline, { color: t.accent }]}>Theme install kit</Text>
+          <Text style={[type.overline, { color: t.accent }]}>Theme</Text>
           <Text style={[type.hero, { marginTop: 4 }]} accessibilityRole="header">
             {t.name}
           </Text>
@@ -237,7 +260,7 @@ export default function ThemeDetail() {
 
         <View style={styles.kitHead}>
           <View style={{ flex: 1 }}>
-            <Text style={type.title}>Install kit</Text>
+            <Text style={type.title}>Extras</Text>
             <Text style={type.caption}>{doneCount === 4 ? 'All set. Enjoy your new look.' : `${doneCount} of 4 steps done`}</Text>
           </View>
           <Text style={[styles.kitPct, { color: t.accent }]}>{Math.round((doneCount / 4) * 100)}%</Text>
@@ -246,17 +269,8 @@ export default function ThemeDetail() {
           <View style={[styles.barFill, { width: `${(doneCount / 4) * 100}%`, backgroundColor: t.accent }]} />
         </View>
 
-        <Step n={1} title="Wallpapers" body="Save or apply the matching home and lock screens." done={steps.wallpapers} onToggle={() => toggleKitStep(t.id, 'wallpapers')}>
+        <Step n={1} title="Wallpapers" body="Open one to save it or set it on its own." done={steps.wallpapers} onToggle={() => toggleKitStep(t.id, 'wallpapers')}>
           <View style={{ gap: space.md }}>
-            {canSetWallpaperDirectly() && home && lock && (
-              <Button
-                label={applying ? 'Applying…' : 'Apply both wallpapers'}
-                icon="sparkles-outline"
-                loading={applying}
-                onPress={applyBoth}
-                accessibilityHint="Sets the theme's Home and Lock screen wallpapers now"
-              />
-            )}
             <WallpaperStep w={home} label="Home screen" />
             <WallpaperStep w={lock} label="Lock screen" />
           </View>
@@ -289,8 +303,8 @@ export default function ThemeDetail() {
 
         <Step
           n={3}
-          title="Save your icons"
-          body={`${saved.size} of ${ICON_SLOTS.length} ${variantLabel.toLowerCase()} icons saved. Tap one to save it, or save a whole set.`}
+          title="Icons for other launchers (optional)"
+          body={`Aura Home already uses these. Only for Nova and other launchers: ${saved.size} of ${ICON_SLOTS.length} saved to ${PHOTOS_NAME}.`}
           done={steps.icons}
         >
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.xs, paddingBottom: space.md }}>
@@ -387,6 +401,19 @@ export default function ThemeDetail() {
         </View>
       </ScrollView>
 
+      <View style={[styles.applyBar, { paddingBottom: insets.bottom + 12 }]}>
+          <Button
+            label={applying ? 'Applying…' : isApplied ? 'Applied · apply again' : 'Apply theme'}
+            icon={isApplied ? 'checkmark-circle' : 'sparkles'}
+            loading={applying}
+            onPress={applyTheme}
+            accessibilityHint="Sets the Home and Lock wallpapers and switches Aura Home to this theme's icons"
+          />
+          <Text style={[type.caption, { marginTop: space.sm, textAlign: 'center' }]}>
+            Sets both wallpapers and the {ICON_SLOTS.length} icons in Aura Home in one tap.
+          </Text>
+        </View>
+
       <View style={[styles.top, { paddingTop: insets.top + 6 }]}>
         <IconButton icon="chevron-back" label="Back" onPress={() => router.back()} />
         <IconButton icon={fav ? 'heart' : 'heart-outline'} active={fav} label={fav ? 'Remove theme from favourites' : 'Save theme to favourites'} onPress={() => toggleFavTheme(t.id)} />
@@ -405,6 +432,7 @@ const styles = StyleSheet.create({
   swatchWrap: { flex: 1, alignItems: 'center' },
   swatch: { width: '100%', height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderStrong },
   hex: { color: colors.textMuted, fontSize: 11, marginTop: 6, fontVariant: ['tabular-nums'] },
+  applyBar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: space.md, backgroundColor: 'rgba(10,10,11,0.94)', borderTopWidth: 1, borderColor: colors.border },
   kitHead: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: space.lg, marginTop: space.xl },
   kitPct: { fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
   bar: { height: 6, borderRadius: 3, backgroundColor: colors.surfaceHigh, marginHorizontal: space.lg, marginTop: space.sm, overflow: 'hidden' },
