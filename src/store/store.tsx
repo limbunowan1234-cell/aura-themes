@@ -31,6 +31,9 @@ export interface LauncherPrefs {
   favorites: string[];
   favLabels: boolean;
   design: 'widgets' | 'editorial' | 'centered' | 'minimal' | 'poster' | 'calendar';
+  /** Widget ids in the top and bottom stacks (Widgets design). */
+  topWidgets: string[];
+  bottomWidgets: string[];
   /** Weather city for the widgets. */
   place: { name: string; lat: number; lon: number };
   font: 'classic' | 'editorial' | 'poster' | 'luxe' | 'modern' | 'heavy';
@@ -49,6 +52,8 @@ export const defaultLauncher: LauncherPrefs = {
   favLabels: false,
   design: 'widgets',
   place: { name: 'Darjeeling', lat: 27.041, lon: 88.2663 },
+  topWidgets: ['music', 'greeting', 'clock'],
+  bottomWidgets: ['season', 'weather', 'quick'],
   font: 'classic',
   drawer: 'list',
 };

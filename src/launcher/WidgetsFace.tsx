@@ -1,5 +1,5 @@
-// "Widgets" design for Aura Home: swipeable widget pages (music · greeting & weather · big clock),
-// a season card in handwriting, a dock of line glyphs and a search pill. All drawn by Aura Home itself.
+// "Widgets" design for Aura Home: independent widgets the user picks for two swipeable stacks
+// (top and bottom), a dock of line glyphs and a search pill. All drawn by Aura Home itself.
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import React, { useEffect, useRef, useState } from 'react';
@@ -7,6 +7,7 @@ import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 
 import { GLYPHS } from '../data/glyphs.generated';
 import type { HomeFaceProps } from './HomeFace';
 import { appKey, slotFor, type LaunchableApp } from './model';
+import { quoteFor } from '../widgets/design';
 import { greetingOf, seasonOf, type Weather } from './weather';
 
 export interface WidgetsExtra {
@@ -19,7 +20,25 @@ export interface WidgetsExtra {
   onMedia(cmd: 'toggle' | 'next' | 'previous'): void;
   onOpenPlayer(): void;
   onSearch(): void;
+  /** Widget ids for the top and bottom stacks, in order. */
+  top: string[];
+  bottom: string[];
 }
+
+/** Every widget Aura Home can show. Each one stands alone; the user chooses where it goes. */
+export const WIDGET_CATALOG: { id: string; label: string; note: string }[] = [
+  { id: 'music', label: 'Music', note: 'Play, pause, skip, waveform' },
+  { id: 'greeting', label: 'Greeting', note: 'Good morning + full date' },
+  { id: 'weather', label: 'Weather', note: 'Temperature, sky, high / low' },
+  { id: 'battery', label: 'Battery', note: 'Big percentage and bar' },
+  { id: 'clock', label: 'Big clock', note: 'Hours over minutes' },
+  { id: 'season', label: 'Season', note: '“It’s Winter” in handwriting' },
+  { id: 'quick', label: 'Quick apps', note: 'Rail apps as round buttons + time' },
+  { id: 'quote', label: 'Quote', note: 'A new line every day' },
+];
+
+export const DEFAULT_TOP = ['music', 'greeting', 'clock'];
+export const DEFAULT_BOTTOM = ['season', 'weather', 'quick'];
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -74,156 +93,225 @@ function Card({ children, light }: { children: React.ReactNode; light: boolean }
   return <View style={[styles.card, { backgroundColor: light ? 'rgba(255,255,255,0.34)' : 'rgba(10,10,12,0.34)' }]}>{children}</View>;
 }
 
-export function WidgetsFace(p: HomeFaceProps & { extra: WidgetsExtra }) {
-  const { W, H, insets, look, font, extra } = p;
-  const [page, setPage] = useState(0);
-  const d = extra.now;
-  const pageW = W;
-  const playing = extra.musicOn;
-  const fg = look.fg;
-  const fgB = look.fgBottom;
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  const shortDate = `${DAYS[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
-  const wx = extra.weather;
-  // Bottom area: is the wallpaper light there (dark ink) or dark (light ink)?
-  const lightBottom = isDarkInk(fgB);
-  const onPill = lightBottom ? '#f4efe8' : '#141416';
+type Ctx = {
+  p: HomeFaceProps & { extra: WidgetsExtra };
+  c: string; // ink colour
+  onC: string; // ink on a filled pill of colour c
+};
 
-  const music = (
-    <View style={[styles.page, { width: pageW }]}>
+function Music({ p, c }: Ctx) {
+  const { extra, W } = p;
+  const playing = extra.musicOn;
+  return (
+    <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-        <Pressable
-          onPress={() => extra.onMedia('toggle')}
-          onLongPress={extra.onOpenPlayer}
-          accessibilityLabel={playing ? 'Pause' : 'Play'}
-          style={[styles.playBtn, { borderColor: fg }]}
-        >
-          <View style={[styles.playInner, { backgroundColor: `${look.accent}cc` }]}>
+        <Pressable onPress={() => extra.onMedia('toggle')} onLongPress={extra.onOpenPlayer} accessibilityLabel={playing ? 'Pause' : 'Play'} style={[styles.playBtn, { borderColor: c }]}>
+          <View style={[styles.playInner, { backgroundColor: `${p.look.accent}cc` }]}>
             <Ionicons name={playing ? 'pause' : 'play'} size={22} color="#fff" style={{ marginLeft: playing ? 0 : 3 }} />
           </View>
         </Pressable>
-        <Wave color={fg} playing={playing} width={W - 24 * 2 - 80 - 18} />
+        <Wave color={c} playing={playing} width={Math.min(W - 160, 240)} />
       </View>
-      <Pressable onPress={extra.onOpenPlayer} style={{ marginTop: 14 }}>
-        <Text numberOfLines={1} style={[font.text, { color: fg, fontSize: 19 }]}>
-          {playing ? 'Now playing' : 'Your music'}
-        </Text>
-        <Text numberOfLines={1} style={[styles.sub, { color: fg }]}>
-          {playing ? 'Tap to open your player' : 'Tap to open your music app'}
-        </Text>
+      <Pressable onPress={extra.onOpenPlayer} style={{ marginTop: 12 }}>
+        <Text numberOfLines={1} style={[p.font.text, { color: c, fontSize: 19 }]}>{playing ? 'Now playing' : 'Your music'}</Text>
+        <Text numberOfLines={1} style={[styles.sub, { color: c }]}>{playing ? 'Tap to open your player' : 'Tap to open your music app'}</Text>
       </Pressable>
       <View style={styles.mediaRow}>
-        <Pressable onPress={() => extra.onMedia('previous')} hitSlop={10} accessibilityLabel="Previous">
-          <Ionicons name="play-skip-back" size={18} color={fg} />
-        </Pressable>
-        <Pressable onPress={() => extra.onMedia('toggle')} hitSlop={10} accessibilityLabel="Play or pause">
-          <Ionicons name={playing ? 'pause' : 'play'} size={20} color={fg} />
-        </Pressable>
-        <Pressable onPress={() => extra.onMedia('next')} hitSlop={10} accessibilityLabel="Next">
-          <Ionicons name="play-skip-forward" size={18} color={fg} />
-        </Pressable>
+        <Pressable onPress={() => extra.onMedia('previous')} hitSlop={10} accessibilityLabel="Previous"><Ionicons name="play-skip-back" size={18} color={c} /></Pressable>
+        <Pressable onPress={() => extra.onMedia('toggle')} hitSlop={10} accessibilityLabel="Play or pause"><Ionicons name={playing ? 'pause' : 'play'} size={20} color={c} /></Pressable>
+        <Pressable onPress={() => extra.onMedia('next')} hitSlop={10} accessibilityLabel="Next"><Ionicons name="play-skip-forward" size={18} color={c} /></Pressable>
       </View>
-    </View>
+    </>
   );
+}
 
-  const greeting = (
-    <View style={[styles.page, { width: pageW }]}>
-      <Text style={[styles.sub, { color: fg, opacity: 0.8 }]}>{greetingOf(d)}</Text>
-      <Pressable onLongPress={p.onHold} onPress={p.onCalendar} delayLongPress={550}>
-        <Text style={[font.display, { color: fg, fontSize: 26, marginTop: 2 }]}>
-          {DAYS[d.getDay()]}, {d.getDate()} {MONTHS[d.getMonth()]}
-        </Text>
+function Greeting({ p, c }: Ctx) {
+  const d = p.extra.now;
+  return (
+    <>
+      <Text style={[styles.sub, { color: c, marginTop: 0 }]}>{greetingOf(d)}</Text>
+      <Pressable onPress={p.onCalendar} onLongPress={p.onHold} delayLongPress={550}>
+        <Text style={[p.font.display, { color: c, fontSize: 30, marginTop: 4 }]}>{DAYS[d.getDay()]},</Text>
+        <Text style={[p.font.display, { color: c, fontSize: 30 }]}>{d.getDate()} {MONTHS[d.getMonth()]}</Text>
       </Pressable>
+      <View style={[styles.rule, { backgroundColor: p.look.accent }]} />
+      <Text style={[styles.sub, { color: c }]}>Week {p.week} · {p.clock.year}</Text>
+    </>
+  );
+}
+
+function WeatherW({ p, c }: Ctx) {
+  const wx = p.extra.weather;
+  return (
+    <>
+      <Text style={[styles.sub, { color: c, marginTop: 0 }]}>{p.extra.placeName}</Text>
       <View style={styles.wxRow}>
-        <Ionicons name={wx?.icon ?? 'partly-sunny-outline'} size={34} color={look.accent} />
-        <Text style={[font.time, { color: fg, fontSize: 38, marginLeft: 10 }]}>{wx ? `${wx.temp}°` : '—'}</Text>
-        <Text numberOfLines={2} style={[styles.sub, { color: fg, marginLeft: 12, flex: 1 }]}>
-          {wx ? `${wx.text} · ${wx.high}° / ${wx.low}°\n${extra.placeName}` : `${extra.placeName}\nweather loads when online`}
-        </Text>
+        <Ionicons name={wx?.icon ?? 'partly-sunny-outline'} size={44} color={p.look.accent} />
+        <Text style={[p.font.time, { color: c, fontSize: 56, marginLeft: 12 }]}>{wx ? `${wx.temp}°` : '—'}</Text>
       </View>
-      {p.battery.level >= 0 ? (
-        <View style={styles.batRow}>
-          <View style={[styles.batShell, { borderColor: fg }]}>
-            <View style={{ width: `${p.battery.level}%`, height: '100%', borderRadius: 3, backgroundColor: p.battery.charging ? look.accent : fg }} />
-          </View>
-          <Text style={[styles.sub, { color: fg, marginTop: 0, marginLeft: 10 }]}>
-            Battery left {p.battery.level}%{p.battery.charging ? ' · charging' : ''}
-          </Text>
+      <Text style={[styles.sub, { color: c }]}>{wx ? `${wx.text} · high ${wx.high}° · low ${wx.low}°` : 'Weather loads when you are online'}</Text>
+    </>
+  );
+}
+
+function BatteryW({ p, c }: Ctx) {
+  const b = p.battery;
+  const lvl = Math.max(0, b.level);
+  return (
+    <>
+      <Text style={[styles.sub, { color: c, marginTop: 0 }]}>{b.charging ? 'Charging' : 'Battery left'}</Text>
+      <Text style={[p.font.time, { color: c, fontSize: 56 }]}>{b.level >= 0 ? `${b.level}%` : '—'}</Text>
+      <View style={[styles.bigBat, { borderColor: c }]}>
+        <View style={{ width: `${lvl}%`, height: '100%', borderRadius: 6, backgroundColor: b.charging || lvl <= 20 ? p.look.accent : c }} />
+      </View>
+    </>
+  );
+}
+
+function ClockW({ p, c }: Ctx) {
+  const [hh, mm] = p.clock.time.split(':');
+  return (
+    <>
+      <Pressable onPress={p.onClock}>
+        <Text style={[p.font.time, styles.tight, { color: c, fontSize: 84, lineHeight: 84 }]}>{hh}</Text>
+        <Text style={[p.font.time, styles.tight, { color: p.look.accent, fontSize: 84, lineHeight: 84 }]}>{mm}</Text>
+      </Pressable>
+      <Pressable onPress={p.onCalendar} onLongPress={p.onHold} delayLongPress={550}>
+        <Text style={[styles.sub, { color: c, marginTop: 6 }]}>{shortDate(p.extra.now)}</Text>
+      </Pressable>
+    </>
+  );
+}
+
+function Season({ p, c }: Ctx) {
+  const d = p.extra.now;
+  const wx = p.extra.weather;
+  return (
+    <>
+      <Text style={[styles.sub, { color: c, marginTop: 0 }]}>It's</Text>
+      <Text style={[SCRIPT, { color: c, fontSize: Math.min(64, p.H * 0.075), lineHeight: Math.min(80, p.H * 0.095), marginTop: 2 }]}>{seasonOf(d)}</Text>
+      <Text numberOfLines={1} style={[styles.sub, { color: c, marginTop: -2 }]}>
+        {shortDate(d)} | {p.extra.placeName}
+        {wx ? `, ${wx.text}` : ''}
+      </Text>
+    </>
+  );
+}
+
+function Quick({ p, c, onC }: Ctx) {
+  const quick = p.extra.railApps.slice(0, 4);
+  return (
+    <>
+      <Text style={[styles.sub, { color: c, marginTop: 0 }]}>{quick.length ? 'Quick apps' : 'Pin apps to the rail to see them here'}</Text>
+      <View style={styles.quickRow}>
+        {quick.map((a) => (
+          <Pressable key={appKey(a)} onPress={() => p.onLaunch(a)} onLongPress={() => p.onAppLongPress(a)} style={[styles.round, { backgroundColor: c }]} accessibilityLabel={a.label}>
+            <AppGlyph app={a} size={20} color={onC} />
+          </Pressable>
+        ))}
+        <View style={{ flex: 1 }} />
+        <Pressable onPress={p.onClock} style={[styles.timePill, { backgroundColor: p.look.accent }]} accessibilityLabel="Open clock">
+          <Text style={styles.timePillText}>{p.clock.time}</Text>
+        </Pressable>
+      </View>
+    </>
+  );
+}
+
+function Quote({ p, c }: Ctx) {
+  const q = quoteFor(p.extra.now);
+  return (
+    <>
+      <Text style={[p.font.text, { color: c, fontSize: 24, lineHeight: 32 }]}>“{q.text.replace('\n', ' ')}”</Text>
+      <View style={[styles.rule, { backgroundColor: p.look.accent }]} />
+      <Text style={[styles.sub, { color: c, letterSpacing: 2 }]}>{q.sign.toUpperCase()}</Text>
+    </>
+  );
+}
+
+const RENDER: Record<string, (x: Ctx) => React.ReactElement> = {
+  music: Music,
+  greeting: Greeting,
+  weather: WeatherW,
+  battery: BatteryW,
+  clock: ClockW,
+  season: Season,
+  quick: Quick,
+  quote: Quote,
+};
+
+const shortDate = (d: Date) => `${DAYS[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
+
+/** A swipeable stack of widgets with page dots. Cards get a frosted veil (bottom stack). */
+function Stack({ ids, ctx, width, card, light }: { ids: string[]; ctx: Ctx; width: number; card?: boolean; light: boolean }) {
+  const [page, setPage] = useState(0);
+  const list = ids.filter((id) => RENDER[id]);
+  if (!list.length) return null;
+  const onEnd = (x: number) => setPage(Math.round(x / width));
+  return (
+    <View>
+      <ScrollView
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={(e) => onEnd(e.nativeEvent.contentOffset.x)}
+        onScroll={(e) => onEnd(e.nativeEvent.contentOffset.x)}
+        scrollEventThrottle={64}
+        style={card ? { borderRadius: 26 } : undefined}
+      >
+        {list.map((id) => {
+          const W = RENDER[id];
+          return (
+            <View key={id} style={{ width }}>
+              {card ? (
+                <Card light={light}>
+                  <W {...ctx} />
+                </Card>
+              ) : (
+                <View style={styles.page}>
+                  <W {...ctx} />
+                </View>
+              )}
+            </View>
+          );
+        })}
+      </ScrollView>
+      {list.length > 1 ? (
+        <View style={styles.dots}>
+          {list.map((id, i) => (
+            <View key={id} style={[styles.dot, { backgroundColor: ctx.c, opacity: i === page ? 0.95 : 0.3, width: i === page ? 14 : 5 }]} />
+          ))}
         </View>
       ) : null}
     </View>
   );
+}
 
-  const bigClock = (
-    <View style={[styles.page, { width: pageW }]}>
-      <Pressable onPress={p.onClock}>
-        <Text style={[font.time, styles.tight, { color: fg, fontSize: 84, lineHeight: 84 }]}>{hh}</Text>
-        <Text style={[font.time, styles.tight, { color: look.accent, fontSize: 84, lineHeight: 84 }]}>{mm}</Text>
-      </Pressable>
-      <Pressable onLongPress={p.onHold} onPress={p.onCalendar} delayLongPress={550}>
-        <Text style={[styles.sub, { color: fg, marginTop: 6 }]}>{shortDate}</Text>
-      </Pressable>
-    </View>
-  );
-
-  const quick = extra.railApps.slice(0, 3);
+export function WidgetsFace(p: HomeFaceProps & { extra: WidgetsExtra }) {
+  const { W, insets, look, font, extra } = p;
+  const fg = look.fg;
+  const fgB = look.fgBottom;
+  const lightTop = isDarkInk(fg);
+  const lightBottom = isDarkInk(fgB);
+  const onPill = lightBottom ? '#f4efe8' : '#141416';
+  const topCtx: Ctx = { p, c: fg, onC: lightTop ? '#f4efe8' : '#141416' };
+  const bottomCtx: Ctx = { p, c: fgB, onC: onPill };
   const dockCount = p.favorites.length;
 
   return (
     <>
-      {/* Widget pages */}
       <View style={[styles.abs, { top: insets.top + 14, left: 0, width: W }]}>
-        <ScrollView
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / pageW))}
-          onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / pageW))}
-          scrollEventThrottle={64}
-        >
-          {music}
-          {greeting}
-          {bigClock}
-        </ScrollView>
-        <View style={styles.dots}>
-          {[0, 1, 2].map((i) => (
-            <View key={i} style={[styles.dot, { backgroundColor: fg, opacity: i === page ? 0.95 : 0.3, width: i === page ? 14 : 5 }]} />
-          ))}
-        </View>
+        <Stack ids={extra.top} ctx={topCtx} width={W} light={lightTop} />
       </View>
 
-      {/* Season card, dock, search */}
       <View style={[styles.abs, { left: 18, right: 18, bottom: insets.bottom + 18 }]}>
-        <Card light={lightBottom}>
-          <Text style={[styles.sub, { color: fgB, marginTop: 0 }]}>It's</Text>
-          <Pressable onLongPress={p.onHold} delayLongPress={550}>
-            <Text style={[SCRIPT, { color: fgB, fontSize: Math.min(64, H * 0.075), lineHeight: Math.min(80, H * 0.095), marginTop: 2 }]}>
-              {seasonOf(d)}
-            </Text>
-          </Pressable>
-          <Text numberOfLines={1} style={[styles.sub, { color: fgB, marginTop: -2 }]}>
-            {shortDate} | {extra.placeName}
-            {wx ? `, ${wx.text}` : ''}
-          </Text>
-          <View style={styles.quickRow}>
-            {quick.map((a) => (
-              <Pressable key={appKey(a)} onPress={() => p.onLaunch(a)} onLongPress={() => p.onAppLongPress(a)} style={[styles.round, { backgroundColor: fgB }]}>
-                <AppGlyph app={a} size={19} color={onPill} />
-              </Pressable>
-            ))}
-            <View style={{ flex: 1 }} />
-            <Pressable onPress={p.onClock} style={[styles.timePill, { backgroundColor: look.accent }]} accessibilityLabel="Open clock">
-              <Text style={styles.timePillText}>{hh}:{mm}</Text>
-            </Pressable>
-          </View>
-        </Card>
+        <Stack ids={extra.bottom} ctx={bottomCtx} width={W - 36} card light={lightBottom} />
 
         {dockCount ? (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            style={{ marginTop: 18 }}
+            style={{ marginTop: 16 }}
             contentContainerStyle={[styles.dock, dockCount <= 6 && { flexGrow: 1, justifyContent: 'space-between' }]}
           >
             {p.favorites.map((a) => (
@@ -253,7 +341,9 @@ export function WidgetsFace(p: HomeFaceProps & { extra: WidgetsExtra }) {
 const styles = StyleSheet.create({
   abs: { position: 'absolute' },
   tight: { includeFontPadding: false },
-  page: { paddingHorizontal: 24, paddingVertical: 6, minHeight: 200 },
+  page: { paddingHorizontal: 24, paddingVertical: 6 },
+  rule: { width: 30, height: 2, borderRadius: 1, marginVertical: 12 },
+  bigBat: { width: '100%', height: 20, borderRadius: 8, borderWidth: 1.4, padding: 2.5, marginTop: 10 },
   playBtn: { width: 80, height: 80, borderRadius: 40, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   playInner: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
   sub: { fontSize: 12.5, opacity: 0.75, marginTop: 3, letterSpacing: 0.2 },

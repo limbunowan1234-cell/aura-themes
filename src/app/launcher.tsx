@@ -33,6 +33,7 @@ import { setWallpaperAndroid } from '../lib/actions';
 import { setWallpaperAsync } from '../../modules/aura-wallpaper';
 import { pickHomePhoto, removeHomePhoto } from '../launcher/photo';
 import { HomeFace } from '../launcher/HomeFace';
+import { WIDGET_CATALOG } from '../launcher/WidgetsFace';
 import { AppTile, GestureGuide, Hairline, SERIF, SheetRow } from '../launcher/parts';
 import { DESIGNS, FONT_FILES, FONTS, fontPack } from '../launcher/style';
 import { fetchWeather, findPlace, type Weather } from '../launcher/weather';
@@ -260,6 +261,25 @@ export default function AuraHome() {
     tick();
     setActionsFor(a);
   };
+  /** Puts a widget in the top stack, the bottom stack, or nowhere (appended at the end). */
+  const placeWidget = (id: string, where: 'top' | 'bottom' | 'off') => {
+    const top = prefs.topWidgets.filter((x) => x !== id);
+    const bottom = prefs.bottomWidgets.filter((x) => x !== id);
+    if (where === 'top') top.push(id);
+    if (where === 'bottom') bottom.push(id);
+    setLauncher({ topWidgets: top, bottomWidgets: bottom });
+  };
+  /** Moves a widget one place earlier in its stack. */
+  const raiseWidget = (id: string) => {
+    for (const key of ['topWidgets', 'bottomWidgets'] as const) {
+      const list = [...prefs[key]];
+      const i = list.indexOf(id);
+      if (i > 0) {
+        [list[i - 1], list[i]] = [list[i], list[i - 1]];
+        setLauncher({ [key]: list });
+      }
+    }
+  };
   const toggleHide = (a: LaunchableApp) => {
     const k = appKey(a);
     const on = prefs.hidden.includes(k);
@@ -330,6 +350,8 @@ export default function AuraHome() {
           },
           onOpenPlayer: () => L.openMusicApp(),
           onSearch: () => openDrawer(true),
+          top: prefs.topWidgets,
+          bottom: prefs.bottomWidgets,
         }}
         onCalendar={() => L.openCalendar()}
       />
@@ -577,6 +599,43 @@ export default function AuraHome() {
             <Hairline color={look.panelText} />
 
             <Text style={[styles.group, { color: look.accent }]}>WIDGETS</Text>
+            <Text style={[styles.note, { color: look.panelText, marginTop: 0, marginBottom: 6 }]}>
+              Used by the Widgets design. Put each widget in the top or bottom stack, then swipe between them on your home screen.
+            </Text>
+            {WIDGET_CATALOG.map((w) => {
+              const where = prefs.topWidgets.includes(w.id) ? 'top' : prefs.bottomWidgets.includes(w.id) ? 'bottom' : 'off';
+              const pos = where === 'top' ? prefs.topWidgets.indexOf(w.id) : where === 'bottom' ? prefs.bottomWidgets.indexOf(w.id) : -1;
+              return (
+                <View key={w.id} style={styles.widgetRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.widgetName, { color: look.panelText }]}>
+                      {w.label}
+                      {pos >= 0 ? <Text style={{ color: look.accent }}>{`  ${pos + 1}`}</Text> : null}
+                    </Text>
+                    <Text style={[styles.chipNote, { color: look.panelText }]}>{w.note}</Text>
+                  </View>
+                  {pos > 0 ? (
+                    <Pressable onPress={() => raiseWidget(w.id)} hitSlop={8} accessibilityLabel={`Move ${w.label} earlier`} style={styles.widgetUp}>
+                      <Ionicons name="arrow-up" size={16} color={look.panelText} />
+                    </Pressable>
+                  ) : null}
+                  <View style={[styles.seg, { borderColor: `${look.panelText}30` }]}>
+                    {(['top', 'bottom', 'off'] as const).map((k) => (
+                      <Pressable
+                        key={k}
+                        onPress={() => placeWidget(w.id, k)}
+                        accessibilityState={{ selected: where === k }}
+                        accessibilityLabel={`${w.label}: ${k}`}
+                        style={[styles.segBtn, where === k && { backgroundColor: k === 'off' ? `${look.panelText}22` : look.accent }]}
+                      >
+                        <Text style={[styles.segText, { color: where === k && k !== 'off' ? '#fff' : look.panelText }]}>{k === 'off' ? 'Off' : k === 'top' ? 'Top' : 'Bottom'}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </View>
+              );
+            })}
+            <Hairline color={look.panelText} />
             <TextInput
               defaultValue={prefs.place.name}
               placeholder="Weather city"
@@ -743,6 +802,12 @@ const styles = StyleSheet.create({
   appName: { fontFamily: SERIF, fontSize: 25, flexShrink: 1 },
   drawerTitle: { fontSize: 30, marginTop: 4 },
   searchIcon: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  widgetRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
+  widgetName: { fontSize: 13, letterSpacing: 2, fontWeight: '700', textTransform: 'uppercase' },
+  widgetUp: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  seg: { flexDirection: 'row', borderWidth: 1, borderRadius: 999, padding: 3 },
+  segBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
+  segText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
   favMark: { fontSize: 9, letterSpacing: 2, fontWeight: '700', marginLeft: 10 },
   drawerGlow: { position: 'absolute', top: -120, right: -80, width: 260, height: 260, borderRadius: 130, opacity: 0.12 },
   gridCell: { width: '25%', alignItems: 'center', marginBottom: 22 },
