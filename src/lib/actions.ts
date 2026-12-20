@@ -10,7 +10,16 @@ import * as IntentLauncher from 'expo-intent-launcher';
 import * as MediaLibrary from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 import { Linking, Platform } from 'react-native';
-import { canSetWallpaperDirectly, setWallpaperAsync, type WallpaperTarget } from '../../modules/aura-wallpaper';
+import {
+  canSaveToGalleryNatively,
+  canSetWallpaperDirectly,
+  saveToGalleryAsync,
+  setWallpaperAsync,
+  type WallpaperTarget,
+} from '../../modules/aura-wallpaper';
+
+/** Android 10+ lets an app add its own images to the Gallery without any permission. */
+const needsStoragePermission = () => Platform.OS === 'android' && Number(Platform.Version) < 29;
 
 export type ActionResult =
   | { ok: true }
@@ -75,9 +84,17 @@ export async function saveImageToPhotos(module: number, fileName: string): Promi
       webDownload(uri, fileName);
       return { ok: true };
     }
-    const perm = await ensurePhotosPermission();
-    if (!perm.ok) return perm;
-    await MediaLibrary.Asset.create(uri);
+    if (canSaveToGalleryNatively()) {
+      if (needsStoragePermission()) {
+        const perm = await ensurePhotosPermission();
+        if (!perm.ok) return perm;
+      }
+      await saveToGalleryAsync(uri, fileName);
+    } else {
+      const perm = await ensurePhotosPermission();
+      if (!perm.ok) return perm;
+      await MediaLibrary.Asset.create(uri);
+    }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     return { ok: true };
   } catch (e: any) {
@@ -89,7 +106,7 @@ export async function saveManyToPhotos(
   items: { module: number; fileName: string }[],
   onProgress?: (done: number, total: number) => void,
 ): Promise<ActionResult & { count?: number }> {
-  if (Platform.OS !== 'web') {
+  if (Platform.OS !== 'web' && (!canSaveToGalleryNatively() || needsStoragePermission())) {
     const perm = await ensurePhotosPermission();
     if (!perm.ok) return perm;
   }

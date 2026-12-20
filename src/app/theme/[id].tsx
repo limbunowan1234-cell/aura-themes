@@ -155,7 +155,7 @@ export default function ThemeDetail() {
     }
   };
 
-  const fileName = (s: Slot) => fileNameFor(`${t.name}-${variantLabel}-${s.label}`, 'jpg');
+  const fileName = (s: Slot) => fileNameFor(`${t.name}-${variantLabel}-${s.label}`, 'png');
 
   const saveSet = async (list: Slot[]) => {
     setProgress({ done: 0, total: list.length });

@@ -67,7 +67,7 @@ export default function WallpaperPreview() {
     if (r.ok) {
       recordSave(w.id, 'wallpaper');
       toast(
-        IS_ANDROID ? 'Saved to Gallery. Long-press your Home screen → Wallpaper to set it.' : 'Saved to Photos. Set it from Settings → Wallpaper.',
+        IS_ANDROID ? 'Saved to Gallery (Pictures › Aura). Or tap Apply to set it directly.' : 'Saved to Photos. Set it from Settings → Wallpaper.',
         'success',
       );
     } else if (r.reason === 'denied') {
