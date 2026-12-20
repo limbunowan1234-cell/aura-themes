@@ -11,7 +11,6 @@ import { WallpaperCard } from '../../components/wallpaper';
 import { categoryLabel, getWallpaper, related } from '../../data/catalog';
 import {
   applyOnAndroid,
-  applyViaShortcut,
   canSetWallpaperDirectly,
   fileNameFor,
   openAppSettings,
@@ -105,14 +104,6 @@ export default function WallpaperPreview() {
       ], { cancelable: true });
       return;
     }
-    if (!state.shortcutReady) {
-      router.push({ pathname: '/apply-setup', params: { then: w.id } });
-      return;
-    }
-    setBusy('apply');
-    const r = await applyViaShortcut(w.full, fileName);
-    setBusy(null);
-    if (!r.ok) toast(r.message, 'error');
   };
 
   const onShare = async () => {
@@ -244,15 +235,11 @@ export default function WallpaperPreview() {
             loading={busy === 'apply'}
             onPress={onApply}
             style={{ flex: 1 }}
-            accessibilityHint={IS_ANDROID ? 'Sets this as your Home screen, Lock screen or both' : state.shortcutReady ? 'Runs your Aura Apply shortcut to set this wallpaper' : 'Opens the one-time setup for one-tap apply'}
+            accessibilityHint="Sets this as your Home screen, Lock screen or both"
           />
         </View>
         <Text style={styles.note}>
-          {IS_ANDROID
-            ? 'Apply sets it straight away — Home screen, Lock screen or both.'
-            : state.shortcutReady
-            ? 'Apply runs your “Aura Apply” shortcut. iOS may ask you to confirm.'
-            : 'iPhone apps can’t change your wallpaper on their own. Save it, or set up one-tap Apply once.'}
+          Apply sets it straight away — Home screen, Lock screen or both.
         </Text>
       </Animated.View>
 

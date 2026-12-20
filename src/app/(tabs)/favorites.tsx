@@ -26,7 +26,7 @@ export default function Favorites() {
       <Text style={type.hero} accessibilityRole="header">
         Favourites
       </Text>
-      <Text style={type.caption}>Saved on this iPhone · no account needed</Text>
+      <Text style={type.caption}>Saved on this phone · no account needed</Text>
       <View style={styles.seg} accessibilityRole="tablist">
         {(
           [

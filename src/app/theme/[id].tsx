@@ -15,7 +15,6 @@ import {
   canSetWallpaperDirectly,
   fileNameFor,
   openAppSettings,
-  openShortcutsApp,
   PHOTOS_NAME,
   saveImageToPhotos,
   saveManyToPhotos,
@@ -26,9 +25,9 @@ import { colors, radius, space, type } from '../../theme/tokens';
 
 const VARIANT_HINTS: Record<IconVariant, string> = {
   signature: 'The theme’s own look, made to sit on its wallpaper.',
-  light: 'Soft white tiles. Best with iOS Light appearance.',
-  dark: 'Near-black tiles with a glow. Best with iOS Dark appearance.',
-  tinted: 'One colour, like iOS tinted icons. Calm and uniform.',
+  light: 'Soft white tiles. Best with light mode.',
+  dark: 'Near-black tiles with a glow. Best with dark mode.',
+  tinted: 'One colour, like themed icons. Calm and uniform.',
 };
 
 type Slot = (typeof ICON_SLOTS)[number];
@@ -249,7 +248,7 @@ export default function ThemeDetail() {
 
         <Step n={1} title="Wallpapers" body="Save or apply the matching home and lock screens." done={steps.wallpapers} onToggle={() => toggleKitStep(t.id, 'wallpapers')}>
           <View style={{ gap: space.md }}>
-            {Platform.OS === 'android' && canSetWallpaperDirectly() && home && lock && (
+            {canSetWallpaperDirectly() && home && lock && (
               <Button
                 label={applying ? 'Applying…' : 'Apply both wallpapers'}
                 icon="sparkles-outline"
@@ -359,18 +358,13 @@ export default function ThemeDetail() {
 
         <Step
           n={4}
-          title="Add them to your Home Screen"
+          title="Add them to your Home screen"
           body={
-            Platform.OS === 'android'
-              ? 'Use a launcher that allows custom icons (for example Nova, Lawnchair or Smart Launcher). Long-press an app → Edit → tap its icon → pick the Aura icon from your Gallery. Start with your dock.'
-              : 'In Shortcuts, make one “Open App” shortcut per app and give it your Aura icon. Start with your dock and most-used apps.'
+            'Easiest: set Aura as your Home app — Aura Home uses these icons automatically. In another launcher (Nova, Lawnchair, Smart Launcher) choose the “Aura Ink” icon pack, or long-press an app → Edit → pick the Aura icon from your Gallery.'
           }
           done={steps.homescreen}
           onToggle={() => toggleKitStep(t.id, 'homescreen')}
         >
-          {Platform.OS !== 'android' && (
-            <Button label="Open Shortcuts" icon="open-outline" variant="secondary" onPress={openShortcutsApp} />
-          )}
           <Button
             label="Step-by-step guide"
             icon="help-circle-outline"

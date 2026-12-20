@@ -59,7 +59,6 @@ export interface AppState {
   favThemes: string[];
   recent: string[];
   saved: SavedEntry[];
-  shortcutReady: boolean;
   onboarded: boolean;
   name: string;
   reduceMotion: boolean;
@@ -73,7 +72,6 @@ const initial: AppState = {
   favThemes: [],
   recent: [],
   saved: [],
-  shortcutReady: false,
   onboarded: false,
   name: '',
   reduceMotion: false,

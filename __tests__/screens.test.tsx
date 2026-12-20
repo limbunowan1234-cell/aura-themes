@@ -16,7 +16,7 @@ describe('screens render real content', () => {
 
   const cases: [string, RegExp][] = [
     ['/', /Theme of the day/],
-    ['/wallpapers', /designs · sized for iPhone/],
+    ['/wallpapers', /designs · sized for modern phones/],
     ['/themes', /Complete looks/],
     ['/favorites', /No favourites yet/],
     ['/profile', /everything stays on this device/],
@@ -25,13 +25,11 @@ describe('screens render real content', () => {
     ['/collection/cat:minimal', /Minimal/],
     ['/collection/saved', /Nothing saved yet/],
     ['/search', /Popular searches/],
-    ['/apply-setup', /One-tap Apply/],
     ['/guide/icons', /Custom app icons/],
-    ['/guide/widgets', /not installable widgets yet/],
+    ['/guide/widgets', /These are design previews/],
     ['/guide/lockscreen', /Lock-screen tips/],
     ['/legal/privacy', /does not collect personal data/],
     ['/premium', /No purchase is available yet/],
-    ['/applied', /Shortcut finished/],
     ['/does-not-exist', /Lost in the clouds/],
   ];
 

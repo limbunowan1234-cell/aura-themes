@@ -7,7 +7,5 @@ export const BRAND = {
   studio: 'Darjeeling Web Studio',
   supportEmail: 'hello@adharlimbu.online',
   website: 'https://adharlimbu.online',
-  /** Name of the iOS Shortcut users create once for one-tap Apply. */
-  applyShortcutName: 'Aura Apply',
   urlScheme: 'aura',
 } as const;

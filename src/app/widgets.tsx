@@ -62,9 +62,6 @@ export default function Widgets() {
               <Button label="Open Aura Home" icon="home-outline" onPress={() => router.push('/launcher')} style={{ marginTop: space.md }} />
             </View>
           )}
-          {!IS_ANDROID && (
-            <Text style={type.bodyMuted}>These widgets are for Android. On iPhone they arrive with a later update.</Text>
-          )}
           <View>
             <Text style={[type.label, { marginBottom: space.xs }]}>Ink colour</Text>
             <View style={{ flexDirection: 'row', gap: space.xs }}>

@@ -43,7 +43,7 @@ interface AuraLauncherNative {
   addListener(event: 'onHome' | 'onPackagesChanged', fn: () => void): Subscription;
 }
 
-/** Present only in Android builds (not Expo Go, iOS or web). Every helper degrades to a no-op without it. */
+/** Present only in Android builds (not Expo Go or web). Every helper degrades to a no-op without it. */
 const native = requireOptionalNativeModule<AuraLauncherNative>('AuraLauncher');
 
 const safe = <T,>(fn: () => T, fallback: T): T => {

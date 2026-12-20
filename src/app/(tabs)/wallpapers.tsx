@@ -33,7 +33,7 @@ export default function Wallpapers() {
           <Text style={type.hero} accessibilityRole="header">
             Wallpapers
           </Text>
-          <Text style={type.caption}>{items.length} designs · sized for iPhone</Text>
+          <Text style={type.caption}>{items.length} designs · sized for modern phones</Text>
         </View>
         <Tap onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search" style={styles.searchBtn}>
           <Ionicons name="search" size={20} color={colors.text} />

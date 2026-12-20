@@ -80,20 +80,9 @@ export default function Profile() {
         />
       </Group>
 
-      <Group title={Platform.OS === 'android' ? 'Customise your Android' : 'Customise your iPhone'}>
-        {Platform.OS === 'android' ? (
-          <>
-            <Row icon="finger-print-outline" label="Aura Home launcher" detail="Hidden, gesture-only" onPress={() => router.push('/launcher')} />
-            <Row icon="grid-outline" label="Home-screen widgets" detail="4 ink styles" onPress={() => router.push('/widgets')} />
-          </>
-        ) : (
-          <Row
-            icon="flash-outline"
-            label="One-tap Apply setup"
-            detail={state.shortcutReady ? 'Ready' : 'Not set up'}
-            onPress={() => router.push('/apply-setup')}
-          />
-        )}
+      <Group title="Customise your Android">
+        <Row icon="finger-print-outline" label="Aura Home launcher" detail="Hidden, gesture-only" onPress={() => router.push('/launcher')} />
+        <Row icon="grid-outline" label="Home-screen widgets" detail="4 ink styles" onPress={() => router.push('/widgets')} />
         <Row icon="image-outline" label="Set a wallpaper manually" onPress={() => router.push({ pathname: '/guide/[topic]', params: { topic: 'wallpaper' } })} />
         <Row icon="apps-outline" label="Custom app icons" onPress={() => router.push({ pathname: '/guide/[topic]', params: { topic: 'icons' } })} />
         <Row icon="lock-closed-outline" label="Lock-screen tips" onPress={() => router.push({ pathname: '/guide/[topic]', params: { topic: 'lockscreen' } })} />

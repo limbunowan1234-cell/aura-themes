@@ -9,7 +9,7 @@ export interface Category {
 }
 
 export const CATEGORIES: Category[] = [
-  { id: 'amoled', label: 'AMOLED', blurb: 'True black that saves battery on OLED iPhones' },
+  { id: 'amoled', label: 'AMOLED', blurb: 'True black that saves battery on AMOLED screens' },
   { id: 'gradient', label: 'Gradient', blurb: 'Soft colour fields' },
   { id: 'abstract', label: 'Abstract', blurb: 'Liquid shapes and flowing colour' },
   { id: 'minimal', label: 'Minimal', blurb: 'One shape, lots of calm' },

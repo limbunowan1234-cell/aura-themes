@@ -7,7 +7,7 @@ interface AuraWallpaperNative {
   setWallpaperAsync(uri: string, target: WallpaperTarget): Promise<boolean>;
 }
 
-/** Present only in Android builds that include the native module (not in Expo Go, iOS or web). */
+/** Present only in Android builds that include the native module (not in Expo Go or web). */
 const native = requireOptionalNativeModule<AuraWallpaperNative>('AuraWallpaper');
 
 export function canSetWallpaperDirectly() {

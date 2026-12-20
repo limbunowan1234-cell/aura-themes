@@ -75,21 +75,19 @@ export default function Discover() {
       </Tap>
 
       {/* Aura Home launcher */}
-      {Platform.OS !== 'ios' ? (
-        <Tap onPress={() => router.push('/launcher')} accessibilityRole="button" accessibilityLabel="Open Aura Home, the hidden launcher" style={styles.homeCard}>
-          <Image source={WALLPAPER_FULL['crimson-drift']} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" />
-          <LinearGradient colors={['rgba(18,7,9,0.92)', 'rgba(18,7,9,0.55)', 'rgba(18,7,9,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
-          <View style={styles.homeBody}>
-            <Text style={styles.homeKicker}>AURA HOME · LAUNCHER</Text>
-            <Text style={styles.homeTitle}>Open Aura Home</Text>
-            <Text style={styles.homeSub}>A hidden, gesture-only home screen.{'\n'}Only you know the way in.</Text>
-            <View style={styles.homeBtn}>
-              <Text style={styles.homeBtnText}>OPEN</Text>
-              <Ionicons name="arrow-forward" size={14} color="#f2e9e6" />
-            </View>
+      <Tap onPress={() => router.push('/launcher')} accessibilityRole="button" accessibilityLabel="Open Aura Home, the hidden launcher" style={styles.homeCard}>
+        <Image source={WALLPAPER_FULL['crimson-drift']} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" />
+        <LinearGradient colors={['rgba(18,7,9,0.92)', 'rgba(18,7,9,0.55)', 'rgba(18,7,9,0)']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+        <View style={styles.homeBody}>
+          <Text style={styles.homeKicker}>AURA HOME · LAUNCHER</Text>
+          <Text style={styles.homeTitle}>Open Aura Home</Text>
+          <Text style={styles.homeSub}>A hidden, gesture-only home screen.{'\n'}Only you know the way in.</Text>
+          <View style={styles.homeBtn}>
+            <Text style={styles.homeBtnText}>OPEN</Text>
+            <Ionicons name="arrow-forward" size={14} color="#f2e9e6" />
           </View>
-        </Tap>
-      ) : null}
+        </View>
+      </Tap>
 
       {/* Featured theme */}
       <Tap

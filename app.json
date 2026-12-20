@@ -8,18 +8,6 @@
     "scheme": "aura",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#08080a",
-    "ios": {
-      "supportsTablet": false,
-      "bundleIdentifier": "com.darjeelingwebstudio.aura",
-      "buildNumber": "1",
-      "infoPlist": {
-        "NSPhotoLibraryAddUsageDescription": "Aura saves wallpapers and icons you choose to your Photos so you can set them as your wallpaper or home-screen icons.",
-        "LSApplicationQueriesSchemes": [
-          "shortcuts"
-        ],
-        "ITSAppUsesNonExemptEncryption": false
-      }
-    },
     "android": {
       "package": "com.darjeelingwebstudio.aura",
       "adaptiveIcon": {
@@ -61,8 +49,8 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Aura only needs to add images to your Photos.",
-          "savePhotosPermission": "Aura saves wallpapers and icons you choose to your Photos so you can set them as your wallpaper or home-screen icons.",
+          "photosPermission": "Aura only needs to add images to your Gallery.",
+          "savePhotosPermission": "Aura saves wallpapers and icons you choose to your Gallery.",
           "isAccessMediaLocationEnabled": false
         }
       ],
@@ -132,6 +120,10 @@
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "platforms": [
+      "android",
+      "web"
+    ]
   }
 }

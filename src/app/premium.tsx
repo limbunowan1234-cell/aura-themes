@@ -19,7 +19,7 @@ const PERKS: [React.ComponentProps<typeof Ionicons>['name'], string, string][] =
 
 /**
  * Pro is not on sale yet: this screen deliberately has no purchase button.
- * When subscriptions arrive they will use Apple In-App Purchase with clear pricing,
+ * When subscriptions arrive they will use Google Play Billing with clear pricing,
  * renewal terms and Restore Purchases.
  */
 export default function Premium() {

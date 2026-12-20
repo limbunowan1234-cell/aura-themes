@@ -65,7 +65,6 @@ export default function RootLayout() {
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen name="wallpaper/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
                 <Stack.Screen name="onboarding" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }} />
-                <Stack.Screen name="applied" options={{ presentation: 'transparentModal', animation: 'fade' }} />
                 <Stack.Screen name="search" options={{ animation: 'fade' }} />
                 <Stack.Screen name="launcher" options={{ animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#000' } }} />
               </Stack>

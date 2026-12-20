@@ -13,7 +13,7 @@ import { colors, radius, space, type } from '../theme/tokens';
 const SLIDES = [
   {
     art: ['violet-orb', 'himalayan-dawn', 'molten-glass'],
-    title: 'Make your iPhone\nfeel like yours',
+    title: 'Make your Android\nfeel like yours',
     body: `${'100+'} original wallpapers, made in Darjeeling. No sign-up, no ads.`,
   },
   {
@@ -23,8 +23,8 @@ const SLIDES = [
   },
   {
     art: ['outrun', 'aurora-borealis', 'clay-arch'],
-    title: 'Honest, one-tap\napply',
-    body: 'Save to Photos anytime, or set up a tiny Shortcut once and apply any wallpaper with a single tap.',
+    title: 'One tap\nto apply',
+    body: 'Set any wallpaper on your Home screen, Lock screen or both — straight from Aura. Or make Aura your Home app.',
   },
 ];
 

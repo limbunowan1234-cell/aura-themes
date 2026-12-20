@@ -21,7 +21,7 @@ describe('catalog integrity', () => {
     }
   });
 
-  it('every wallpaper is iPhone-shaped and has licence + colour metadata', () => {
+  it('every wallpaper is phone-shaped (19.5:9) and has licence + colour metadata', () => {
     for (const w of WALLPAPERS) {
       expect(w.width).toBe(1179);
       expect(w.height).toBe(2556);

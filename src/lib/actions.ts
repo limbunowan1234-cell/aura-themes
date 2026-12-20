@@ -1,9 +1,8 @@
 /**
- * Real device actions: save to Photos, share, and Apply via the user's Shortcut.
- * Nothing here pretends to change iOS settings directly — iOS does not allow that.
+ * Real device actions on Android: save to the Gallery, share, and set the wallpaper directly
+ * (falling back to the system "Set as" sheet).
  */
 import { Asset } from 'expo-asset';
-import * as Clipboard from 'expo-clipboard';
 import { File, Paths } from 'expo-file-system';
 import { getContentUriAsync } from 'expo-file-system/legacy';
 import * as Haptics from 'expo-haptics';
@@ -12,7 +11,6 @@ import * as MediaLibrary from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 import { Linking, Platform } from 'react-native';
 import { canSetWallpaperDirectly, setWallpaperAsync, type WallpaperTarget } from '../../modules/aura-wallpaper';
-import { BRAND } from '../config/brand';
 
 export type ActionResult =
   | { ok: true }
@@ -63,7 +61,7 @@ export async function ensurePhotosPermission(): Promise<ActionResult> {
       ok: false,
       reason: 'denied',
       canAskAgain: req.canAskAgain,
-      message: `Aura needs permission to add images to ${Platform.OS === 'android' ? 'your Gallery' : 'Photos'}. Nothing else in your library is read.`,
+      message: 'Aura needs permission to add images to your Gallery. Nothing else in your library is read.',
     };
   } catch (e: any) {
     return { ok: false, reason: 'error', message: e?.message ?? 'Could not check Photos permission.' };
@@ -119,41 +117,6 @@ export async function shareImage(module: number, fileName: string): Promise<Acti
     return { ok: true };
   } catch (e: any) {
     return { ok: false, reason: 'error', message: e?.message ?? 'Sharing failed.' };
-  }
-}
-
-/** URL that runs the user's Apply shortcut and comes back to Aura afterwards. */
-export function applyShortcutUrl() {
-  const name = encodeURIComponent(BRAND.applyShortcutName);
-  const back = encodeURIComponent(`${BRAND.urlScheme}://applied`);
-  const err = encodeURIComponent(`${BRAND.urlScheme}://applied?error=1`);
-  return `shortcuts://x-callback-url/run-shortcut?name=${name}&x-success=${back}&x-error=${err}&x-cancel=${err}`;
-}
-
-/**
- * Copies the wallpaper to the clipboard, then runs the "Aura Apply" shortcut,
- * whose single job is: Get Clipboard → Set Wallpaper.
- */
-export async function applyViaShortcut(module: number, fileName: string): Promise<ActionResult> {
-  if (Platform.OS !== 'ios') {
-    return { ok: false, reason: 'unavailable', message: 'One-tap Apply works on iPhone with the Shortcuts app.' };
-  }
-  try {
-    const uri = await localFile(module, fileName);
-    const base64 = await new File(uri).base64();
-    await Clipboard.setImageAsync(base64);
-    const can = await Linking.canOpenURL('shortcuts://');
-    if (!can) {
-      return {
-        ok: false,
-        reason: 'unavailable',
-        message: 'The Shortcuts app is missing. Reinstall it from the App Store, then try again.',
-      };
-    }
-    await Linking.openURL(applyShortcutUrl());
-    return { ok: true };
-  } catch (e: any) {
-    return { ok: false, reason: 'error', message: e?.message ?? 'Could not start the Apply shortcut.' };
   }
 }
 
@@ -214,12 +177,8 @@ export const TARGET_LABEL: Record<WallpaperTarget, string> = {
   both: 'Home and Lock screens',
 };
 
-/** Gallery on Android, Photos on iPhone. */
-export const PHOTOS_NAME = Platform.OS === 'android' ? 'Gallery' : 'Photos';
-
-export function openShortcutsApp() {
-  return Linking.openURL('shortcuts://create-shortcut').catch(() => Linking.openURL('shortcuts://'));
-}
+/** Where saved images go. */
+export const PHOTOS_NAME = 'Gallery';
 
 export function openAppSettings() {
   return Linking.openSettings();

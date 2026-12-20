@@ -32,7 +32,7 @@ export const space = { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32, x
 
 export const radius = { sm: 10, md: 14, lg: 20, xl: 28, pill: 999 } as const;
 
-const display = Platform.select({ ios: 'System', default: undefined });
+const display = undefined;
 
 export const type: Record<string, TextStyle> = {
   hero: { fontFamily: display, fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.8, color: colors.text },
@@ -55,8 +55,8 @@ export const shadow = {
   },
 };
 
-/** Minimum touch target per Apple HIG. */
+/** Minimum touch target (Material guidance is 48dp; 44 is the floor). */
 export const HIT = 44;
 
-/** iPhone wallpaper aspect ratio (height / width) for 19.5:9 screens. */
+/** Phone wallpaper aspect ratio (height / width) for 19.5:9 screens. */
 export const WALLPAPER_RATIO = 2556 / 1179;
