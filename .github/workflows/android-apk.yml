@@ -1,0 +1,60 @@
+name: Android APK (sideload)
+
+# Builds the native Android theme app in android-theme/ and uploads an installable APK.
+# Download it from the run's "Artifacts" section, copy it to the phone and open it.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-theme/**'
+      - 'assets/wallpapers/**'
+      - '.github/workflows/android-apk.yml'
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android-theme
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Unit tests
+        run: ./gradlew --no-daemon testReleaseUnitTest
+
+      - name: Optional release keystore
+        # Add repository secrets AURA_KEYSTORE_BASE64, AURA_KEYSTORE_PASSWORD, AURA_KEY_ALIAS,
+        # AURA_KEY_PASSWORD to sign with your own key (needed later for Play Store, and so
+        # updates install over each other). Without them the APK is signed with a debug key.
+        env:
+          KS: ${{ secrets.AURA_KEYSTORE_BASE64 }}
+        if: env.KS != ''
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/aura.jks"
+          echo "AURA_KEYSTORE_FILE=$RUNNER_TEMP/aura.jks" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        env:
+          AURA_KEYSTORE_PASSWORD: ${{ secrets.AURA_KEYSTORE_PASSWORD }}
+          AURA_KEY_ALIAS: ${{ secrets.AURA_KEY_ALIAS }}
+          AURA_KEY_PASSWORD: ${{ secrets.AURA_KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "AuraThemes-${GITHUB_SHA::7}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AuraThemes-android
+          path: android-theme/AuraThemes-*.apk
+          retention-days: 30

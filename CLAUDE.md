@@ -18,6 +18,11 @@ NOT verified yet:
 1. GitHub repo is live (limbunowan1234-cell/aura-themes, public). The iOS build succeeded on 2026-10-20 (pre-icon-kit); artifacts expire after 14 days.
 2. Nothing tested on a real iPhone (Save to Photos permission flow, Shortcut Apply round-trip, `aura://applied` deep link, Set Wallpaper Photo wording in iOS 26).
 
+## Android app (android-theme/)
+Native Kotlin + Compose, package `com.darjeelingwebstudio.aura.themes`, target Samsung S24 (API 36, min 28). Unlike iOS, Android really applies wallpapers (`WallpaperManager`) and ships a real launcher icon pack (ADW/Nova `appfilter.xml`; not supported by Samsung One UI Home → user needs Nova/Lawnchair). Original **Eclipse** theme (2 wallpapers + 79 white line icons) is Android-only. Native 4×2 widget (no KWGT dependency). Assets come from `npm run gen:android` (`tools/gen/android.py`, app mapping in `tools/gen/android_apps.json`); shared wallpapers are copied from `assets/wallpapers` at build time. `./gradlew testReleaseUnitTest assembleRelease` passes (6 tests, lint 0 errors). APK via `.github/workflows/android-apk.yml` artifact, debug-signed unless `AURA_KEYSTORE_*` secrets exist. In this container use `--max-workers=1` (Maven Central rate-limits parallel downloads) and install the SDK to the scratchpad; there is no KVM, so no emulator.
+
+NOT verified on Android yet: never run on a device or emulator — UI look, wallpaper apply on One UI (esp. lock screen), Nova apply intent, widget rendering, and the best-effort activity names in `android_apps.json` (use the in-app coverage "Share list").
+
 ## Next steps
 1. Push the icon-kit commit and rebuild the IPA (`gh workflow run ios-unsigned-ipa.yml`; pushes to main didn't auto-trigger the first time).
 2. Adhar installs via Sideloadly and reports device issues → fix.

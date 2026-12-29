@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aura Themes</string>
+    <string name="widget_name">Aura Eclipse</string>
+    <string name="widget_description">Time, date, battery and a greeting in the Eclipse style</string>
+</resources>

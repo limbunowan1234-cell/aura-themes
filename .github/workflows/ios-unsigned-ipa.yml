@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'tools/**']
+    paths-ignore: ['**.md', 'tools/**', 'android-theme/**', '.github/workflows/android-apk.yml']
 
 concurrency:
   group: ios-ipa-${{ github.ref }}

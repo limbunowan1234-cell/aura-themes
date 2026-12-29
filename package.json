@@ -46,6 +46,7 @@
     "gen:wallpapers": "python3 tools/gen/render.py",
     "gen:icons": "python3 tools/gen/icons.py",
     "gen:brand": "python3 tools/gen/brand.py",
+    "gen:android": "python3 tools/gen/android.py",
     "web:export": "expo export --platform web",
     "test": "jest"
   },

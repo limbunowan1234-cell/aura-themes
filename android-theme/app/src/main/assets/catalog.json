@@ -1,0 +1,1888 @@
+{
+ "themes": [
+  {
+   "id": "eclipse",
+   "name": "Eclipse",
+   "tagline": "A ring of light on pure black",
+   "homeWallpaper": "eclipse",
+   "lockWallpaper": "eclipse-rise",
+   "palette": [
+    "#050506",
+    "#141416",
+    "#d9d4ca",
+    "#f2efe9"
+   ],
+   "accent": "#f2efe9",
+   "mood": [
+    "dark",
+    "space",
+    "minimal"
+   ],
+   "androidOnly": true
+  },
+  {
+   "id": "midnight-luxury",
+   "name": "Midnight Luxury",
+   "tagline": "Black marble, gold detailing",
+   "homeWallpaper": "nero-marquina",
+   "lockWallpaper": "gilded-lines",
+   "palette": [
+    "#0d0d0f",
+    "#1a1a1f",
+    "#d4af37",
+    "#f5f5f5"
+   ],
+   "accent": "#d4af37",
+   "mood": [
+    "dark",
+    "luxury",
+    "gold"
+   ]
+  },
+  {
+   "id": "purple-dream",
+   "name": "Purple Dream",
+   "tagline": "Deep violet with a neon glow",
+   "homeWallpaper": "ultraviolet",
+   "lockWallpaper": "violet-orb",
+   "palette": [
+    "#0b0420",
+    "#3a0ca3",
+    "#7209b7",
+    "#f72585"
+   ],
+   "accent": "#b388ff",
+   "mood": [
+    "dark",
+    "violet",
+    "neon"
+   ]
+  },
+  {
+   "id": "minimal-white",
+   "name": "Minimal White",
+   "tagline": "Quiet stones, soft neutrals",
+   "homeWallpaper": "pebbles",
+   "lockWallpaper": "two-circles",
+   "palette": [
+    "#f5f3ef",
+    "#e7e4df",
+    "#8d877d",
+    "#2b2b2b"
+   ],
+   "accent": "#8d877d",
+   "mood": [
+    "light",
+    "minimal",
+    "neutral"
+   ]
+  },
+  {
+   "id": "dark-galaxy",
+   "name": "Dark Galaxy",
+   "tagline": "Nebula clouds and starlight",
+   "homeWallpaper": "violet-nebula",
+   "lockWallpaper": "deep-field",
+   "palette": [
+    "#05030f",
+    "#1b1240",
+    "#7b2ff7",
+    "#f107a3"
+   ],
+   "accent": "#b9a8ff",
+   "mood": [
+    "dark",
+    "space",
+    "violet"
+   ]
+  },
+  {
+   "id": "ocean-blue",
+   "name": "Ocean Blue",
+   "tagline": "Tropical water, clear skies",
+   "homeWallpaper": "tropic-noon",
+   "lockWallpaper": "blueprint-swirl",
+   "palette": [
+    "#023e8a",
+    "#0077b6",
+    "#00b4d8",
+    "#e8fbff"
+   ],
+   "accent": "#48cae4",
+   "mood": [
+    "light",
+    "blue",
+    "summer"
+   ]
+  },
+  {
+   "id": "retro-future",
+   "name": "Retro Future",
+   "tagline": "Synthwave sunsets and neon grids",
+   "homeWallpaper": "outrun",
+   "lockWallpaper": "miami-grid",
+   "palette": [
+    "#0d0221",
+    "#2b0b5e",
+    "#ff2a6d",
+    "#05d9e8"
+   ],
+   "accent": "#ff2a6d",
+   "mood": [
+    "dark",
+    "retro",
+    "neon"
+   ]
+  },
+  {
+   "id": "soft-pastel",
+   "name": "Soft Pastel",
+   "tagline": "Lilac skies and little sparkles",
+   "homeWallpaper": "sugar-sparkle",
+   "lockWallpaper": "cloud-nine",
+   "palette": [
+    "#ffd6ff",
+    "#e7c6ff",
+    "#c8b6ff",
+    "#bde0fe"
+   ],
+   "accent": "#c8b6ff",
+   "mood": [
+    "light",
+    "pastel",
+    "cute"
+   ]
+  },
+  {
+   "id": "mountain-escape",
+   "name": "Mountain Escape",
+   "tagline": "Himalayan dawn to moonlit ridges",
+   "homeWallpaper": "himalayan-dawn",
+   "lockWallpaper": "moonlit-range",
+   "palette": [
+    "#2b2d6e",
+    "#c06c84",
+    "#f8b195",
+    "#2a1e3f"
+   ],
+   "accent": "#f8b195",
+   "mood": [
+    "dark",
+    "nature",
+    "warm"
+   ]
+  },
+  {
+   "id": "neon-night",
+   "name": "Neon Night",
+   "tagline": "True black with electric light",
+   "homeWallpaper": "neon-wave",
+   "lockWallpaper": "cyan-halo",
+   "palette": [
+    "#000000",
+    "#ff4081",
+    "#40c4ff",
+    "#18ffff"
+   ],
+   "accent": "#ff4081",
+   "mood": [
+    "dark",
+    "amoled",
+    "neon"
+   ]
+  },
+  {
+   "id": "monochrome",
+   "name": "Monochrome",
+   "tagline": "Greyscale calm, one fine line",
+   "homeWallpaper": "misty-monochrome",
+   "lockWallpaper": "single-line",
+   "palette": [
+    "#0e0e10",
+    "#2a2a2a",
+    "#c4c4c4",
+    "#f3f1ea"
+   ],
+   "accent": "#c4c4c4",
+   "mood": [
+    "dark",
+    "minimal",
+    "mono"
+   ]
+  },
+  {
+   "id": "autumn-aesthetic",
+   "name": "Autumn Aesthetic",
+   "tagline": "Harvest moon and amber glow",
+   "homeWallpaper": "harvest-moon",
+   "lockWallpaper": "autumn-glow",
+   "palette": [
+    "#120b1f",
+    "#7a2e0e",
+    "#d35400",
+    "#ffe8cc"
+   ],
+   "accent": "#e85d04",
+   "mood": [
+    "dark",
+    "seasonal",
+    "warm"
+   ]
+  },
+  {
+   "id": "neon-circuit",
+   "name": "Neon Circuit",
+   "tagline": "Original cyberpunk-inspired iridescence",
+   "homeWallpaper": "oil-slick",
+   "lockWallpaper": "crimson-thread",
+   "palette": [
+    "#05040a",
+    "#24135f",
+    "#0e7c86",
+    "#fcee09"
+   ],
+   "accent": "#fcee09",
+   "mood": [
+    "dark",
+    "cyber",
+    "neon"
+   ]
+  },
+  {
+   "id": "tea-garden",
+   "name": "Tea Garden",
+   "tagline": "Misty hills, monsoon mornings",
+   "homeWallpaper": "tea-hills",
+   "lockWallpaper": "monsoon",
+   "palette": [
+    "#1f4d2b",
+    "#3f7d4f",
+    "#a3c9a8",
+    "#f6f7e8"
+   ],
+   "accent": "#7fb98a",
+   "mood": [
+    "light",
+    "nature",
+    "green"
+   ]
+  }
+ ],
+ "wallpapers": [
+  {
+   "id": "eclipse",
+   "title": "Eclipse",
+   "category": "dark",
+   "tags": [
+    "space",
+    "black",
+    "ring"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "eclipse-rise",
+   "title": "Eclipse Rise",
+   "category": "dark",
+   "tags": [
+    "space",
+    "horizon",
+    "black"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "velvet-dusk",
+   "title": "Velvet Dusk",
+   "category": "gradient",
+   "tags": [
+    "violet",
+    "pink",
+    "warm"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "lagoon",
+   "title": "Lagoon",
+   "category": "gradient",
+   "tags": [
+    "teal",
+    "green",
+    "cool"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "peach-haze",
+   "title": "Peach Haze",
+   "category": "gradient",
+   "tags": [
+    "peach",
+    "soft",
+    "light"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "ultraviolet",
+   "title": "Ultraviolet",
+   "category": "gradient",
+   "tags": [
+    "violet",
+    "neon",
+    "purple"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "citrus-morning",
+   "title": "Citrus Morning",
+   "category": "gradient",
+   "tags": [
+    "yellow",
+    "orange",
+    "bright"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "glacier",
+   "title": "Glacier",
+   "category": "gradient",
+   "tags": [
+    "blue",
+    "ice",
+    "cool"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "rosewater",
+   "title": "Rosewater",
+   "category": "gradient",
+   "tags": [
+    "pink",
+    "rose",
+    "light"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "emerald-silk",
+   "title": "Emerald Silk",
+   "category": "gradient",
+   "tags": [
+    "green",
+    "emerald",
+    "dark"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "sundown",
+   "title": "Sundown",
+   "category": "gradient",
+   "tags": [
+    "orange",
+    "red",
+    "sunset"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "iris",
+   "title": "Iris",
+   "category": "gradient",
+   "tags": [
+    "lavender",
+    "purple",
+    "light"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "molten-glass",
+   "title": "Molten Glass",
+   "category": "abstract",
+   "tags": [
+    "liquid",
+    "violet",
+    "blue"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "coral-flow",
+   "title": "Coral Flow",
+   "category": "abstract",
+   "tags": [
+    "liquid",
+    "coral",
+    "warm"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "mint-current",
+   "title": "Mint Current",
+   "category": "abstract",
+   "tags": [
+    "liquid",
+    "mint",
+    "green"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "oil-slick",
+   "title": "Oil Slick",
+   "category": "abstract",
+   "tags": [
+    "iridescent",
+    "rainbow",
+    "dark"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "chromatic",
+   "title": "Chromatic",
+   "category": "abstract",
+   "tags": [
+    "chrome",
+    "silver",
+    "metal"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "tangerine-dream",
+   "title": "Tangerine Dream",
+   "category": "abstract",
+   "tags": [
+    "orange",
+    "liquid",
+    "bright"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "blueprint-swirl",
+   "title": "Blueprint Swirl",
+   "category": "abstract",
+   "tags": [
+    "blue",
+    "liquid",
+    "cool"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "aura-bloom",
+   "title": "Aura Bloom",
+   "category": "abstract",
+   "tags": [
+    "pink",
+    "violet",
+    "brand"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "violet-orb",
+   "title": "Violet Orb",
+   "category": "amoled",
+   "tags": [
+    "black",
+    "violet",
+    "glow"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "cyan-halo",
+   "title": "Cyan Halo",
+   "category": "amoled",
+   "tags": [
+    "black",
+    "cyan",
+    "ring"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "crimson-thread",
+   "title": "Crimson Thread",
+   "category": "amoled",
+   "tags": [
+    "black",
+    "red",
+    "line"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "neon-wave",
+   "title": "Neon Wave",
+   "category": "amoled",
+   "tags": [
+    "black",
+    "pink",
+    "wave"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "solar-eclipse",
+   "title": "Solar Eclipse",
+   "category": "amoled",
+   "tags": [
+    "black",
+    "gold",
+    "eclipse"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "northern-thread",
+   "title": "Northern Thread",
+   "category": "amoled",
+   "tags": [
+    "black",
+    "green",
+    "aurora"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "stardust",
+   "title": "Stardust",
+   "category": "amoled",
+   "tags": [
+    "black",
+    "particles",
+    "violet"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "gold-halo",
+   "title": "Gold Halo",
+   "category": "amoled",
+   "tags": [
+    "black",
+    "gold",
+    "ring"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "emerald-orb",
+   "title": "Emerald Orb",
+   "category": "amoled",
+   "tags": [
+    "black",
+    "green",
+    "glow"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "ice-line",
+   "title": "Ice Line",
+   "category": "amoled",
+   "tags": [
+    "black",
+    "blue",
+    "line"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "violet-nebula",
+   "title": "Violet Nebula",
+   "category": "space",
+   "tags": [
+    "nebula",
+    "stars",
+    "violet"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "teal-nebula",
+   "title": "Teal Nebula",
+   "category": "space",
+   "tags": [
+    "nebula",
+    "stars",
+    "teal"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "ember-planet",
+   "title": "Ember Planet",
+   "category": "space",
+   "tags": [
+    "planet",
+    "orange",
+    "stars"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "blue-giant",
+   "title": "Blue Giant",
+   "category": "space",
+   "tags": [
+    "planet",
+    "blue",
+    "stars"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "rose-galaxy",
+   "title": "Rose Galaxy",
+   "category": "space",
+   "tags": [
+    "nebula",
+    "pink",
+    "stars"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "deep-field",
+   "title": "Deep Field",
+   "category": "space",
+   "tags": [
+    "stars",
+    "dark",
+    "nebula"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "jade-moon",
+   "title": "Jade Moon",
+   "category": "space",
+   "tags": [
+    "planet",
+    "green",
+    "stars"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "cosmic-dust",
+   "title": "Cosmic Dust",
+   "category": "space",
+   "tags": [
+    "nebula",
+    "gold",
+    "stars"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "himalayan-dawn",
+   "title": "Himalayan Dawn",
+   "category": "mountains",
+   "tags": [
+    "sunrise",
+    "peaks",
+    "pink"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "blue-hour-peaks",
+   "title": "Blue Hour Peaks",
+   "category": "mountains",
+   "tags": [
+    "blue",
+    "dusk",
+    "peaks"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "moonlit-range",
+   "title": "Moonlit Range",
+   "category": "mountains",
+   "tags": [
+    "night",
+    "moon",
+    "stars"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "alpine-morning",
+   "title": "Alpine Morning",
+   "category": "mountains",
+   "tags": [
+    "blue",
+    "fresh",
+    "light"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "misty-monochrome",
+   "title": "Misty Monochrome",
+   "category": "mountains",
+   "tags": [
+    "mono",
+    "mist",
+    "grey"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "golden-ridge",
+   "title": "Golden Ridge",
+   "category": "mountains",
+   "tags": [
+    "golden",
+    "sunset",
+    "warm"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "lilac-peaks",
+   "title": "Lilac Peaks",
+   "category": "mountains",
+   "tags": [
+    "pastel",
+    "lilac",
+    "soft"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "tea-hills",
+   "title": "Tea Hills",
+   "category": "nature",
+   "tags": [
+    "green",
+    "hills",
+    "darjeeling"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "sunset-sea",
+   "title": "Sunset Sea",
+   "category": "ocean",
+   "tags": [
+    "sunset",
+    "sea",
+    "orange"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "moon-tide",
+   "title": "Moon Tide",
+   "category": "ocean",
+   "tags": [
+    "night",
+    "moon",
+    "sea"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "tropic-noon",
+   "title": "Tropic Noon",
+   "category": "ocean",
+   "tags": [
+    "bright",
+    "turquoise",
+    "summer"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "pastel-shore",
+   "title": "Pastel Shore",
+   "category": "ocean",
+   "tags": [
+    "pastel",
+    "pink",
+    "soft"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "storm-front",
+   "title": "Storm Front",
+   "category": "ocean",
+   "tags": [
+    "grey",
+    "moody",
+    "sea"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "twilight-bay",
+   "title": "Twilight Bay",
+   "category": "ocean",
+   "tags": [
+    "violet",
+    "dusk",
+    "sea"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "golden-horizon",
+   "title": "Golden Horizon",
+   "category": "ocean",
+   "tags": [
+    "gold",
+    "sea",
+    "warm"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "aurora-borealis",
+   "title": "Aurora Borealis",
+   "category": "nature",
+   "tags": [
+    "aurora",
+    "green",
+    "night"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "violet-aurora",
+   "title": "Violet Aurora",
+   "category": "nature",
+   "tags": [
+    "aurora",
+    "violet",
+    "night"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "polar-lights",
+   "title": "Polar Lights",
+   "category": "nature",
+   "tags": [
+    "aurora",
+    "teal",
+    "night"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "forest-contours",
+   "title": "Forest Contours",
+   "category": "nature",
+   "tags": [
+    "topographic",
+    "green",
+    "lines"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "desert-contours",
+   "title": "Desert Contours",
+   "category": "nature",
+   "tags": [
+    "topographic",
+    "sand",
+    "lines"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "glacier-contours",
+   "title": "Glacier Contours",
+   "category": "nature",
+   "tags": [
+    "topographic",
+    "blue",
+    "lines"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "outrun",
+   "title": "Outrun",
+   "category": "retro",
+   "tags": [
+    "synthwave",
+    "80s",
+    "neon"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "miami-grid",
+   "title": "Miami Grid",
+   "category": "retro",
+   "tags": [
+    "synthwave",
+    "cyan",
+    "80s"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "vapor-sunset",
+   "title": "Vapor Sunset",
+   "category": "retro",
+   "tags": [
+    "vaporwave",
+    "pastel",
+    "80s"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "seventies-arc",
+   "title": "Seventies Arc",
+   "category": "retro",
+   "tags": [
+    "70s",
+    "stripes",
+    "warm"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "groovy-mint",
+   "title": "Groovy Mint",
+   "category": "retro",
+   "tags": [
+    "70s",
+    "stripes",
+    "mint"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "sunburst",
+   "title": "Sunburst",
+   "category": "retro",
+   "tags": [
+    "rays",
+    "orange",
+    "bold"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "cherry-sunburst",
+   "title": "Cherry Sunburst",
+   "category": "retro",
+   "tags": [
+    "rays",
+    "red",
+    "bold"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "clay-arch",
+   "title": "Clay Arch",
+   "category": "minimal",
+   "tags": [
+    "arch",
+    "beige",
+    "light"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "sage-sun",
+   "title": "Sage Sun",
+   "category": "minimal",
+   "tags": [
+    "sun",
+    "green",
+    "light"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "two-circles",
+   "title": "Two Circles",
+   "category": "minimal",
+   "tags": [
+    "circles",
+    "blue",
+    "light"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "single-line",
+   "title": "Single Line",
+   "category": "minimal",
+   "tags": [
+    "line",
+    "dark",
+    "mono"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "crescent",
+   "title": "Crescent",
+   "category": "minimal",
+   "tags": [
+    "moon",
+    "dark",
+    "navy"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "sand-dunes",
+   "title": "Sand Dunes",
+   "category": "minimal",
+   "tags": [
+    "dunes",
+    "warm",
+    "light"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "pebbles",
+   "title": "Pebbles",
+   "category": "minimal",
+   "tags": [
+    "stones",
+    "grey",
+    "calm"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "horizon-split",
+   "title": "Horizon Split",
+   "category": "minimal",
+   "tags": [
+    "split",
+    "dark",
+    "red"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "terracotta-arch",
+   "title": "Terracotta Arch",
+   "category": "minimal",
+   "tags": [
+    "arch",
+    "terracotta",
+    "warm"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "arcade",
+   "title": "Arcade",
+   "category": "architecture",
+   "tags": [
+    "arches",
+    "warm",
+    "geometry"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "ascent",
+   "title": "Ascent",
+   "category": "architecture",
+   "tags": [
+    "stairs",
+    "geometry",
+    "blue"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "colonnade",
+   "title": "Colonnade",
+   "category": "architecture",
+   "tags": [
+    "columns",
+    "marble",
+    "classic"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "golden-door",
+   "title": "Golden Door",
+   "category": "architecture",
+   "tags": [
+    "doorway",
+    "light",
+    "warm"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "brutal-blocks",
+   "title": "Brutal Blocks",
+   "category": "architecture",
+   "tags": [
+    "concrete",
+    "grey",
+    "geometry"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "nero-marquina",
+   "title": "Nero Marquina",
+   "category": "luxury",
+   "tags": [
+    "marble",
+    "black",
+    "gold"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "calacatta",
+   "title": "Calacatta",
+   "category": "luxury",
+   "tags": [
+    "marble",
+    "white",
+    "gold"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "emerald-marble",
+   "title": "Emerald Marble",
+   "category": "luxury",
+   "tags": [
+    "marble",
+    "green",
+    "gold"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "gilded-lines",
+   "title": "Gilded Lines",
+   "category": "luxury",
+   "tags": [
+    "gold",
+    "black",
+    "lines"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "rose-gold-lines",
+   "title": "Rose Gold Lines",
+   "category": "luxury",
+   "tags": [
+    "rose gold",
+    "dark",
+    "lines"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "champagne-silk",
+   "title": "Champagne Silk",
+   "category": "luxury",
+   "tags": [
+    "champagne",
+    "gold",
+    "light"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "velvet-noir",
+   "title": "Velvet Noir",
+   "category": "luxury",
+   "tags": [
+    "black",
+    "velvet",
+    "burgundy"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "first-snow",
+   "title": "First Snow",
+   "category": "seasonal",
+   "tags": [
+    "winter",
+    "snow",
+    "blue"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "festival-of-lights",
+   "title": "Festival of Lights",
+   "category": "seasonal",
+   "tags": [
+    "diwali",
+    "lights",
+    "gold"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "holiday-lights",
+   "title": "Holiday Lights",
+   "category": "seasonal",
+   "tags": [
+    "christmas",
+    "lights",
+    "red"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "cherry-blossom",
+   "title": "Cherry Blossom",
+   "category": "seasonal",
+   "tags": [
+    "spring",
+    "pink",
+    "petals"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "monsoon",
+   "title": "Monsoon",
+   "category": "seasonal",
+   "tags": [
+    "rain",
+    "hills",
+    "moody"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "harvest-moon",
+   "title": "Harvest Moon",
+   "category": "seasonal",
+   "tags": [
+    "autumn",
+    "moon",
+    "orange"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "autumn-glow",
+   "title": "Autumn Glow",
+   "category": "seasonal",
+   "tags": [
+    "autumn",
+    "bokeh",
+    "warm"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "summer-haze",
+   "title": "Summer Haze",
+   "category": "seasonal",
+   "tags": [
+    "summer",
+    "warm",
+    "gradient"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "sugar-sparkle",
+   "title": "Sugar Sparkle",
+   "category": "cute",
+   "tags": [
+    "pastel",
+    "sparkles",
+    "pink"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "cloud-nine",
+   "title": "Cloud Nine",
+   "category": "cute",
+   "tags": [
+    "clouds",
+    "blue",
+    "pastel"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "heartbeat",
+   "title": "Heartbeat",
+   "category": "cute",
+   "tags": [
+    "hearts",
+    "pink",
+    "love"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "bubble-pop",
+   "title": "Bubble Pop",
+   "category": "cute",
+   "tags": [
+    "bubbles",
+    "mint",
+    "pastel"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "lemon-sparkle",
+   "title": "Lemon Sparkle",
+   "category": "cute",
+   "tags": [
+    "yellow",
+    "sparkles",
+    "pastel"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "wavy-checker",
+   "title": "Wavy Checker",
+   "category": "cute",
+   "tags": [
+    "checker",
+    "lilac",
+    "y2k"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "mint-checker",
+   "title": "Mint Checker",
+   "category": "cute",
+   "tags": [
+    "checker",
+    "mint",
+    "y2k"
+   ],
+   "tone": "light"
+  },
+  {
+   "id": "obsidian",
+   "title": "Obsidian",
+   "category": "dark",
+   "tags": [
+    "black",
+    "grey",
+    "subtle"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "midnight-ink",
+   "title": "Midnight Ink",
+   "category": "dark",
+   "tags": [
+    "navy",
+    "liquid",
+    "deep"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "graphite-contours",
+   "title": "Graphite Contours",
+   "category": "dark",
+   "tags": [
+    "topographic",
+    "grey",
+    "lines"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "plum-shadow",
+   "title": "Plum Shadow",
+   "category": "dark",
+   "tags": [
+    "plum",
+    "violet",
+    "deep"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "abyss",
+   "title": "Abyss",
+   "category": "dark",
+   "tags": [
+    "blue",
+    "deep",
+    "glow"
+   ],
+   "tone": "dark"
+  },
+  {
+   "id": "smoke",
+   "title": "Smoke",
+   "category": "dark",
+   "tags": [
+    "grey",
+    "liquid",
+    "smoke"
+   ],
+   "tone": "dark"
+  }
+ ],
+ "iconSlots": [
+  {
+   "id": "phone",
+   "label": "Phone",
+   "group": "essentials"
+  },
+  {
+   "id": "messages",
+   "label": "Messages",
+   "group": "essentials"
+  },
+  {
+   "id": "camera",
+   "label": "Camera",
+   "group": "essentials"
+  },
+  {
+   "id": "photos",
+   "label": "Photos",
+   "group": "essentials"
+  },
+  {
+   "id": "music",
+   "label": "Music",
+   "group": "essentials"
+  },
+  {
+   "id": "settings",
+   "label": "Settings",
+   "group": "essentials"
+  },
+  {
+   "id": "calendar",
+   "label": "Calendar",
+   "group": "essentials"
+  },
+  {
+   "id": "mail",
+   "label": "Mail",
+   "group": "essentials"
+  },
+  {
+   "id": "maps",
+   "label": "Maps",
+   "group": "essentials"
+  },
+  {
+   "id": "browser",
+   "label": "Browser",
+   "group": "essentials"
+  },
+  {
+   "id": "clock",
+   "label": "Clock",
+   "group": "essentials"
+  },
+  {
+   "id": "notes",
+   "label": "Notes",
+   "group": "essentials"
+  },
+  {
+   "id": "weather",
+   "label": "Weather",
+   "group": "essentials"
+  },
+  {
+   "id": "video",
+   "label": "Video",
+   "group": "essentials"
+  },
+  {
+   "id": "wallet",
+   "label": "Wallet",
+   "group": "essentials"
+  },
+  {
+   "id": "games",
+   "label": "Games",
+   "group": "essentials"
+  },
+  {
+   "id": "contacts",
+   "label": "Contacts",
+   "group": "social"
+  },
+  {
+   "id": "chat",
+   "label": "Chat",
+   "group": "social"
+  },
+  {
+   "id": "social",
+   "label": "Social",
+   "group": "social"
+  },
+  {
+   "id": "messenger",
+   "label": "Messenger",
+   "group": "social"
+  },
+  {
+   "id": "profile",
+   "label": "Profile",
+   "group": "social"
+  },
+  {
+   "id": "mentions",
+   "label": "Mentions",
+   "group": "social"
+  },
+  {
+   "id": "podcasts",
+   "label": "Podcasts",
+   "group": "media"
+  },
+  {
+   "id": "radio",
+   "label": "Radio",
+   "group": "media"
+  },
+  {
+   "id": "audio",
+   "label": "Audio",
+   "group": "media"
+  },
+  {
+   "id": "streaming",
+   "label": "Streaming",
+   "group": "media"
+  },
+  {
+   "id": "movies",
+   "label": "Movies",
+   "group": "media"
+  },
+  {
+   "id": "tv",
+   "label": "TV",
+   "group": "media"
+  },
+  {
+   "id": "books",
+   "label": "Books",
+   "group": "media"
+  },
+  {
+   "id": "news",
+   "label": "News",
+   "group": "media"
+  },
+  {
+   "id": "albums",
+   "label": "Albums",
+   "group": "media"
+  },
+  {
+   "id": "voice_memos",
+   "label": "Voice Memos",
+   "group": "media"
+  },
+  {
+   "id": "reminders",
+   "label": "Reminders",
+   "group": "productivity"
+  },
+  {
+   "id": "files",
+   "label": "Files",
+   "group": "productivity"
+  },
+  {
+   "id": "docs",
+   "label": "Docs",
+   "group": "productivity"
+  },
+  {
+   "id": "sheets",
+   "label": "Sheets",
+   "group": "productivity"
+  },
+  {
+   "id": "slides",
+   "label": "Slides",
+   "group": "productivity"
+  },
+  {
+   "id": "todo",
+   "label": "To-Do",
+   "group": "productivity"
+  },
+  {
+   "id": "journal",
+   "label": "Journal",
+   "group": "productivity"
+  },
+  {
+   "id": "write",
+   "label": "Write",
+   "group": "productivity"
+  },
+  {
+   "id": "work",
+   "label": "Work",
+   "group": "productivity"
+  },
+  {
+   "id": "learn",
+   "label": "Learn",
+   "group": "productivity"
+  },
+  {
+   "id": "library",
+   "label": "Library",
+   "group": "productivity"
+  },
+  {
+   "id": "code",
+   "label": "Code",
+   "group": "productivity"
+  },
+  {
+   "id": "scanner",
+   "label": "Scanner",
+   "group": "productivity"
+  },
+  {
+   "id": "health",
+   "label": "Health",
+   "group": "lifestyle"
+  },
+  {
+   "id": "fitness",
+   "label": "Fitness",
+   "group": "lifestyle"
+  },
+  {
+   "id": "workout",
+   "label": "Workout",
+   "group": "lifestyle"
+  },
+  {
+   "id": "hydrate",
+   "label": "Hydrate",
+   "group": "lifestyle"
+  },
+  {
+   "id": "sleep",
+   "label": "Sleep",
+   "group": "lifestyle"
+  },
+  {
+   "id": "mindful",
+   "label": "Mindful",
+   "group": "lifestyle"
+  },
+  {
+   "id": "food",
+   "label": "Food",
+   "group": "lifestyle"
+  },
+  {
+   "id": "coffee",
+   "label": "Coffee",
+   "group": "lifestyle"
+  },
+  {
+   "id": "shopping",
+   "label": "Shopping",
+   "group": "lifestyle"
+  },
+  {
+   "id": "store",
+   "label": "Store",
+   "group": "lifestyle"
+  },
+  {
+   "id": "deliveries",
+   "label": "Deliveries",
+   "group": "lifestyle"
+  },
+  {
+   "id": "pets",
+   "label": "Pets",
+   "group": "lifestyle"
+  },
+  {
+   "id": "gifts",
+   "label": "Gifts",
+   "group": "lifestyle"
+  },
+  {
+   "id": "sports",
+   "label": "Sports",
+   "group": "lifestyle"
+  },
+  {
+   "id": "travel",
+   "label": "Travel",
+   "group": "travel"
+  },
+  {
+   "id": "rides",
+   "label": "Rides",
+   "group": "travel"
+  },
+  {
+   "id": "transit",
+   "label": "Transit",
+   "group": "travel"
+  },
+  {
+   "id": "trains",
+   "label": "Trains",
+   "group": "travel"
+  },
+  {
+   "id": "hotels",
+   "label": "Hotels",
+   "group": "travel"
+  },
+  {
+   "id": "bank",
+   "label": "Bank",
+   "group": "travel"
+  },
+  {
+   "id": "finance",
+   "label": "Finance",
+   "group": "travel"
+  },
+  {
+   "id": "stocks",
+   "label": "Stocks",
+   "group": "travel"
+  },
+  {
+   "id": "calculator",
+   "label": "Calculator",
+   "group": "utilities"
+  },
+  {
+   "id": "translate",
+   "label": "Translate",
+   "group": "utilities"
+  },
+  {
+   "id": "find",
+   "label": "Find",
+   "group": "utilities"
+  },
+  {
+   "id": "home",
+   "label": "Home",
+   "group": "utilities"
+  },
+  {
+   "id": "lights",
+   "label": "Lights",
+   "group": "utilities"
+  },
+  {
+   "id": "alarm",
+   "label": "Alarm",
+   "group": "utilities"
+  },
+  {
+   "id": "timer",
+   "label": "Timer",
+   "group": "utilities"
+  },
+  {
+   "id": "flashlight",
+   "label": "Flashlight",
+   "group": "utilities"
+  },
+  {
+   "id": "passwords",
+   "label": "Passwords",
+   "group": "utilities"
+  },
+  {
+   "id": "security",
+   "label": "Security",
+   "group": "utilities"
+  },
+  {
+   "id": "qr",
+   "label": "QR Code",
+   "group": "utilities"
+  },
+  {
+   "id": "cloud",
+   "label": "Cloud",
+   "group": "utilities"
+  }
+ ],
+ "iconGroups": [
+  {
+   "id": "essentials",
+   "label": "Essentials"
+  },
+  {
+   "id": "social",
+   "label": "Social"
+  },
+  {
+   "id": "media",
+   "label": "Media"
+  },
+  {
+   "id": "productivity",
+   "label": "Productivity"
+  },
+  {
+   "id": "lifestyle",
+   "label": "Lifestyle"
+  },
+  {
+   "id": "travel",
+   "label": "Travel & money"
+  },
+  {
+   "id": "utilities",
+   "label": "Utilities"
+  }
+ ]
+}
