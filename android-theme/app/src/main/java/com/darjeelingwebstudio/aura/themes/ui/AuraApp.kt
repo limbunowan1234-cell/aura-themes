@@ -73,10 +73,10 @@ private enum class Tab(val label: String, val icon: Int) {
 }
 
 @Composable
-fun AuraApp() {
+fun AuraApp(isDefaultHome: Boolean, onMakeDefault: () -> Unit) {
     val context = LocalContext.current
     val catalog = remember { Catalog.get(context) }
-    var tab by rememberSaveable { mutableStateOf(Tab.THEMES) }
+    var tab by rememberSaveable { mutableStateOf(if (isDefaultHome) Tab.THEMES else Tab.SETUP) }
     var openWallpaper by rememberSaveable { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
 
@@ -113,8 +113,8 @@ fun AuraApp() {
             when (tab) {
                 Tab.THEMES -> ThemesScreen(catalog, snackbar, onOpenWallpaper = { openWallpaper = it })
                 Tab.WALLPAPERS -> WallpapersScreen(catalog, onOpen = { openWallpaper = it })
-                Tab.ICONS -> IconsScreen(catalog, snackbar)
-                Tab.SETUP -> SetupScreen(snackbar, onGoToIcons = { tab = Tab.ICONS }, onGoToThemes = { tab = Tab.THEMES })
+                Tab.ICONS -> IconsScreen(catalog)
+                Tab.SETUP -> SetupScreen(isDefaultHome, onMakeDefault, onGoToThemes = { tab = Tab.THEMES })
             }
         }
     }

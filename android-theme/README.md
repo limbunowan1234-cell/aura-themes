@@ -1,47 +1,43 @@
-# Aura Themes for Android
+# Launcher AD (Android)
 
-A native Kotlin + Jetpack Compose theme app built for Samsung Galaxy (tested target: S24, One UI / Android 16).
-It sits next to the iOS Expo app in this repo and reuses the same wallpapers.
+A standalone Android home-screen launcher by Darjeeling Web Studio, built in Kotlin + Jetpack Compose for
+Samsung Galaxy (target: S24, Android 16). No other launcher needed. It shares its wallpapers with the iOS Aura Themes app in this repo.
 
-## What it does
+## Features
 
-| Feature | How |
+| | |
 |---|---|
-| 108 wallpapers (106 shared + 2 Eclipse) | One-tap **Apply** to home, lock or both via `WallpaperManager`. Success is only shown when the system accepts the image. |
-| Themes | Applies a theme's home + lock wallpapers together. |
-| **Eclipse** icon pack (79 white line icons) | Standard ADW/Nova icon-pack format (`res/xml/appfilter.xml`, `drawable.xml`, `iconback`). Works in Nova, Lawnchair, Niagara, Smart, Action… **not** in Samsung One UI Home. |
-| Apply in Nova | Sends Nova's `APPLY_ICON_THEME` intent; Nova asks the user to confirm. |
-| Icon picker | Launchers can open Aura to pick one icon (`ACTION_PICK_ICON`). |
-| Coverage check | Lists installed apps that have no mapped icon; **Share list** sends the exact lines to add to `tools/gen/android_apps.json`. |
-| Aura Eclipse widget (4×2) | Live time + date, battery %, greeting. Battery/greeting refresh every 30 min and when the app opens. |
-| Setup guide | Step-by-step for a Galaxy: install a launcher, set default home, icons, wallpapers, widget, lock screen. |
+| **Home screen** | Your wallpaper, the built-in Eclipse clock (time, date, battery bar, greeting) and a 5-app dock. |
+| **Automatic setup** | First open shows Android's "Set Launcher AD as default home" dialog. After you accept, the Eclipse wallpapers are set on home + lock and you land on the new home screen. Android always requires that one confirmation. |
+| **Any app's widgets** | Long-press home → **Add widget** lists every installed widget (weather, calendar, music, search…). Android asks once to allow Launcher AD to create widgets, then the widget's own setup screen if it has one. **Edit widgets**: move up, 4 sizes, remove. |
+| **App drawer** | Swipe up (or tap ︿): all apps A–Z, search (keyboard Go opens the top result), work-profile apps marked. |
+| **Themed icons, automatic** | Each app gets (1) a hand-drawn Eclipse line icon if mapped in `appfilter.xml`, else (2) its own Android 13+ monochrome icon in white, else (3) its icon in black and white inside the Eclipse ring. |
+| **Long-press an app** | Add to / remove from dock · App info · Uninstall. |
+| **Gestures** | Swipe down for notifications. Back and Home stay on the home screen and close the drawer/menus. |
+| **Wallpapers & themes** | 108 wallpapers (106 shared + 2 original Eclipse), applied directly with `WallpaperManager`. |
+| **Extras** | The icon pack still works in other launchers (ADW/Nova format), and there's a standalone AD Eclipse widget for them. |
 
 No brand logos anywhere: apps map to generic glyphs (Ionicons, MIT).
 
 ## Build
 
 ```
-# from the repo root: regenerate icons, Eclipse wallpapers, appfilter, catalog
-npm run gen:android            # Python 3 + Pillow + NumPy, needs node_modules (Ionicons font)
-
+npm run gen:android            # from repo root: icons, Eclipse wallpapers, appfilter, catalog (Python 3 + Pillow + NumPy)
 cd android-theme
-./gradlew testReleaseUnitTest  # checks catalogue, wallpapers, appfilter
+./gradlew testReleaseUnitTest  # catalogue, wallpapers, appfilter, dock + widget storage
 ./gradlew assembleRelease      # app/build/outputs/apk/release/app-release.apk
 ```
 
-Needs JDK 17+ and the Android SDK (platform 36). Shared wallpapers are copied from `../assets/wallpapers` at build time.
-CI: `.github/workflows/android-apk.yml` builds the APK on every push that touches `android-theme/` and uploads it as an artifact.
+JDK 17+, Android SDK platform 36. CI: `.github/workflows/android-apk.yml` uploads `LauncherAD-android` on every push touching `android-theme/`.
 
 ## Install on the phone
 
-1. Download `AuraThemes-android` from the latest successful GitHub Actions run and unzip it.
-2. Copy the `.apk` to the phone (or download it there) and open it. Allow "Install unknown apps" for Files/Chrome when asked.
-3. Play Protect may warn about an unknown developer — choose **Install anyway**.
+1. Download the APK (GitHub Actions artifact, unzip) and open it on the phone. Allow "Install unknown apps"; tap **Install anyway** if Play Protect warns.
+2. Open **Launcher AD** → tap **Launcher AD** → **Set as default** in Android's dialog.
+3. To go back: Settings → Apps → Choose default apps → Home app → One UI Home.
 
-APKs are signed with a debug key unless the `AURA_KEYSTORE_*` secrets are set. Builds signed by different keys
-can't update each other: uninstall the old one first. Set up a real keystore before any Play Store release.
+APKs are debug-signed unless the `AURA_KEYSTORE_*` secrets are set; builds with different keys can't update each other (uninstall first).
 
-## Adding apps to the icon pack
+## Adding hand-drawn icons for more apps
 
-Edit `tools/gen/android_apps.json` (`["package/activity", "slot"]`), run `npm run gen:android`, rebuild.
-Activity names in the list are best-effort; the in-app coverage check shows what a real phone actually needs.
+Settings tab **Icons** → **Share list**, add the lines to `tools/gen/android_apps.json` with a slot name, run `npm run gen:android`, rebuild.

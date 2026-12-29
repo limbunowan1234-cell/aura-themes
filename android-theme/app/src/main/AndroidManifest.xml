@@ -3,12 +3,19 @@
 
     <!-- Normal permission, granted at install: lets the app set home/lock wallpapers directly. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Launcher: swipe down for notifications, and the Uninstall option on app long-press. -->
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <!-- Icon coverage: see which installed apps the icon pack themes. Launchable apps only. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- Widget providers, so "Add widget" can list every app's widgets. -->
+        <intent>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
         </intent>
         <package android:name="com.teslacoilsw.launcher" />
         <package android:name="app.lawnchair" />
@@ -22,10 +29,31 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Aura">
 
+        <!-- The home screen. Android asks the user once to make it the default. -->
+        <activity
+            android:name=".launcher.LauncherActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:clearTaskOnLaunch="true"
+            android:excludeFromRecents="true"
+            android:resumeWhilePausing="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.LauncherAD.Home"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- "Launcher AD" in the app list: setup, wallpapers, themes, icons. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
+            android:taskAffinity="com.darjeelingwebstudio.aura.themes.studio"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

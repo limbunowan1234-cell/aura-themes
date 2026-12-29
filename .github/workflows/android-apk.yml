@@ -1,6 +1,6 @@
-name: Android APK (sideload)
+name: Launcher AD APK (sideload)
 
-# Builds the native Android theme app in android-theme/ and uploads an installable APK.
+# Builds Launcher AD, the native Android launcher in android-theme/ and uploads an installable APK.
 # Download it from the run's "Artifacts" section, copy it to the phone and open it.
 on:
   workflow_dispatch:
@@ -55,10 +55,10 @@ jobs:
           AURA_KEY_PASSWORD: ${{ secrets.AURA_KEY_PASSWORD }}
         run: |
           ./gradlew --no-daemon assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk "AuraThemes-${GITHUB_SHA::7}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "LauncherAD-${GITHUB_SHA::7}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AuraThemes-android
-          path: android-theme/AuraThemes-*.apk
+          name: LauncherAD-android
+          path: android-theme/LauncherAD-*.apk
           retention-days: 30

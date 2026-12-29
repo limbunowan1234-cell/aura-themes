@@ -21,8 +21,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -43,28 +41,22 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.darjeelingwebstudio.aura.themes.Catalog
 import com.darjeelingwebstudio.aura.themes.Coverage
-import com.darjeelingwebstudio.aura.themes.HomeApp
 import com.darjeelingwebstudio.aura.themes.IconPack
 import com.darjeelingwebstudio.aura.themes.IconSlot
-import com.darjeelingwebstudio.aura.themes.NOVA
 import com.darjeelingwebstudio.aura.themes.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun IconsScreen(catalog: Catalog, snackbar: SnackbarHostState) {
+fun IconsScreen(catalog: Catalog) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var home by remember { mutableStateOf<HomeApp?>(null) }
-    var novaInstalled by remember { mutableStateOf(false) }
     var coverage by remember { mutableStateOf<Coverage?>(null) }
     var showMissing by remember { mutableStateOf(false) }
 
     // Re-check whenever the user comes back (e.g. after switching launcher).
     LifecycleResumeEffect(Unit) {
-        home = IconPack.currentHome(context)
-        novaInstalled = IconPack.isInstalled(context, NOVA)
         scope.launch { coverage = withContext(Dispatchers.IO) { IconPack.coverage(context) } }
         onPauseOrDispose { }
     }
@@ -75,46 +67,7 @@ fun IconsScreen(catalog: Catalog, snackbar: SnackbarHostState) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        full { ScreenTitle("Eclipse icons", "${catalog.iconSlots.size} white line icons for your launcher") }
-
-        full {
-            AuraCard {
-                SectionTitle("Your home screen app")
-                Spacer(Modifier.height(6.dp))
-                val h = home
-                when {
-                    h == null -> Text("No default home app chosen yet.", color = Aura.Ink)
-                    h.supportsIconPacks -> Text("${h.label} — supports icon packs ✓", color = Aura.Good)
-                    h.isSamsung -> Text(
-                        "${h.label} (Samsung's own launcher) can't use icon packs. Install Nova or Lawnchair and set it as your home app — see Setup.",
-                        color = Aura.Warn,
-                    )
-                    else -> Text("${h.label} — not sure it supports icon packs. Nova or Lawnchair are known to work.", color = Aura.Warn)
-                }
-                Spacer(Modifier.height(12.dp))
-                if (novaInstalled) {
-                    Button(
-                        onClick = {
-                            val sent = IconPack.requestNovaApply(context)
-                            scope.launch {
-                                snackbar.showSnackbar(
-                                    if (sent) "Sent to Nova — confirm there to switch icons"
-                                    else "Nova didn't accept the request. In Nova: Settings → Look & feel → Icon style → Icon pack → Aura Themes",
-                                )
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = Aura.Ink, contentColor = Aura.Black),
-                    ) { Text("Apply in Nova Launcher") }
-                } else {
-                    Text(
-                        "Nova: Settings → Look & feel → Icon style → Icon pack → Aura Themes\n" +
-                            "Lawnchair: Settings → General → Icon pack → Aura Themes",
-                        color = Aura.Dim, fontSize = 13.sp,
-                    )
-                }
-            }
-        }
+        full { ScreenTitle("Eclipse icons", "${catalog.iconSlots.size} white line icons, applied automatically by Launcher AD") }
 
         full {
             AuraCard {
@@ -124,9 +77,9 @@ fun IconsScreen(catalog: Catalog, snackbar: SnackbarHostState) {
                 if (c == null) {
                     Text("Checking your apps…", color = Aura.Dim)
                 } else {
-                    Text("${c.themed.size} of ${c.total} apps get an Eclipse icon", color = Aura.Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                    Text("${c.themed.size} of ${c.total} apps have a hand-drawn Eclipse icon", color = Aura.Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium)
                     Text(
-                        "Others get the Eclipse ring behind their normal icon. In Nova you can also long-press any app → Edit → tap the icon → Aura Themes to pick one by hand.",
+                        "The rest are drawn automatically: in white from the app's own themed icon when it has one, otherwise in black and white inside the Eclipse ring. Share the list to get more apps hand-drawn.",
                         color = Aura.Dim, fontSize = 13.sp,
                     )
                     if (c.missing.isNotEmpty()) {
