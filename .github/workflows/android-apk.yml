@@ -39,10 +39,14 @@ jobs:
         # updates install over each other). Without them the APK is signed with a debug key.
         env:
           KS: ${{ secrets.AURA_KEYSTORE_BASE64 }}
-        if: env.KS != ''
         run: |
-          echo "$KS" | base64 -d > "$RUNNER_TEMP/aura.jks"
-          echo "AURA_KEYSTORE_FILE=$RUNNER_TEMP/aura.jks" >> "$GITHUB_ENV"
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/aura.jks"
+            echo "AURA_KEYSTORE_FILE=$RUNNER_TEMP/aura.jks" >> "$GITHUB_ENV"
+            echo "Signing with the repository keystore"
+          else
+            echo "No keystore secret: the APK will be debug-signed"
+          fi
 
       - name: Build release APK
         env:

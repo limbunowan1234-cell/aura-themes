@@ -33,7 +33,7 @@ android {
     // debug key, which is fine for sideloading onto your own phone.
     val ks = System.getenv("AURA_KEYSTORE_FILE")
     signingConfigs {
-        if (ks != null && file(ks).exists()) {
+        if (ks != null && file(ks).length() > 0 && !System.getenv("AURA_KEY_ALIAS").isNullOrBlank()) {
             create("aura") {
                 storeFile = file(ks)
                 storePassword = System.getenv("AURA_KEYSTORE_PASSWORD")
