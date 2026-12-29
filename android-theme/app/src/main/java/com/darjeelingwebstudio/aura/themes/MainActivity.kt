@@ -25,9 +25,15 @@ class MainActivity : ComponentActivity() {
     private val isDefaultHome = mutableStateOf(false)
     private lateinit var prefs: LauncherPrefs
 
+    private var requestedAt = 0L
+
     private val roleRequest = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         isDefaultHome.value = HomeRole.isDefault(this)
-        if (isDefaultHome.value) onBecameDefault()
+        when {
+            isDefaultHome.value -> onBecameDefault()
+            // Came straight back: this phone didn't show the dialog. Open the Home app setting instead.
+            System.currentTimeMillis() - requestedAt < 700 -> openHomeSettings()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,26 +51,34 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        // Automatic first run: ask once to become the home app, straight away.
-        if (!picking && savedInstanceState == null && !isDefaultHome.value && !prefs.roleAsked) {
-            prefs.roleAsked = true
-            requestDefaultHome()
-        }
+        // Automatic: whenever Launcher AD is opened and isn't the home app yet, ask right away.
+        if (!picking && savedInstanceState == null && !isDefaultHome.value) requestDefaultHome()
     }
 
     override fun onResume() {
         super.onResume()
+        val was = isDefaultHome.value
         isDefaultHome.value = HomeRole.isDefault(this)
+        // Picked in the system Home setting instead of the dialog.
+        if (!was && isDefaultHome.value && !prefs.firstRunDone) onBecameDefault()
         EclipseWidget.refreshAll(this)
     }
 
     fun requestDefaultHome() {
         val intent = HomeRole.requestIntent(this)
         if (intent != null) {
+            requestedAt = System.currentTimeMillis()
             roleRequest.launch(intent)
         } else if (!HomeRole.isDefault(this)) {
-            // Older Android or a skin without the role dialog: open the system picker instead.
+            openHomeSettings()
+        }
+    }
+
+    private fun openHomeSettings() {
+        try {
             startActivity(Intent(android.provider.Settings.ACTION_HOME_SETTINGS))
+        } catch (e: Exception) {
+            startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
         }
     }
 
@@ -82,6 +96,7 @@ class MainActivity : ComponentActivity() {
                 ).show()
             }
             startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finish()
         }
     }
 

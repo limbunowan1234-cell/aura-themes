@@ -31,10 +31,6 @@ class LauncherPrefs(context: Context) {
         get() = sp.getBoolean("show_clock", true)
         set(value) = sp.edit().putBoolean("show_clock", value).apply()
 
-    var roleAsked: Boolean
-        get() = sp.getBoolean("role_asked", false)
-        set(value) = sp.edit().putBoolean("role_asked", value).apply()
-
     var firstRunDone: Boolean
         get() = sp.getBoolean("first_run_done", false)
         set(value) = sp.edit().putBoolean("first_run_done", value).apply()

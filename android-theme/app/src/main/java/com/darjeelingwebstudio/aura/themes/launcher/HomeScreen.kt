@@ -4,12 +4,11 @@ import android.appwidget.AppWidgetProviderInfo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items as listItems
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.key
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.viewinterop.AndroidView
 import android.content.BroadcastReceiver
@@ -157,14 +156,24 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
             .fillMaxSize()
             .pointerInput(Unit) { detectTapGestures(onLongPress = { homeMenu = true }) },
     ) {
+        val pages = buildList {
+            if (showClock) add(StackPage.Clock)
+            widgets.placed.forEach { add(StackPage.Hosted(it)) }
+        }
         HomeBody(
-            hasWidgets = widgets.placed.isNotEmpty(),
-            widgetsContent = { widgets.placed.forEach { w -> key(w.id) { HostedWidget(widgets, w, editing) } } },
+            stack = {
+                WidgetStack(pages) { page, slide ->
+                    when (page) {
+                        is StackPage.Clock -> HomeWidget(Modifier.padding(horizontal = 28.dp))
+                        is StackPage.Hosted -> HostedWidget(widgets, page.widget, editing, slide)
+                        is StackPage.Sample -> Unit
+                    }
+                }
+            },
             dock = dock,
             appsLoaded = apps.isNotEmpty(),
             icons = icons,
             actions = actions,
-            showClock = showClock,
             swipeArea = swipeArea,
             onOpenDrawer = { drawerOpen = true },
         )
@@ -214,31 +223,20 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
 /** The home screen's visible layout. Also used by the screenshot tests. */
 @Composable
 internal fun HomeBody(
-    hasWidgets: Boolean,
-    widgetsContent: @Composable () -> Unit,
+    stack: @Composable () -> Unit,
     dock: List<AppEntry>,
     appsLoaded: Boolean,
     icons: IconProvider,
     actions: AppActions,
-    showClock: Boolean,
     swipeArea: Modifier,
     onOpenDrawer: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        // Other apps' widgets: scroll if there are many.
-        Column(
-            Modifier.weight(1f).fillMaxWidth()
-                .then(if (!hasWidgets) swipeArea else Modifier.verticalScroll(rememberScrollState()))
-                .padding(top = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) { widgetsContent() }
-        // Lower area: swipe up for apps, down for notifications.
+        // Open wallpaper area: swipe up for apps, down for notifications.
+        Spacer(Modifier.weight(1f).fillMaxWidth().then(swipeArea))
         Column(swipeArea.fillMaxWidth()) {
-            if (showClock) {
-                Spacer(Modifier.height(12.dp))
-                HomeWidget(Modifier.padding(horizontal = 28.dp))
-            }
-            Spacer(Modifier.height(28.dp))
+            stack()
+            Spacer(Modifier.height(24.dp))
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
@@ -253,6 +251,69 @@ internal fun HomeBody(
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp)
                     .clickable(onClick = onOpenDrawer).padding(horizontal = 24.dp, vertical = 2.dp),
             )
+        }
+    }
+}
+
+/** One page of the slideable widget stack. */
+internal sealed interface StackPage {
+    val key: String
+    val heightDp: Int
+
+    data object Clock : StackPage {
+        override val key = "clock"
+        override val heightDp = 150
+    }
+
+    data class Hosted(val widget: PlacedWidget) : StackPage {
+        override val key get() = "w${widget.id}"
+        override val heightDp get() = widget.heightDp
+    }
+
+    /** Stand-in page for screenshot tests. */
+    data class Sample(override val key: String, override val heightDp: Int) : StackPage
+}
+
+/** Swipe left/right between the clock and every added widget; dots show where you are. */
+@Composable
+internal fun WidgetStack(
+    pages: List<StackPage>,
+    initialPage: Int = 0,
+    content: @Composable (StackPage, slide: (Int) -> Unit) -> Unit,
+) {
+    if (pages.isEmpty()) return
+    val state = rememberPagerState(initialPage) { pages.size }
+    val scope = rememberCoroutineScope()
+    val slide: (Int) -> Unit = { dir ->
+        scope.launch { state.animateScrollToPage((state.currentPage + dir).coerceIn(0, pages.size - 1)) }
+    }
+    // Jump to a widget right after it is added.
+    var lastCount by remember { mutableIntStateOf(pages.size) }
+    LaunchedEffect(pages.size) {
+        if (pages.size > lastCount) state.animateScrollToPage(pages.size - 1)
+        lastCount = pages.size
+    }
+    val height = pages.maxOf { it.heightDp }.dp
+    HorizontalPager(
+        state = state,
+        key = { pages[it].key },
+        pageSpacing = 12.dp,
+        modifier = Modifier.fillMaxWidth().height(height),
+    ) { i ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { content(pages[i], slide) }
+    }
+    if (pages.size > 1) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            repeat(pages.size) { i ->
+                val on = i == state.currentPage
+                Box(
+                    Modifier.padding(horizontal = 3.dp).size(width = if (on) 16.dp else 6.dp, height = 6.dp)
+                        .clip(RoundedCornerShape(3.dp)).background(if (on) Aura.Ink else Aura.Faint),
+                )
+            }
         }
     }
 }
@@ -483,12 +544,13 @@ internal fun HomeMenu(
 
 // ------------------------------------------------------------------ hosted widgets
 @Composable
-private fun HostedWidget(widgets: WidgetController, w: PlacedWidget, editing: Boolean) {
+private fun HostedWidget(widgets: WidgetController, w: PlacedWidget, editing: Boolean, slide: (Int) -> Unit) {
     val density = LocalDensity.current
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(w.heightDp.dp)) {
         AndroidView(
             factory = { ctx -> widgets.createView(ctx, w.id) ?: android.view.View(ctx) },
             update = { v ->
+                (v as? SwipeHostView)?.onSwipe = slide
                 if (v is android.appwidget.AppWidgetHostView) {
                     v.post {
                         if (v.width > 0) widgets.reportSize(v, v.width / density.density, v.height / density.density)
@@ -504,8 +566,9 @@ private fun HostedWidget(widgets: WidgetController, w: PlacedWidget, editing: Bo
                 contentAlignment = Alignment.Center,
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { widgets.moveUp(w.id) }) { Text("Up") }
-                    OutlinedButton(onClick = { widgets.resize(w.id) }) { Text("Size ${WIDGET_HEIGHTS_DP.indexOf(w.heightDp) + 1}/4") }
+                    OutlinedButton(onClick = { widgets.move(w.id, -1); slide(-1) }) { Text("◀") }
+                    OutlinedButton(onClick = { widgets.move(w.id, 1); slide(1) }) { Text("▶") }
+                    OutlinedButton(onClick = { widgets.resize(w.id) }) { Text("Size ${WIDGET_HEIGHTS_DP.indexOf(w.heightDp) + 1}") }
                     OutlinedButton(onClick = { widgets.remove(w.id) }) { Text("Remove") }
                 }
             }

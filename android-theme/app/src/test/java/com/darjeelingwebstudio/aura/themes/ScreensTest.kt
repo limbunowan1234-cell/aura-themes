@@ -17,12 +17,22 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
 import androidx.test.core.app.ApplicationProvider
 import com.darjeelingwebstudio.aura.themes.launcher.AppActions
 import com.darjeelingwebstudio.aura.themes.launcher.AppDrawer
 import com.darjeelingwebstudio.aura.themes.launcher.AppEntry
 import com.darjeelingwebstudio.aura.themes.launcher.HomeBody
 import com.darjeelingwebstudio.aura.themes.launcher.HomeMenu
+import com.darjeelingwebstudio.aura.themes.launcher.HomeWidget
+import com.darjeelingwebstudio.aura.themes.launcher.StackPage
+import com.darjeelingwebstudio.aura.themes.launcher.WidgetStack
 import com.darjeelingwebstudio.aura.themes.launcher.IconProvider
 import com.darjeelingwebstudio.aura.themes.launcher.ProviderRow
 import com.darjeelingwebstudio.aura.themes.launcher.WidgetPickerList
@@ -103,6 +113,23 @@ class ScreensTest {
         Image(bmp, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
     }
 
+    /** Home with the slideable stack: Eclipse clock first, then two widget pages. */
+    @Composable
+    private fun Home(icons: IconProvider, page: Int = 0) {
+        val pages = listOf(StackPage.Clock, StackPage.Sample("weather", 150), StackPage.Sample("calendar", 150))
+        HomeBody(
+            stack = {
+                WidgetStack(pages, initialPage = page) { p, _ ->
+                    when {
+                        p is StackPage.Clock -> HomeWidget(Modifier.padding(horizontal = 28.dp))
+                        p.key == "weather" -> SampleWeather()
+                    }
+                }
+            },
+            dock = dock, appsLoaded = true, icons = icons, actions = noop, swipeArea = Modifier, onOpenDrawer = {},
+        )
+    }
+
     private fun settle() {
         repeat(6) { Thread.sleep(250); rule.waitForIdle() }
     }
@@ -118,11 +145,35 @@ class ScreensTest {
                 val icons = IconProvider(LocalContext.current)
                 Box(Modifier.fillMaxSize()) {
                     Wallpaper()
-                    HomeBody(false, {}, dock, true, icons, noop, true, Modifier, {})
+                    Home(icons)
                 }
             }
         }
         shot("01-home")
+    }
+
+    /** A stand-in for another app's weather widget, to show the stack slid to page 2. */
+    @Composable
+    private fun SampleWeather() {
+        androidx.compose.foundation.layout.Column(
+            Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(150.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                .background(androidx.compose.ui.graphics.Color(0xCC1A1A1D)).padding(20.dp),
+        ) {
+            androidx.compose.material3.Text("Darjeeling", color = com.darjeelingwebstudio.aura.themes.ui.Aura.Ink, fontSize = 16.sp)
+            androidx.compose.material3.Text("14°", color = com.darjeelingwebstudio.aura.themes.ui.Aura.Ink, fontSize = 48.sp)
+            androidx.compose.material3.Text("Mist · H 16° L 9°  (sample widget)", color = com.darjeelingwebstudio.aura.themes.ui.Aura.Dim, fontSize = 13.sp)
+        }
+    }
+
+    @Test fun s01b_homeWidgetPage() {
+        rule.setContent {
+            AuraAppTheme {
+                val icons = IconProvider(LocalContext.current)
+                Box(Modifier.fillMaxSize()) { Wallpaper(); Home(icons, page = 1) }
+            }
+        }
+        shot("01b-home-widget-slid")
     }
 
     @Test fun s02_drawer() {
@@ -141,7 +192,7 @@ class ScreensTest {
                 val icons = IconProvider(LocalContext.current)
                 Box(Modifier.fillMaxSize()) {
                     Wallpaper()
-                    HomeBody(false, {}, dock, true, icons, noop, true, Modifier, {})
+                    Home(icons)
                     HomeMenu(true, true, {}, {}, {}, {}, {})
                 }
             }
@@ -166,15 +217,15 @@ class ScreensTest {
         shot("04-add-widget")
     }
 
-    private fun settingsTab(tab: String?, name: String) {
-        rule.setContent { AuraAppTheme { AuraApp(isDefaultHome = false, onMakeDefault = {}) } }
+    private fun settingsTab(tab: String?, name: String, isDefault: Boolean = true) {
+        rule.setContent { AuraAppTheme { AuraApp(isDefaultHome = isDefault, onMakeDefault = {}) } }
         settle()
         if (tab != null) rule.onNodeWithText(tab).performClick()
         shot(name)
     }
 
-    @Test fun s05_setup() = settingsTab(null, "05-settings-setup")
-    @Test fun s06_themes() = settingsTab("Themes", "06-settings-themes")
+    @Test fun s05_start() = settingsTab(null, "05-first-open", isDefault = false)
+    @Test fun s06_themes() = settingsTab(null, "06-settings-themes")
     @Test fun s07_wallpapers() = settingsTab("Wallpapers", "07-settings-wallpapers")
     @Test fun s08_icons() = settingsTab("Icons", "08-settings-icons")
 

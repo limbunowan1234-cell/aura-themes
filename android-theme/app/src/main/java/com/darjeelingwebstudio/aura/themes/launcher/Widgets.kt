@@ -42,7 +42,7 @@ object WidgetCodec {
  * then the widget's own setup screen if it has one.
  */
 class WidgetController(private val activity: ComponentActivity) {
-    val host = AppWidgetHost(activity.applicationContext, WIDGET_HOST_ID)
+    val host: AppWidgetHost = SwipeHost(activity.applicationContext, WIDGET_HOST_ID)
     val manager: AppWidgetManager = AppWidgetManager.getInstance(activity)
     private val sp = activity.getSharedPreferences("launcher_ad", Context.MODE_PRIVATE)
     val placed = mutableStateListOf<PlacedWidget>().apply {
@@ -124,9 +124,11 @@ class WidgetController(private val activity: ComponentActivity) {
         save()
     }
 
-    fun moveUp(id: Int) {
+    /** Move a widget left (-1) or right (+1) in the stack. */
+    fun move(id: Int, delta: Int) {
         val i = placed.indexOfFirst { it.id == id }
-        if (i > 0) { val w = placed.removeAt(i); placed.add(i - 1, w); save() }
+        val j = i + delta
+        if (i >= 0 && j in placed.indices) { val w = placed.removeAt(i); placed.add(j, w); save() }
     }
 
     fun createView(context: Context, id: Int): AppWidgetHostView? {
@@ -148,5 +150,52 @@ class WidgetController(private val activity: ComponentActivity) {
 
     companion object {
         const val REQUEST_CONFIGURE = 0xAD02
+    }
+}
+
+/** Creates [SwipeHostView]s so a sideways swipe over any widget slides the widget stack. */
+private class SwipeHost(context: Context, id: Int) : AppWidgetHost(context, id) {
+    override fun onCreateView(context: Context, appWidgetId: Int, appWidget: AppWidgetProviderInfo?): AppWidgetHostView =
+        SwipeHostView(context)
+}
+
+/**
+ * Widgets are full of clickable views that would swallow the swipe. Like Launcher3, this
+ * view intercepts a clearly horizontal drag and reports it; taps still reach the widget.
+ */
+class SwipeHostView(context: Context) : AppWidgetHostView(context) {
+    var onSwipe: ((Int) -> Unit)? = null
+    private val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop
+    private var downX = 0f
+    private var downY = 0f
+    private var swiping = false
+
+    override fun onInterceptTouchEvent(ev: android.view.MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> { downX = ev.x; downY = ev.y; swiping = false }
+            android.view.MotionEvent.ACTION_MOVE -> {
+                val dx = ev.x - downX
+                val dy = ev.y - downY
+                if (kotlin.math.abs(dx) > slop * 2 && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.5f) {
+                    swiping = true
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (!swiping) return super.onTouchEvent(ev)
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_UP) {
+            val dx = ev.x - downX
+            if (kotlin.math.abs(dx) > slop * 4) onSwipe?.invoke(if (dx < 0) 1 else -1)
+            swiping = false
+        } else if (ev.actionMasked == android.view.MotionEvent.ACTION_CANCEL) {
+            swiping = false
+        }
+        return true
     }
 }
