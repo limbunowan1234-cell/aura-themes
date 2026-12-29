@@ -58,6 +58,19 @@ android {
     }
     buildFeatures { compose = true }
     androidResources { noCompress += listOf("jpg") }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.systemProperty("roborazzi.test.record", "true")
+            // Screenshots only when asked: ./gradlew testDebugUnitTest -Pscreens
+            it.systemProperty("aura.screens", if (project.hasProperty("screens")) "1" else "0")
+            it.maxHeapSize = "3g"
+            // Optional mirror for Robolectric's runtime downloads (Maven Central can rate-limit).
+            (project.findProperty("robolectricRepo") as String?)?.let { url ->
+                it.systemProperty("robolectric.dependency.repo.url", url)
+            }
+        }
+    }
     sourceSets["main"].assets.srcDir(generatedAssets)
 }
 
@@ -66,6 +79,11 @@ kotlin {
 }
 
 tasks.named("preBuild") { dependsOn(copyAuraWallpapers) }
+
+// Screenshot tests need the debug-only Compose test activity; keep them out of release test runs.
+tasks.withType<Test>().configureEach {
+    if (name.contains("Release")) exclude("**/ScreensTest*")
+}
 
 dependencies {
     val bom = platform("androidx.compose:compose-bom:2025.12.01")
@@ -81,4 +99,10 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
+    // Screenshot tests (Robolectric + Roborazzi): render the real Compose UI on the JVM.
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.84.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.84.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

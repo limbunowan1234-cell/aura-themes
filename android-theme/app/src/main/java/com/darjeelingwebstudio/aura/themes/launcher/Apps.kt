@@ -19,7 +19,8 @@ data class AppEntry(
     val component: ComponentName,
     val user: UserHandle,
     val userSerial: Long,
-    val info: LauncherActivityInfo,
+    /** null only for sample apps in screenshot tests. */
+    val info: LauncherActivityInfo?,
 ) {
     /** Stable id used for the dock and the icon cache. */
     val key: String get() = "${component.flattenToShortString()}|$userSerial"

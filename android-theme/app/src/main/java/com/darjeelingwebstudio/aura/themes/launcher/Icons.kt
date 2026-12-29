@@ -48,7 +48,7 @@ class IconProvider(private val context: Context) {
 
     private fun monochrome(app: AppEntry, size: Int): Bitmap? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
-        val d = app.info.getIcon(0) as? AdaptiveIconDrawable ?: return null
+        val d = app.info?.getIcon(0) as? AdaptiveIconDrawable ?: return null
         val mono = d.monochrome?.mutate() ?: return null
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         // Adaptive layers are 108dp with a 72dp visible area: draw 1.5x so the glyph fills the cell.
@@ -64,7 +64,7 @@ class IconProvider(private val context: Context) {
         val c = Canvas(out)
         val back = BitmapFactory.decodeResource(context.resources, R.drawable.iconback)
         c.drawBitmap(Bitmap.createScaledBitmap(back, size, size, true), 0f, 0f, null)
-        val icon: Drawable = app.info.getIcon(0).mutate()
+        val icon: Drawable = app.info?.getIcon(0)?.mutate() ?: return out
         val inset = (size * 0.24f).toInt()
         icon.setBounds(inset, inset, size - inset, size - inset)
         icon.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) })

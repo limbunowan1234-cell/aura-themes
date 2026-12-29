@@ -157,41 +157,17 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
             .fillMaxSize()
             .pointerInput(Unit) { detectTapGestures(onLongPress = { homeMenu = true }) },
     ) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            // Other apps' widgets: scroll if there are many.
-            Column(
-                Modifier.weight(1f).fillMaxWidth()
-                    .then(if (widgets.placed.isEmpty()) swipeArea else Modifier.verticalScroll(rememberScrollState()))
-                    .padding(top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                widgets.placed.forEach { w ->
-                    key(w.id) { HostedWidget(widgets, w, editing) }
-                }
-            }
-            // Lower area: swipe up for apps, down for notifications.
-            Column(swipeArea.fillMaxWidth()) {
-                if (showClock) {
-                    Spacer(Modifier.height(12.dp))
-                    HomeWidget(Modifier.padding(horizontal = 28.dp))
-                }
-                Spacer(Modifier.height(28.dp))
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                ) {
-                    dock.forEach { AppIcon(it, icons, actions, showLabel = false, size = 52.dp) }
-                    if (dock.isEmpty() && apps.isNotEmpty()) {
-                        Text("Swipe up for apps · long-press one to add it here", color = Aura.Dim, fontSize = 12.sp)
-                    }
-                }
-                Text(
-                    "︿", color = Aura.Faint, fontSize = 14.sp,
-                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp)
-                        .clickable { drawerOpen = true }.padding(horizontal = 24.dp, vertical = 2.dp),
-                )
-            }
-        }
+        HomeBody(
+            hasWidgets = widgets.placed.isNotEmpty(),
+            widgetsContent = { widgets.placed.forEach { w -> key(w.id) { HostedWidget(widgets, w, editing) } } },
+            dock = dock,
+            appsLoaded = apps.isNotEmpty(),
+            icons = icons,
+            actions = actions,
+            showClock = showClock,
+            swipeArea = swipeArea,
+            onOpenDrawer = { drawerOpen = true },
+        )
 
         if (editing) {
             Box(Modifier.fillMaxSize().statusBarsPadding().padding(12.dp), contentAlignment = Alignment.TopEnd) {
@@ -235,6 +211,52 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
     }
 }
 
+/** The home screen's visible layout. Also used by the screenshot tests. */
+@Composable
+internal fun HomeBody(
+    hasWidgets: Boolean,
+    widgetsContent: @Composable () -> Unit,
+    dock: List<AppEntry>,
+    appsLoaded: Boolean,
+    icons: IconProvider,
+    actions: AppActions,
+    showClock: Boolean,
+    swipeArea: Modifier,
+    onOpenDrawer: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        // Other apps' widgets: scroll if there are many.
+        Column(
+            Modifier.weight(1f).fillMaxWidth()
+                .then(if (!hasWidgets) swipeArea else Modifier.verticalScroll(rememberScrollState()))
+                .padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) { widgetsContent() }
+        // Lower area: swipe up for apps, down for notifications.
+        Column(swipeArea.fillMaxWidth()) {
+            if (showClock) {
+                Spacer(Modifier.height(12.dp))
+                HomeWidget(Modifier.padding(horizontal = 28.dp))
+            }
+            Spacer(Modifier.height(28.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                dock.forEach { AppIcon(it, icons, actions, showLabel = false, size = 52.dp) }
+                if (dock.isEmpty() && appsLoaded) {
+                    Text("Swipe up for apps · long-press one to add it here", color = Aura.Dim, fontSize = 12.sp)
+                }
+            }
+            Text(
+                "︿", color = Aura.Faint, fontSize = 14.sp,
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp)
+                    .clickable(onClick = onOpenDrawer).padding(horizontal = 24.dp, vertical = 2.dp),
+            )
+        }
+    }
+}
+
 class AppActions(
     val launch: (AppEntry) -> Unit,
     val info: (AppEntry) -> Unit,
@@ -255,7 +277,7 @@ private fun expandNotifications(context: Context) {
 
 // ------------------------------------------------------------------ widget
 @Composable
-private fun HomeWidget(modifier: Modifier = Modifier) {
+internal fun HomeWidget(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -331,7 +353,7 @@ private fun rememberIcon(app: AppEntry, icons: IconProvider, size: Dp): ImageBit
 }
 
 @Composable
-private fun AppIcon(app: AppEntry, icons: IconProvider, actions: AppActions, showLabel: Boolean, size: Dp) {
+internal fun AppIcon(app: AppEntry, icons: IconProvider, actions: AppActions, showLabel: Boolean, size: Dp) {
     var menu by remember { mutableStateOf(false) }
     val img = rememberIcon(app, icons, size)
     Box {
@@ -369,7 +391,7 @@ private fun AppIcon(app: AppEntry, icons: IconProvider, actions: AppActions, sho
 
 // ------------------------------------------------------------------ drawer
 @Composable
-private fun AppDrawer(apps: List<AppEntry>, icons: IconProvider, actions: AppActions, onClose: () -> Unit) {
+internal fun AppDrawer(apps: List<AppEntry>, icons: IconProvider, actions: AppActions, onClose: () -> Unit) {
     var query by remember { mutableStateOf("") }
     val focus = LocalFocusManager.current
     val shown = if (query.isBlank()) apps else apps.filter { it.label.contains(query.trim(), ignoreCase = true) }
@@ -422,7 +444,7 @@ private fun AppDrawer(apps: List<AppEntry>, icons: IconProvider, actions: AppAct
 
 // ------------------------------------------------------------------ home menu
 @Composable
-private fun HomeMenu(
+internal fun HomeMenu(
     showClock: Boolean,
     hasWidgets: Boolean,
     onDismiss: () -> Unit,
@@ -491,7 +513,7 @@ private fun HostedWidget(widgets: WidgetController, w: PlacedWidget, editing: Bo
     }
 }
 
-private class ProviderRow(val info: AppWidgetProviderInfo, val label: String, val app: String, val preview: ImageBitmap?)
+internal class ProviderRow(val key: String, val info: AppWidgetProviderInfo?, val label: String, val app: String, val preview: ImageBitmap?)
 
 @Composable
 private fun WidgetPicker(widgets: WidgetController, onPick: (AppWidgetProviderInfo) -> Unit, onClose: () -> Unit) {
@@ -512,10 +534,15 @@ private fun WidgetPicker(widgets: WidgetController, onPick: (AppWidgetProviderIn
                         it.setBounds(0, 0, w, h); it.draw(android.graphics.Canvas(b))
                     }.asImageBitmap()
                 }
-                ProviderRow(info, info.loadLabel(pm), app, bmp)
+                ProviderRow(info.provider.flattenToString() + "#" + info.profile.hashCode(), info, info.loadLabel(pm), app, bmp)
             }.sortedWith(compareBy({ it.app.lowercase() }, { it.label.lowercase() }))
         }
     }
+    WidgetPickerList(rows, onPick = { r -> r.info?.let(onPick) }, onClose = onClose)
+}
+
+@Composable
+internal fun WidgetPickerList(rows: List<ProviderRow>?, onPick: (ProviderRow) -> Unit, onClose: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Color(0xF7050506)).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Add widget", color = Aura.Ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -526,10 +553,10 @@ private fun WidgetPicker(widgets: WidgetController, onPick: (AppWidgetProviderIn
             Text("Loading widgets…", color = Aura.Dim, modifier = Modifier.padding(20.dp))
         } else {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                listItems(list, key = { it.info.provider.flattenToString() + it.info.profile.hashCode() }) { row ->
+                listItems(list, key = { it.key }) { row ->
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Aura.Surface)
-                            .clickable { onPick(row.info) }.padding(12.dp),
+                            .clickable { onPick(row) }.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.size(84.dp).clip(RoundedCornerShape(12.dp)).background(Aura.Raised), contentAlignment = Alignment.Center) {

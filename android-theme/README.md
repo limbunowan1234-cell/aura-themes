@@ -3,6 +3,20 @@
 A standalone Android home-screen launcher by Darjeeling Web Studio, built in Kotlin + Jetpack Compose for
 Samsung Galaxy (target: S24, Android 16). No other launcher needed. It shares its wallpapers with the iOS Aura Themes app in this repo.
 
+## Screens
+
+Rendered from the real Compose UI at Galaxy S24 size (`./gradlew testDebugUnitTest --tests '*ScreensTest*' -Pscreens`, output in `app/build/screens/`). Sample apps stand in for installed ones.
+
+| Home | All apps | Long-press | Add widget |
+|---|---|---|---|
+| ![](screens/01-home.jpg) | ![](screens/02-all-apps.jpg) | ![](screens/03-long-press-menu.jpg) | ![](screens/04-add-widget.jpg) |
+
+| Setup | Themes | Wallpapers | Icons | Preview |
+|---|---|---|---|---|
+| ![](screens/05-settings-setup.jpg) | ![](screens/06-settings-themes.jpg) | ![](screens/07-settings-wallpapers.jpg) | ![](screens/08-settings-icons.jpg) | ![](screens/09-wallpaper-preview.jpg) |
+
+If Maven Central rate-limits Robolectric's downloads, add `-ProbolectricRepo=https://maven-central.storage-download.googleapis.com/maven2`.
+
 ## Features
 
 | | |
