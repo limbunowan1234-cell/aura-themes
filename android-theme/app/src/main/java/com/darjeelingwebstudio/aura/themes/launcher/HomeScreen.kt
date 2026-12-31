@@ -154,6 +154,12 @@ internal sealed interface StackPage {
         override val heightDp get() = widget.heightDp
     }
 
+    /** A built-in Launcher AD card. */
+    data class Card(val kind: CardKind) : StackPage {
+        override val key get() = "card-${kind.id}"
+        override val heightDp get() = 150
+    }
+
     /** Stand-in page for screenshot tests. */
     data class Sample(override val key: String, override val heightDp: Int) : StackPage
 }
@@ -353,6 +359,10 @@ internal fun HomeMenu(
     showClock: Boolean,
     hasWidgets: Boolean,
     hiddenCount: Int,
+    accent: Accent,
+    onAccent: (Accent) -> Unit,
+    onBackup: () -> Unit,
+    onRestore: () -> Unit,
     onStyle: (HomeStyle) -> Unit,
     onToggleAnimated: () -> Unit,
     onToggleStats: () -> Unit,
@@ -390,6 +400,26 @@ internal fun HomeMenu(
                     }
                 }
             }
+            Text("ACCENT", color = Aura.Faint, fontSize = 11.sp, letterSpacing = 1.5.sp)
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Accent.entries.forEach { a ->
+                    val on = a == accent
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onAccent(a) }) {
+                        Box(
+                            Modifier.size(34.dp).clip(RoundedCornerShape(17.dp))
+                                .background(
+                                    when (a) {
+                                        Accent.AUTO -> androidx.compose.ui.graphics.Brush.sweepGradient(listOf(Aura.Ink, Neon.Cyan, Neon.Green, Aura.Ink))
+                                        Accent.WALLPAPER -> androidx.compose.ui.graphics.Brush.sweepGradient(listOf(Neon.Purple, Neon.Pink, Neon.Cyan, Neon.Purple))
+                                        else -> androidx.compose.ui.graphics.SolidColor(a.color!!)
+                                    },
+                                )
+                                .border(if (on) 3.dp else 1.dp, if (on) Aura.Ink else Aura.Line, RoundedCornerShape(17.dp)),
+                        )
+                        Text(a.label, color = if (on) Aura.Ink else Aura.Dim, fontSize = 10.sp)
+                    }
+                }
+            }
             Spacer(Modifier.height(4.dp))
             MenuToggle("Animated background", "Moving space scene that reacts to tilt", animated, onToggleAnimated)
             MenuToggle("Live stats", "Battery, RAM, storage, network speed", showStats, onToggleStats)
@@ -404,6 +434,10 @@ internal fun HomeMenu(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onGestures, modifier = Modifier.weight(1f)) { Text("Gestures") }
                 OutlinedButton(onClick = onHidden, modifier = Modifier.weight(1f)) { Text(if (hiddenCount > 0) "Hidden ($hiddenCount)" else "Hidden apps") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onBackup, modifier = Modifier.weight(1f)) { Text("Back up") }
+                OutlinedButton(onClick = onRestore, modifier = Modifier.weight(1f)) { Text("Restore") }
             }
             OutlinedButton(onClick = onOpenStudio, modifier = Modifier.fillMaxWidth()) { Text("Wallpapers, themes & icons") }
         }
@@ -461,7 +495,13 @@ internal fun HostedWidget(widgets: WidgetController, w: PlacedWidget, editing: B
 internal class ProviderRow(val key: String, val info: AppWidgetProviderInfo?, val label: String, val app: String, val preview: ImageBitmap?)
 
 @Composable
-internal fun WidgetPicker(widgets: WidgetController, onPick: (AppWidgetProviderInfo) -> Unit, onClose: () -> Unit) {
+internal fun WidgetPicker(
+    widgets: WidgetController,
+    onPick: (AppWidgetProviderInfo) -> Unit,
+    onClose: () -> Unit,
+    builtIns: List<CardKind> = emptyList(),
+    onPickBuiltIn: (CardKind) -> Unit = {},
+) {
     val context = LocalContext.current
     val rows by produceState<List<ProviderRow>?>(null) {
         value = withContext(Dispatchers.IO) {
@@ -483,11 +523,17 @@ internal fun WidgetPicker(widgets: WidgetController, onPick: (AppWidgetProviderI
             }.sortedWith(compareBy({ it.app.lowercase() }, { it.label.lowercase() }))
         }
     }
-    WidgetPickerList(rows, onPick = { r -> r.info?.let(onPick) }, onClose = onClose)
+    WidgetPickerList(rows, onPick = { r -> r.info?.let(onPick) }, onClose = onClose, builtIns = builtIns, onPickBuiltIn = onPickBuiltIn)
 }
 
 @Composable
-internal fun WidgetPickerList(rows: List<ProviderRow>?, onPick: (ProviderRow) -> Unit, onClose: () -> Unit) {
+internal fun WidgetPickerList(
+    rows: List<ProviderRow>?,
+    onPick: (ProviderRow) -> Unit,
+    onClose: () -> Unit,
+    builtIns: List<CardKind> = emptyList(),
+    onPickBuiltIn: (CardKind) -> Unit = {},
+) {
     Column(Modifier.fillMaxSize().background(Color(0xF7050506)).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Add widget", color = Aura.Ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -498,6 +544,23 @@ internal fun WidgetPickerList(rows: List<ProviderRow>?, onPick: (ProviderRow) ->
             Text("Loading widgets…", color = Aura.Dim, modifier = Modifier.padding(20.dp))
         } else {
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (builtIns.isNotEmpty()) {
+                    item { Text("LAUNCHER AD CARDS", color = Aura.Faint, fontSize = 11.sp, letterSpacing = 1.5.sp) }
+                    listItems(builtIns, key = { "b" + it.id }) { kind ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Aura.Surface)
+                                .border(1.dp, Aura.Line, RoundedCornerShape(18.dp)).clickable { onPickBuiltIn(kind) }.padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(kind.title, color = Aura.Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                Text(kind.blurb, color = Aura.Dim, fontSize = 12.sp)
+                            }
+                            Text("Add", color = Aura.Ink, fontSize = 13.sp)
+                        }
+                    }
+                    item { Text("APP WIDGETS", color = Aura.Faint, fontSize = 11.sp, letterSpacing = 1.5.sp, modifier = Modifier.padding(top = 8.dp)) }
+                }
                 listItems(list, key = { it.key }) { row ->
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Aura.Surface)

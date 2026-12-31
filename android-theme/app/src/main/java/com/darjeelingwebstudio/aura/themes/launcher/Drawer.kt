@@ -86,6 +86,9 @@ fun CommandDrawer(
     onCommand: (Command) -> Unit,
     onClose: () -> Unit,
     initialQuery: String = "",
+    lookupEvents: suspend (String) -> List<Command.Event> = { emptyList() },
+    suggested: List<AppEntry> = emptyList(),
+    usage: (AppEntry) -> Int = { 0 },
 ) {
     var query by remember { mutableStateOf(initialQuery) }
     var category by remember { mutableStateOf<String?>(null) }
@@ -94,20 +97,26 @@ fun CommandDrawer(
     val requester = remember { FocusRequester() }
     val closeDrag = with(LocalDensity.current) { 60.dp.toPx() }
     val accent = style.accent
-    val mono = if (style == HomeStyle.HUD) FontFamily.Monospace else null
+    val mono = if (style.mono) FontFamily.Monospace else null
+    var events by remember { mutableStateOf<List<Command.Event>>(emptyList()) }
 
     LaunchedEffect(query, contactsAllowed) {
         contacts = emptyList()
-        if (contactsAllowed && query.trim().length >= 2) {
+        events = emptyList()
+        if (query.trim().length >= 2) {
             delay(150)
-            contacts = runCatching { lookupContacts(query.trim()) }.getOrDefault(emptyList())
+            if (contactsAllowed) contacts = runCatching { lookupContacts(query.trim()) }.getOrDefault(emptyList())
+            events = runCatching { lookupEvents(query.trim()) }.getOrDefault(emptyList())
         }
     }
     LaunchedEffect(autoFocus) { if (autoFocus) runCatching { requester.requestFocus() } }
 
-    val results = remember(query, apps, contacts, contactsAllowed) { Commands.search(query, apps, contacts, contactsAllowed) }
+    val results = remember(query, apps, contacts, contactsAllowed, events) {
+        Commands.search(query, apps, contacts, contactsAllowed, events = events, usage = usage)
+    }
     val bg = when (style) {
         HomeStyle.HUD -> Color(0xF201060A)
+        HomeStyle.TERMINAL -> Color(0xF2000400)
         HomeStyle.GLASS -> Color(0xE60B0918)
         else -> Color(0xF2050506)
     }
@@ -122,14 +131,14 @@ fun CommandDrawer(
         ) {
             Text("﹀", color = accent.copy(alpha = 0.4f), fontSize = 14.sp, modifier = Modifier.align(Alignment.CenterHorizontally).clickable(onClick = onClose))
             Spacer(Modifier.height(8.dp))
-            val shape = if (style == HomeStyle.HUD) RoundedCornerShape(2.dp) else RoundedCornerShape(26.dp)
+            val shape = if (style.mono) RoundedCornerShape(2.dp) else RoundedCornerShape(26.dp)
             Row(
                 Modifier.fillMaxWidth().height(52.dp).clip(shape).background(accent.copy(alpha = 0.06f))
                     .border(1.dp, if (style == HomeStyle.GLASS) Neon.Purple.copy(alpha = 0.6f) else accent.copy(alpha = 0.3f), shape)
                     .padding(horizontal = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(if (style == HomeStyle.HUD) ">" else "⌕", color = accent.copy(alpha = 0.8f), fontSize = 18.sp, fontFamily = mono)
+                Text(if (style.mono) ">" else "⌕", color = accent.copy(alpha = 0.8f), fontSize = 18.sp, fontFamily = mono)
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) Text("Search ${apps.size} apps, contacts, maths, web", color = accent.copy(alpha = 0.4f), fontSize = 15.sp, fontFamily = mono, maxLines = 1)
@@ -152,7 +161,7 @@ fun CommandDrawer(
         }
 
         if (query.isBlank()) {
-            AllApps(style, apps, icons, actions, category, onCategory = { category = it })
+            AllApps(style, apps, icons, actions, category, onCategory = { category = it }, suggested = suggested)
         } else {
             LazyColumn(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), modifier = Modifier.weight(1f)) {
                 items(results, key = { it.hashCode().toString() + it.javaClass.simpleName }) { cmd ->
@@ -171,8 +180,10 @@ private fun androidx.compose.foundation.layout.ColumnScope.AllApps(
     actions: AppActions,
     category: String?,
     onCategory: (String?) -> Unit,
+    suggested: List<AppEntry>,
 ) {
     val accent = style.accent
+    val monoFont = if (style.mono) FontFamily.Monospace else null
     val present = remember(apps) { AppCategory.ORDER.filter { c -> apps.any { it.category == c } } }
     val shown = if (category == null) apps else apps.filter { it.category == category }
     val perRow = if (style.iconic) 4 else 1
@@ -189,13 +200,30 @@ private fun androidx.compose.foundation.layout.ColumnScope.AllApps(
     val scope = rememberCoroutineScope()
     var bubble by remember { mutableStateOf<String?>(null) }
 
+    // Suggested for this time of day.
+    if (suggested.isNotEmpty() && category == null) {
+        Text(
+            if (style.mono) "// SUGGESTED NOW" else "SUGGESTED NOW", color = accent.copy(alpha = 0.4f), fontSize = 11.sp, letterSpacing = 1.5.sp,
+            fontFamily = monoFont, modifier = Modifier.padding(start = 20.dp, top = 12.dp),
+        )
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (style.iconic) 6.dp else 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            suggested.forEach {
+                if (style.iconic) AppIcon(it, icons, actions, showLabel = true, size = 44.dp)
+                else AppText(it, actions, size = 18.sp, color = accent, family = monoFont)
+            }
+        }
+    }
     // Category chips.
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         (listOf<String?>(null) + present).forEach { c ->
             val on = c == category
             Text(
                 c ?: "All", color = if (on) Color.Black else accent.copy(alpha = 0.8f), fontSize = 13.sp,
-                fontFamily = if (style == HomeStyle.HUD) FontFamily.Monospace else null,
+                fontFamily = monoFont,
                 modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(if (on) accent else accent.copy(alpha = 0.08f))
                     .clickable { onCategory(c) }.padding(horizontal = 14.dp, vertical = 7.dp),
             )
@@ -208,7 +236,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.AllApps(
                 when (row) {
                     is DrawerRow.Header -> Text(
                         row.letter, color = accent.copy(alpha = 0.35f), fontSize = 13.sp, fontWeight = FontWeight.Medium,
-                        fontFamily = if (style == HomeStyle.HUD) FontFamily.Monospace else null,
+                        fontFamily = monoFont,
                         modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
                     )
                     is DrawerRow.Apps -> if (style.iconic) {
@@ -218,8 +246,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.AllApps(
                         }
                     } else {
                         AppText(
-                            row.apps.first(), actions, size = if (style == HomeStyle.HUD) 17.sp else 22.sp, color = accent,
-                            weight = FontWeight.Light, family = if (style == HomeStyle.HUD) FontFamily.Monospace else null,
+                            row.apps.first(), actions, size = if (style.mono) 17.sp else 22.sp, color = accent,
+                            weight = FontWeight.Light, family = monoFont,
                         )
                     }
                 }
@@ -269,7 +297,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.AllApps(
 @Composable
 private fun CommandRow(style: HomeStyle, cmd: Command, icons: IconProvider, actions: AppActions, onClick: () -> Unit) {
     val accent = style.accent
-    val mono = if (style == HomeStyle.HUD) FontFamily.Monospace else null
+    val mono = if (style.mono) FontFamily.Monospace else null
     @Composable
     fun Line(main: String, tag: String, big: Boolean = false, dim: Boolean = false) {
         Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -299,5 +327,10 @@ private fun CommandRow(style: HomeStyle, cmd: Command, icons: IconProvider, acti
         Command.AllowContacts -> Line("Allow contacts to search people", "permission", dim = true)
         is Command.Setting -> Line("⚙  ${cmd.label}", "settings")
         is Command.Web -> Line("Search the web for “${cmd.query}”", "web", dim = true)
+        is Command.Event -> Line("${cmd.title}  ·  ${cmd.whenText}", "event")
+        Command.Torch -> Line("Flashlight on / off", "action", big = false)
+        is Command.Timer -> Line("Start a ${cmd.label} timer", "action")
+        is Command.Alarm -> Line("Set alarm for %02d:%02d".format(cmd.hour, cmd.minute), "action")
+        is Command.Note -> Line("Add to note: ${cmd.text}", "action")
     }
 }

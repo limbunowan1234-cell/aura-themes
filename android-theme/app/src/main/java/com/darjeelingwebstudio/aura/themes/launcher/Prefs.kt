@@ -25,7 +25,32 @@ enum class HomeStyle(val label: String, val blurb: String) {
     HUD("HUD", "Sci-fi gauges and live data"),
     ORBIT("Orbit", "Apps circle the eclipse"),
     GLASS("Glass", "Frosted cards, neon glow"),
+    TERMINAL("Terminal", "Command line, falling code"),
     ECLIPSE("Eclipse", "Icons, dock and widgets"),
+}
+
+/** Where each gesture is stored, and its default action. */
+enum class GestureSlot(val key: String, val label: String, val default: String) {
+    SWIPE_LEFT("swipe_left", "Swipe left", "camera"),
+    SWIPE_RIGHT("swipe_right", "Swipe right", "phone"),
+    SWIPE_UP("swipe_up", "Swipe up", "drawer"),
+    SWIPE_DOWN("swipe_down", "Swipe down", "notifications"),
+    DOUBLE_TAP("double_tap_action", "Double-tap", "lock"),
+}
+
+object GestureActions {
+    val LABELS = linkedMapOf(
+        "none" to "Do nothing",
+        "drawer" to "All apps",
+        "search" to "Search (keyboard open)",
+        "notifications" to "Notifications",
+        "lock" to "Lock screen",
+        "torch" to "Flashlight on/off",
+        "camera" to "Camera",
+        "phone" to "Phone",
+        "menu" to "Launcher menu",
+    )
+    val NAMES get() = LABELS.keys
 }
 
 class LauncherPrefs(context: Context) {
@@ -72,6 +97,73 @@ class LauncherPrefs(context: Context) {
     var hidden: Set<String>
         get() = DockCodec.decode(sp.getString("hidden", null)).toSet()
         set(value) = sp.edit().putString("hidden", DockCodec.encode(value.toList())).apply()
+
+    var accent: Accent
+        get() = Accent.entries.firstOrNull { it.name == sp.getString("accent", null) } ?: Accent.AUTO
+        set(value) = sp.edit().putString("accent", value.name).apply()
+
+    /** Built-in cards in the widget stack, in order (see [CardKind]). */
+    var cards: List<String>
+        get() = DockCodec.decode(sp.getString("cards", null))
+        set(value) = sp.edit().putString("cards", DockCodec.encode(value)).apply()
+
+    var usage: MutableMap<String, IntArray>
+        get() = Usage.decode(sp.getString("usage", null))
+        set(value) = sp.edit().putString("usage", Usage.encode(value)).apply()
+
+    var note: String
+        get() = sp.getString("note", "") ?: ""
+        set(value) = sp.edit().putString("note", value).apply()
+
+    var weatherCache: String?
+        get() = sp.getString("weather_cache", null)
+        set(value) = sp.edit().putString("weather_cache", value).apply()
+
+    /** What a gesture does: an action name from [GestureActions] or "app:<key>". */
+    fun action(slot: GestureSlot): String {
+        val raw = sp.getString(slot.key, null)
+        return when {
+            raw == null && slot == GestureSlot.DOUBLE_TAP && !doubleTapLock -> "none"
+            raw == null -> slot.default
+            raw in GestureActions.NAMES || raw.startsWith("app:") -> raw
+            else -> "app:$raw" // older versions stored a bare app key
+        }
+    }
+
+    fun setAction(slot: GestureSlot, value: String) = sp.edit().putString(slot.key, value).apply()
+
+    /** Backup: every setting as JSON (widgets excluded: their ids belong to this phone). */
+    fun exportJson(): String {
+        val o = org.json.JSONObject()
+        sp.all.forEach { (k, v) ->
+            when (v) {
+                is Set<*> -> o.put(k, org.json.JSONArray(v.toList()))
+                null -> Unit
+                else -> o.put(k, v)
+            }
+        }
+        return org.json.JSONObject().put("app", "Launcher AD").put("version", 1).put("prefs", o).toString(2)
+    }
+
+    /** Restore from [exportJson]; returns false if the file isn't a Launcher AD backup. */
+    fun importJson(json: String): Boolean {
+        val root = runCatching { org.json.JSONObject(json) }.getOrNull() ?: return false
+        if (root.optString("app") != "Launcher AD") return false
+        val prefs = root.optJSONObject("prefs") ?: return false
+        val e = sp.edit()
+        prefs.keys().forEach { k ->
+            if (k == "first_run_done") return@forEach
+            when (val v = prefs.get(k)) {
+                is Boolean -> e.putBoolean(k, v)
+                is Int -> e.putInt(k, v)
+                is Long -> e.putLong(k, v)
+                is Double -> e.putFloat(k, v.toFloat())
+                is String -> e.putString(k, v)
+            }
+        }
+        e.apply()
+        return true
+    }
 
     var firstRunDone: Boolean
         get() = sp.getBoolean("first_run_done", false)

@@ -74,10 +74,13 @@ fun LiveBackground(style: HomeStyle, modifier: Modifier = Modifier, frozenSecond
 
     val stars = remember { val r = Random(7); List(170) { floatArrayOf(r.nextFloat(), r.nextFloat(), r.nextFloat(), r.nextFloat()) } }
     val rays = remember { val r = Random(11); List(110) { floatArrayOf(r.nextFloat(), r.nextFloat(), r.nextFloat()) } }
+    val drops = remember { val r = Random(5); List(60) { floatArrayOf(r.nextFloat(), r.nextFloat(), 0.5f + r.nextFloat()) } }
+    val accent = style.accent
 
     Canvas(modifier.fillMaxSize()) {
         when (style) {
-            HomeStyle.HUD -> drawHud(t, tiltX, tiltY)
+            HomeStyle.HUD -> drawHud(t, tiltX, tiltY, accent)
+            HomeStyle.TERMINAL -> drawRain(t, tiltX, drops, accent)
             HomeStyle.GLASS -> drawAurora(t, tiltX, tiltY)
             // Ring sits in each layout's empty space: under the clock for Text, behind the clock for Orbit.
             HomeStyle.TEXT -> drawSpace(t, tiltX, tiltY, stars, rays, ringAt = 0.47f, radius = 0.21f)
@@ -119,9 +122,32 @@ private fun DrawScope.drawSpace(t: Float, tx: Float, ty: Float, stars: List<Floa
     drawCircle(Color(0x66FFF6E8), radius = r + 4f, center = c, style = Stroke(width = 5f))
 }
 
-private val HUD = Color(0xFF59E1FF)
+/** Falling code: bright heads with fading tails, a few columns drifting with tilt. */
+private fun DrawScope.drawRain(t: Float, tx: Float, drops: List<FloatArray>, color: Color) {
+    drawRect(Color(0xFF000400))
+    val cols = drops.size
+    val colW = size.width / cols
+    val tail = size.height * 0.28f
+    drops.forEachIndexed { i, d ->
+        val speed = size.height * 0.12f * d[2]
+        val head = ((d[1] * (size.height + tail) + t * speed) % (size.height + tail)) - tail * 0.2f
+        val x = i * colW + colW / 2 + tx * 12f * d[2]
+        drawLine(
+            Brush.verticalGradient(listOf(Color.Transparent, color.copy(alpha = 0.22f * d[2])), startY = head - tail, endY = head),
+            Offset(x, head - tail), Offset(x, head), strokeWidth = 2.2f,
+        )
+        // Glyph-like dashes along the tail.
+        var y = head - 14f
+        var k = 0
+        while (y > head - tail && k < 8) {
+            drawLine(color.copy(alpha = 0.10f * d[2] * (1f - (head - y) / tail)), Offset(x - 4f, y), Offset(x + 4f, y), strokeWidth = 2f)
+            y -= 22f; k++
+        }
+        drawCircle(color.copy(alpha = 0.7f * d[2].coerceAtMost(1f)), 2.4f, Offset(x, head))
+    }
+}
 
-private fun DrawScope.drawHud(t: Float, tx: Float, ty: Float) {
+private fun DrawScope.drawHud(t: Float, tx: Float, ty: Float, HUD: Color) {
     drawRect(Color(0xFF01060A))
     val step = 48f
     val ox = (tx * 20f + t * 6f) % step

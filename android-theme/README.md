@@ -7,11 +7,23 @@ Samsung Galaxy (target: S24, Android 16). No other launcher needed. It shares it
 
 Rendered from the real Compose UI at Galaxy S24 size (`./gradlew testDebugUnitTest --tests '*ScreensTest*' -Pscreens`, output in `app/build/screens/`). Sample apps and stats stand in for real ones.
 
-**Five home styles** (long-press home → Home style):
+**Six home styles** (long-press home → Home style), any accent colour:
 
-| Text | HUD | Orbit | Glass | Eclipse |
+| Text | HUD | Orbit | Glass | Terminal | Eclipse |
+|---|---|---|---|---|---|
+| ![](screens/10-style-text.jpg) | ![](screens/11-style-hud.jpg) | ![](screens/12-style-orbit.jpg) | ![](screens/13-style-glass.jpg) | ![](screens/18-style-terminal.jpg) | ![](screens/01-home.jpg) |
+
+**Built-in cards and accents:**
+
+| Weather | Agenda | Note (amber) | Screen time | HUD in red |
 |---|---|---|---|---|
-| ![](screens/10-style-text.jpg) | ![](screens/11-style-hud.jpg) | ![](screens/12-style-orbit.jpg) | ![](screens/13-style-glass.jpg) | ![](screens/01-home.jpg) |
+| ![](screens/19-card-weather.jpg) | ![](screens/20-card-agenda.jpg) | ![](screens/21-card-note-amber.jpg) | ![](screens/22-card-screen-time.jpg) | ![](screens/23-accent-red.jpg) |
+
+**Quick actions in search:**
+
+| timer 10 min | 5 km in mi |
+|---|---|
+| ![](screens/24-search-timer.jpg) | ![](screens/25-search-units.jpg) |
 
 | All apps (A–Z bar, categories) | With icons | Search | Maths | Menu | Gestures | Draw to open |
 |---|---|---|---|---|---|---|
@@ -27,11 +39,17 @@ If Maven Central rate-limits Robolectric's downloads, add `-ProbolectricRepo=htt
 
 | | |
 |---|---|
-| **5 home styles** | **Text** (words only, Olauncher/Niagara-like), **HUD** (sci-fi gauges for battery/RAM/storage, network speed, seconds), **Orbit** (favourites circle the eclipse; drag to spin), **Glass** (frosted neon cards), **Eclipse** (icon dock + clock). Switch any time from the long-press menu. |
+| **6 home styles** | **Text** (words only, Olauncher/Niagara-like), **HUD** (sci-fi gauges for battery/RAM/storage, network speed, seconds), **Orbit** (favourites circle the eclipse; drag to spin), **Glass** (frosted neon cards), **Terminal** (command-line look over falling code), **Eclipse** (icon dock + clock). Switch any time from the long-press menu. |
+| **Accent colours** | Style default, White, Cyan, Matrix green, Amber, Red, Violet, Pink, or **Wallpaper** (the wallpaper's main colour, brightened for black). |
+| **Built-in cards** | Add widget → Launcher AD cards: **Weather** (Open-Meteo, no account; asks for rough location), **Agenda** (next events; asks for calendar), **Quick note**, **Screen time** (today's total + top apps; needs Usage access). They slide in the widget stack with app widgets and can be reordered/removed in Edit widgets. |
+| **Quick actions** | Type in search: `torch`, `timer 10 min`, `90 sec`, `alarm 6:30` / `alarm 7pm`, `note buy milk`, unit conversions (`5 km in mi`, `30 c to f`, `70 kg = lb`, `2 gb in mb`), plus calendar events by title. |
+| **Smart suggestions** | The drawer shows the apps you usually open at this time of day (learned on the phone only); search ties are ranked by your use. |
+| **Gesture actions** | Swipe left/right/up/down and double-tap can each do: all apps, search, notifications, lock, flashlight, camera, phone, launcher menu, nothing, or open any app. |
+| **Backup & restore** | Save all settings to a JSON file and restore them on a new phone (app widgets are re-added by hand: their ids belong to the old phone). |
 | **Command search** | One box: apps (prefix, initials like "yt", skipped letters like "wtsp"), maths ("18% of 2450"), contacts (after you allow it), 18 settings pages ("brightness" → Display), web search. Keyboard Go runs the top result; tap an answer to copy it. |
 | **App drawer** | A–Z letter bar (tap or slide), automatic categories (Social, Chat, Media, Money…), hidden apps. |
 | **Live stats** | Battery, RAM, storage free, network ↓/↑, updated every second only while home is in front. |
-| **Gestures** | Double-tap to lock (needs the "Launcher AD Lock" accessibility switch; Android may first need App info → ⋮ → Allow restricted settings for APK installs), swipe left/right open any app (default Camera/Phone), swipe up = apps, down = notifications, and **draw a shape** to open an app (long-press app → Draw a gesture). |
+| **Gestures** | Defaults: double-tap to lock (needs the "Launcher AD Lock" accessibility switch; Android may first need App info → ⋮ → Allow restricted settings for APK installs), swipe left/right open any app (default Camera/Phone), swipe up = apps, down = notifications, and **draw a shape** to open an app (long-press app → Draw a gesture). |
 | **Animated background** | Moving star field + eclipse corona (HUD: scanning grid, Glass: aurora), shifts as you tilt the phone; pauses when home isn't visible. Off = your wallpaper. |
 | **Home screen** | Your wallpaper, a slideable widget stack (Eclipse clock + any widgets, page dots) and a 5-app dock. |
 | **Automatic setup** | Opening Launcher AD goes straight to Android's "Set as default home" dialog (no setup screens). After you accept, the Eclipse wallpapers are set on home + lock and the new home screen opens. If a phone doesn't show the dialog, the system Home-app setting opens instead. Android always requires that one confirmation. |

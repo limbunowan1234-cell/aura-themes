@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Normal permission, granted at install: lets the app set home/lock wallpapers directly. -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
@@ -8,6 +9,15 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Command search: people. Asked only when you tap "Allow contacts" in search. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Built-in cards, each asked only when you add that card: weather (network + rough location), agenda, screen time. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- "timer 5 min" / "alarm 6:30" in search hand off to your clock app. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
     <!-- Icon coverage: see which installed apps the icon pack themes. Launchable apps only. -->
     <queries>

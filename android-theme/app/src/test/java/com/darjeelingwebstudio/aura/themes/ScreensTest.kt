@@ -27,6 +27,17 @@ import androidx.compose.ui.draw.clip
 import androidx.test.core.app.ApplicationProvider
 import com.darjeelingwebstudio.aura.themes.launcher.AppActions
 import com.darjeelingwebstudio.aura.themes.launcher.AppCategory
+import com.darjeelingwebstudio.aura.themes.launcher.Accent
+import com.darjeelingwebstudio.aura.themes.launcher.AgendaCard
+import com.darjeelingwebstudio.aura.themes.launcher.AgendaItem
+import com.darjeelingwebstudio.aura.themes.launcher.CardKind
+import com.darjeelingwebstudio.aura.themes.launcher.GestureSlot
+import com.darjeelingwebstudio.aura.themes.launcher.LocalAccent
+import com.darjeelingwebstudio.aura.themes.launcher.NoteCard
+import com.darjeelingwebstudio.aura.themes.launcher.ScreenTime
+import com.darjeelingwebstudio.aura.themes.launcher.ScreenTimeCard
+import com.darjeelingwebstudio.aura.themes.launcher.WeatherCard
+import com.darjeelingwebstudio.aura.themes.launcher.WeatherNow
 import com.darjeelingwebstudio.aura.themes.launcher.Command
 import com.darjeelingwebstudio.aura.themes.launcher.CommandDrawer
 import com.darjeelingwebstudio.aura.themes.launcher.GestureSettings
@@ -192,31 +203,61 @@ class ScreensTest {
     private val stats = Stats(76, false, 54, 82L shl 30, 256L shl 30, 1_250_000, 41_000)
     private val text = listOf("Phone", "WhatsApp", "Camera", "Spotify", "Maps").map { n -> sample.first { it.label == n } }
 
+    private val now = 1798731780000L
+    private val sampleWeather = WeatherNow(14.0, 45, 16.0, 9.0, "Darjeeling", now)
+    private val sampleAgenda = listOf(
+        AgendaItem("Client call · GorkhaTV", now + 3_600_000, false, ""),
+        AgendaItem("KhabarDarjeeling edit", now + 7_200_000, false, ""),
+        AgendaItem("New Year's Eve", now + 20_000_000, true, ""),
+    )
+
     @Composable
-    private fun Styled(style: HomeStyle, favs: List<AppEntry> = dock) {
-        val icons = IconProvider(LocalContext.current)
-        Box(Modifier.fillMaxSize()) {
-            LiveBackground(style, frozenSeconds = 40f)
-            StyledHome(
-                HomeUi(
-                    style = style, now = 1798731780000L, stats = stats, favourites = favs, appsLoaded = true,
-                    icons = icons, actions = noop, animated = true, widgets = null, onSearch = {}, onOpenDrawer = {},
-                ),
-            )
+    private fun Card(style: HomeStyle, kind: CardKind) {
+        when (kind) {
+            CardKind.WEATHER -> WeatherCard(style, sampleWeather, true) {}
+            CardKind.AGENDA -> AgendaCard(style, sampleAgenda, true, {}, {})
+            CardKind.NOTE -> NoteCard(style, "Send GorkhaTV invoice\nBuy milk on the way home") {}
+            CardKind.SCREEN_TIME -> ScreenTimeCard(style, ScreenTime(8_040_000, listOf("WhatsApp" to 2_880_000L, "YouTube" to 1_860_000L, "Chrome" to 1_200_000L)), true) {}
         }
     }
 
-    private fun styleShot(style: HomeStyle, name: String, favs: List<AppEntry> = dock) {
-        rule.setContent { AuraAppTheme { Styled(style, favs) } }
+    @Composable
+    private fun Styled(style: HomeStyle, favs: List<AppEntry> = dock, card: CardKind? = null, accent: androidx.compose.ui.graphics.Color? = null) {
+        val icons = IconProvider(LocalContext.current)
+        androidx.compose.runtime.CompositionLocalProvider(LocalAccent provides accent) {
+            Box(Modifier.fillMaxSize()) {
+                LiveBackground(style, frozenSeconds = 40f)
+                val pages = if (card == null) emptyList() else listOf(StackPage.Card(card), StackPage.Sample("x", 150), StackPage.Sample("y", 150))
+                StyledHome(
+                    HomeUi(
+                        style = style, now = now, stats = stats, favourites = favs, appsLoaded = true,
+                        icons = icons, actions = noop, animated = true,
+                        widgets = if (card == null) null else { { WidgetStack(pages) { p, _ -> if (p is StackPage.Card) Card(style, p.kind) } } },
+                        onSearch = {}, onOpenDrawer = {},
+                    ),
+                )
+            }
+        }
+    }
+
+    private fun styleShot(style: HomeStyle, name: String, favs: List<AppEntry> = dock, card: CardKind? = null, accent: androidx.compose.ui.graphics.Color? = null) {
+        rule.setContent { AuraAppTheme { Styled(style, favs, card, accent) } }
         shot(name)
     }
+
+    @Test fun s18_terminal() = styleShot(HomeStyle.TERMINAL, "18-style-terminal", text)
+    @Test fun s19_glassWeather() = styleShot(HomeStyle.GLASS, "19-card-weather", card = CardKind.WEATHER)
+    @Test fun s20_hudAgenda() = styleShot(HomeStyle.HUD, "20-card-agenda", text, CardKind.AGENDA)
+    @Test fun s21_textNoteAmber() = styleShot(HomeStyle.TEXT, "21-card-note-amber", text, CardKind.NOTE, Accent.AMBER.color)
+    @Test fun s22_terminalScreenTime() = styleShot(HomeStyle.TERMINAL, "22-card-screen-time", text, CardKind.SCREEN_TIME)
+    @Test fun s23_hudRed() = styleShot(HomeStyle.HUD, "23-accent-red", text, accent = Accent.RED.color)
 
     @Test fun s10_text() = styleShot(HomeStyle.TEXT, "10-style-text", text)
     @Test fun s11_hud() = styleShot(HomeStyle.HUD, "11-style-hud", text)
     @Test fun s12_orbit() = styleShot(HomeStyle.ORBIT, "12-style-orbit")
     @Test fun s13_glass() = styleShot(HomeStyle.GLASS, "13-style-glass")
 
-    private fun drawer(style: HomeStyle, name: String, query: String = "") {
+    private fun drawer(style: HomeStyle, name: String, query: String = "", suggested: List<AppEntry> = emptyList()) {
         rule.setContent {
             AuraAppTheme {
                 val icons = IconProvider(LocalContext.current)
@@ -226,7 +267,7 @@ class ScreensTest {
                         style = style, apps = sample, icons = icons, actions = noop, autoFocus = false,
                         contactsAllowed = true,
                         lookupContacts = { q -> if (q.startsWith("wa", true)) listOf(Command.Contact("Wangchuk Lepcha", "content://x")) else emptyList() },
-                        onCommand = {}, onClose = {}, initialQuery = query,
+                        onCommand = {}, onClose = {}, initialQuery = query, suggested = suggested,
                     )
                 }
             }
@@ -234,8 +275,10 @@ class ScreensTest {
         shot(name)
     }
 
-    @Test fun s02_drawer() = drawer(HomeStyle.TEXT, "02-all-apps")
-    @Test fun s02b_drawerIcons() = drawer(HomeStyle.GLASS, "02b-all-apps-icons")
+    @Test fun s02_drawer() = drawer(HomeStyle.TEXT, "02-all-apps", suggested = text.take(4))
+    @Test fun s24_timer() = drawer(HomeStyle.TERMINAL, "24-search-timer", "timer 10 min")
+    @Test fun s25_units() = drawer(HomeStyle.GLASS, "25-search-units", "5 km in mi")
+    @Test fun s02b_drawerIcons() = drawer(HomeStyle.GLASS, "02b-all-apps-icons", suggested = dock.take(4))
     @Test fun s14_search() = drawer(HomeStyle.TEXT, "14-search", "wa")
     @Test fun s15_maths() = drawer(HomeStyle.HUD, "15-search-maths", "18% of 2450")
 
@@ -246,6 +289,7 @@ class ScreensTest {
                     Styled(HomeStyle.TEXT, text)
                     HomeMenu(
                         HomeStyle.TEXT, animated = true, showStats = true, showClock = true, hasWidgets = true, hiddenCount = 2,
+                        accent = Accent.AUTO, onAccent = {}, onBackup = {}, onRestore = {},
                         onStyle = {}, onToggleAnimated = {}, onToggleStats = {}, onToggleClock = {}, onDismiss = {},
                         onAddWidget = {}, onEditWidgets = {}, onGestures = {}, onHidden = {}, onOpenStudio = {},
                     )
@@ -263,9 +307,13 @@ class ScreensTest {
         rule.setContent {
             AuraAppTheme {
                 GestureSettings(
-                    doubleTapLock = true, lockServiceOn = false, swipeLeftLabel = "Camera", swipeRightLabel = "Phone",
+                    actions = listOf(
+                        GestureSlot.SWIPE_LEFT to "Flashlight on/off", GestureSlot.SWIPE_RIGHT to "Opens WhatsApp",
+                        GestureSlot.SWIPE_UP to "All apps", GestureSlot.SWIPE_DOWN to "Notifications", GestureSlot.DOUBLE_TAP to "Lock screen",
+                    ),
+                    lockServiceOn = false,
                     gestures = listOf("WhatsApp" to SavedGesture("w", sampleW), "Camera" to SavedGesture("c", sampleO)),
-                    onDoubleTapLock = {}, onOpenAccessibility = {}, onPickSwipe = {}, onAddGesture = {}, onDeleteGesture = {}, onClose = {},
+                    onPick = {}, onOpenAccessibility = {}, onAddGesture = {}, onDeleteGesture = {}, onClose = {},
                 )
             }
         }

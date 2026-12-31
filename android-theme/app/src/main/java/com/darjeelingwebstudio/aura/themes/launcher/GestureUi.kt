@@ -27,8 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -182,51 +180,38 @@ private fun SettingRow(title: String, sub: String?, trailing: @Composable () -> 
 
 @Composable
 fun GestureSettings(
-    doubleTapLock: Boolean,
+    actions: List<Pair<GestureSlot, String>>,
     lockServiceOn: Boolean,
-    swipeLeftLabel: String,
-    swipeRightLabel: String,
     gestures: List<Pair<String, SavedGesture>>,
-    onDoubleTapLock: (Boolean) -> Unit,
+    onPick: (GestureSlot) -> Unit,
     onOpenAccessibility: () -> Unit,
-    onPickSwipe: (left: Boolean) -> Unit,
     onAddGesture: () -> Unit,
     onDeleteGesture: (SavedGesture) -> Unit,
     onClose: () -> Unit,
 ) {
+    val needsLock = actions.any { it.second.endsWith("lock") } && !lockServiceOn
     Panel("Gestures", onClose) {
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            item {
-                SettingRow(
-                    "Double-tap to lock",
-                    if (lockServiceOn) "On · turns the screen off" else "Needs “Launcher AD Lock” switched on in Accessibility",
-                    trailing = {
-                        Switch(
-                            checked = doubleTapLock, onCheckedChange = onDoubleTapLock,
-                            colors = SwitchDefaults.colors(checkedTrackColor = Aura.Ink, checkedThumbColor = Aura.Black),
-                        )
-                    },
-                )
-                if (doubleTapLock && !lockServiceOn) {
-                    Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Aura.Surface)
-                            .border(1.dp, Aura.Line, RoundedCornerShape(16.dp)).padding(14.dp),
-                    ) {
-                        Text(
-                            "1. Tap Turn on → Installed apps → Launcher AD Lock → On.\n" +
-                                "2. If Android says “Restricted setting”: open Settings → Apps → Launcher AD → ⋮ → Allow restricted settings, then try again. " +
-                                "Android does this for every app installed from an APK.\n" +
-                                "It only turns the screen off; it doesn't read anything on screen.",
-                            color = Aura.Dim, fontSize = 12.sp, lineHeight = 17.sp,
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        OutlinedButton(onClick = onOpenAccessibility) { Text("Turn on") }
-                    }
+            items(actions, key = { it.first.key }) { (slot, label) ->
+                SettingRow(slot.label, label, trailing = { Text("Change", color = Aura.Dim) }, onClick = { onPick(slot) })
+            }
+            if (needsLock) item {
+                Column(
+                    Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(Aura.Surface)
+                        .border(1.dp, Aura.Line, RoundedCornerShape(16.dp)).padding(14.dp),
+                ) {
+                    Text("Lock screen needs one switch", color = Aura.Ink, fontSize = 15.sp)
+                    Text(
+                        "1. Tap Turn on → Installed apps → Launcher AD Lock → On.\n" +
+                            "2. If Android says “Restricted setting”: open Settings → Apps → Launcher AD → ⋮ → Allow restricted settings, then try again. " +
+                            "Android does this for every app installed from an APK.\n" +
+                            "It only turns the screen off; it doesn't read anything on screen.",
+                        color = Aura.Dim, fontSize = 12.sp, lineHeight = 17.sp,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedButton(onClick = onOpenAccessibility) { Text("Turn on") }
                 }
             }
-            item { SettingRow("Swipe left", "Opens $swipeLeftLabel", trailing = { Text("Change", color = Aura.Dim) }, onClick = { onPickSwipe(true) }) }
-            item { SettingRow("Swipe right", "Opens $swipeRightLabel", trailing = { Text("Change", color = Aura.Dim) }, onClick = { onPickSwipe(false) }) }
-            item { SettingRow("Swipe up / down", "All apps & search / notifications", trailing = {}) }
             item {
                 Spacer(Modifier.height(18.dp))
                 Text("DRAWN GESTURES", color = Aura.Faint, fontSize = 11.sp, letterSpacing = 1.5.sp)
@@ -248,6 +233,25 @@ fun GestureSettings(
                     onClick = onAddGesture, modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Aura.Ink, contentColor = Aura.Black),
                 ) { Text("Add drawn gesture") }
+            }
+        }
+    }
+}
+
+/** Pick what a gesture does: a built-in action or any app. */
+@Composable
+fun ActionChooser(title: String, apps: List<AppEntry>, onPick: (String) -> Unit, onClose: () -> Unit) {
+    Panel(title, onClose) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+            item { Text("ACTIONS", color = Aura.Faint, fontSize = 11.sp, letterSpacing = 1.5.sp, modifier = Modifier.padding(vertical = 6.dp)) }
+            items(GestureActions.LABELS.entries.toList(), key = { it.key }) { (name, label) ->
+                Text(label, color = Aura.Ink, fontSize = 20.sp, fontWeight = FontWeight.Light,
+                    modifier = Modifier.fillMaxWidth().clickable { onPick(name) }.padding(vertical = 10.dp))
+            }
+            item { Text("OPEN AN APP", color = Aura.Faint, fontSize = 11.sp, letterSpacing = 1.5.sp, modifier = Modifier.padding(top = 18.dp, bottom = 6.dp)) }
+            items(apps, key = { it.key }) { app ->
+                Text(app.label, color = Aura.Ink, fontSize = 20.sp, fontWeight = FontWeight.Light,
+                    modifier = Modifier.fillMaxWidth().clickable { onPick("app:" + app.key) }.padding(vertical = 10.dp))
             }
         }
     }

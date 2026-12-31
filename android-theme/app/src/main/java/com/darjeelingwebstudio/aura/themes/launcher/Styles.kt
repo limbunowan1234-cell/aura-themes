@@ -87,16 +87,40 @@ object Neon {
     val Cyan = Color(0xFF59E1FF)
     val Purple = Color(0xFF9B6BFF)
     val Pink = Color(0xFFFF5FB8)
+    val Green = Color(0xFF3DFF7A)
     val Edge = Brush.linearGradient(listOf(Color(0xCC9B6BFF), Color(0x8859E1FF), Color(0x55FF5FB8)))
 }
 
-/** Whether this style's drawer shows icons (Text and HUD are words only). */
+/** Whether this style's drawer shows icons (Text, HUD and Terminal are words only). */
 val HomeStyle.iconic: Boolean get() = this == HomeStyle.ORBIT || this == HomeStyle.GLASS || this == HomeStyle.ECLIPSE
 
-val HomeStyle.accent: Color get() = when (this) {
+/** Monospace styles. */
+val HomeStyle.mono: Boolean get() = this == HomeStyle.HUD || this == HomeStyle.TERMINAL
+
+val HomeStyle.defaultAccent: Color get() = when (this) {
     HomeStyle.HUD -> Neon.Cyan
+    HomeStyle.TERMINAL -> Neon.Green
     HomeStyle.GLASS -> Color.White
     else -> Aura.Ink
+}
+
+/** Accent colour the user picked (null = the style's own). */
+val LocalAccent = androidx.compose.runtime.staticCompositionLocalOf<Color?> { null }
+
+val HomeStyle.accent: Color
+    @Composable get() = LocalAccent.current ?: defaultAccent
+
+/** Accent choices (Material You-style "Wallpaper" uses the wallpaper's main colour). */
+enum class Accent(val label: String, val color: Color?) {
+    AUTO("Style", null),
+    WHITE("White", Color(0xFFF2EFE9)),
+    CYAN("Cyan", Color(0xFF59E1FF)),
+    GREEN("Matrix", Color(0xFF3DFF7A)),
+    AMBER("Amber", Color(0xFFFFC14D)),
+    RED("Red", Color(0xFFFF5A5A)),
+    VIOLET("Violet", Color(0xFFB18CFF)),
+    PINK("Pink", Color(0xFFFF7AC6)),
+    WALLPAPER("Wallpaper", null),
 }
 
 private val Mono = FontFamily.Monospace
@@ -117,6 +141,7 @@ fun StyledHome(ui: HomeUi) {
         HomeStyle.HUD -> HudHome(ui)
         HomeStyle.ORBIT -> OrbitHome(ui)
         HomeStyle.GLASS -> GlassHome(ui)
+        HomeStyle.TERMINAL -> TerminalHome(ui)
         HomeStyle.ECLIPSE -> HomeBody(
             stack = { ui.widgets?.invoke() },
             dock = ui.favourites, appsLoaded = ui.appsLoaded, icons = ui.icons, actions = ui.actions,
@@ -138,6 +163,7 @@ fun AppText(
     family: FontFamily? = null,
     prefix: String? = null,
     modifier: Modifier = Modifier,
+    label: String = app.label,
 ) {
     var menu by remember { mutableStateOf(false) }
     Box(modifier) {
@@ -148,7 +174,7 @@ fun AppText(
         ) {
             if (prefix != null) Text(prefix, color = color.copy(alpha = 0.45f), fontSize = size * 0.6f, fontFamily = family, modifier = Modifier.padding(end = 12.dp))
             Text(
-                app.label, color = color, fontSize = size, fontWeight = weight, fontFamily = family,
+                label, color = color, fontSize = size, fontWeight = weight, fontFamily = family,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (app.isWork) Text("  work", color = Aura.Warn, fontSize = 11.sp)
@@ -159,24 +185,24 @@ fun AppText(
 
 @Composable
 fun SearchPill(style: HomeStyle, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = when (style) {
-        HomeStyle.HUD -> RoundedCornerShape(2.dp)
-        else -> RoundedCornerShape(28.dp)
-    }
+    val accent = style.accent
+    val shape = if (style.mono) RoundedCornerShape(2.dp) else RoundedCornerShape(28.dp)
     val base = modifier.fillMaxWidth().height(50.dp).clip(shape)
     val styled = when (style) {
-        HomeStyle.HUD -> base.background(Neon.Cyan.copy(alpha = 0.06f)).border(1.dp, Neon.Cyan.copy(alpha = 0.55f), shape)
+        HomeStyle.HUD, HomeStyle.TERMINAL -> base.background(accent.copy(alpha = 0.06f)).border(1.dp, accent.copy(alpha = 0.55f), shape)
         HomeStyle.GLASS -> base.background(Color.White.copy(alpha = 0.08f)).border(1.dp, Neon.Edge, shape)
         HomeStyle.TEXT -> base.border(1.dp, Aura.Line, shape)
         else -> base.background(Color(0x66000000)).border(1.dp, Aura.Line, shape)
     }
     Row(styled.clickable(onClick = onClick).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (style == HomeStyle.HUD) {
-            Text("> search / command_", color = Neon.Cyan, fontFamily = Mono, fontSize = 14.sp)
-        } else {
-            Text("⌕", color = style.accent.copy(alpha = 0.8f), fontSize = 18.sp)
-            Spacer(Modifier.width(12.dp))
-            Text("Search apps, contacts, maths, web", color = style.accent.copy(alpha = 0.55f), fontSize = 14.sp)
+        when (style) {
+            HomeStyle.HUD -> Text("> search / command_", color = accent, fontFamily = Mono, fontSize = 14.sp)
+            HomeStyle.TERMINAL -> Text("$ search or run a command █", color = accent, fontFamily = Mono, fontSize = 14.sp)
+            else -> {
+                Text("⌕", color = accent.copy(alpha = 0.8f), fontSize = 18.sp)
+                Spacer(Modifier.width(12.dp))
+                Text("Search, or try: torch · timer 5 min · 5 km in mi", color = accent.copy(alpha = 0.55f), fontSize = 14.sp, maxLines = 1)
+            }
         }
     }
 }
@@ -200,15 +226,16 @@ private fun EmptyFavouritesHint(ui: HomeUi, color: Color = Aura.Dim) {
 @Composable
 private fun TextHome(ui: HomeUi) {
     val context = LocalContext.current
+    val ink = ui.style.accent
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 32.dp)) {
         Spacer(Modifier.height(18.dp))
-        ui.stats?.let { Text(statsLine(it), color = Aura.Dim, fontSize = 11.sp, fontFamily = Mono, letterSpacing = 0.3.sp) }
+        ui.stats?.let { Text(statsLine(it), color = ink.copy(alpha = 0.6f), fontSize = 11.sp, fontFamily = Mono, letterSpacing = 0.3.sp) }
         Spacer(Modifier.height(36.dp))
-        Text(clockText(context, ui.now), color = Aura.Ink, fontSize = 88.sp, fontWeight = FontWeight.Thin, lineHeight = 88.sp)
-        Text(dateText(ui.now).lowercase(), color = Aura.Dim, fontSize = 17.sp, fontWeight = FontWeight.Light)
+        Text(clockText(context, ui.now), color = ink, fontSize = 88.sp, fontWeight = FontWeight.Thin, lineHeight = 88.sp)
+        Text(dateText(ui.now).lowercase(), color = ink.copy(alpha = 0.6f), fontSize = 17.sp, fontWeight = FontWeight.Light)
         ui.widgets?.let { Spacer(Modifier.height(24.dp)); Box(Modifier.offset(x = (-20).dp).fillMaxWidth()) { it() } }
         Spacer(Modifier.weight(1f))
-        ui.favourites.forEach { AppText(it, ui.actions, size = 30.sp) }
+        ui.favourites.forEach { AppText(it, ui.actions, size = 30.sp, color = ink) }
         EmptyFavouritesHint(ui)
         Spacer(Modifier.height(28.dp))
         SearchPill(HomeStyle.TEXT, ui.onSearch)
@@ -218,12 +245,12 @@ private fun TextHome(ui: HomeUi) {
 
 // ------------------------------------------------------------------ HUD
 
-private val Glow = Shadow(color = Neon.Cyan.copy(alpha = 0.85f), blurRadius = 22f)
+private fun glow(c: Color) = Shadow(color = c.copy(alpha = 0.85f), blurRadius = 22f)
 
 @Composable
 private fun HudHome(ui: HomeUi) {
     val context = LocalContext.current
-    val c = Neon.Cyan
+    val c = ui.style.accent
     val s = ui.stats
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(14.dp))
@@ -236,9 +263,9 @@ private fun HudHome(ui: HomeUi) {
         if (s != null) {
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Gauge("BATT", s.battery, if (s.charging) "CHARGING" else "${s.battery.coerceAtLeast(0)}%")
-                Gauge("RAM", s.ramPct, "IN USE")
-                Gauge("STOR", s.storagePct, StatsFormat.size(s.storageFree) + " FREE")
+                Gauge("BATT", s.battery, if (s.charging) "CHARGING" else "${s.battery.coerceAtLeast(0)}%", c)
+                Gauge("RAM", s.ramPct, "IN USE", c)
+                Gauge("STOR", s.storagePct, StatsFormat.size(s.storageFree) + " FREE", c)
             }
             Spacer(Modifier.height(12.dp))
             Text(
@@ -251,7 +278,7 @@ private fun HudHome(ui: HomeUi) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 clockText(context, ui.now), color = c, fontFamily = Mono, fontSize = 72.sp, fontWeight = FontWeight.Light,
-                lineHeight = 72.sp, style = TextStyle(shadow = Glow),
+                lineHeight = 72.sp, style = TextStyle(shadow = glow(c)),
             )
             Text(":" + SimpleDateFormat("ss", Locale.US).format(Date(ui.now)), color = c.copy(alpha = 0.55f), fontFamily = Mono, fontSize = 24.sp, modifier = Modifier.padding(bottom = 10.dp, start = 4.dp))
         }
@@ -268,18 +295,18 @@ private fun HudHome(ui: HomeUi) {
         }
         EmptyFavouritesHint(ui, c.copy(alpha = 0.6f))
         Spacer(Modifier.height(22.dp))
-        HudFrame { SearchPill(HomeStyle.HUD, ui.onSearch) }
+        HudFrame(c) { SearchPill(HomeStyle.HUD, ui.onSearch) }
         Spacer(Modifier.height(14.dp))
     }
 }
 
 /** Corner brackets around content, like a targeting reticle. */
 @Composable
-private fun HudFrame(content: @Composable () -> Unit) {
+private fun HudFrame(color: Color, content: @Composable () -> Unit) {
     Box {
         content()
         Canvas(Modifier.matchParentSize()) {
-            val l = 14.dp.toPx(); val w = 2.dp.toPx(); val c = Neon.Cyan
+            val l = 14.dp.toPx(); val w = 2.dp.toPx(); val c = color
             listOf(Offset(0f, 0f) to Offset(1f, 1f), Offset(size.width, 0f) to Offset(-1f, 1f),
                 Offset(0f, size.height) to Offset(1f, -1f), Offset(size.width, size.height) to Offset(-1f, -1f)).forEach { (p, d) ->
                 drawLine(c, p, Offset(p.x + l * d.x, p.y), w)
@@ -290,8 +317,7 @@ private fun HudFrame(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Gauge(label: String, pct: Int, sub: String) {
-    val c = Neon.Cyan
+private fun Gauge(label: String, pct: Int, sub: String, c: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(88.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
@@ -310,10 +336,56 @@ private fun Gauge(label: String, pct: Int, sub: String) {
                         Offset(cx + (cos(a) * r2).toFloat(), cy + (sin(a) * r2).toFloat()), 1.dp.toPx())
                 }
             }
-            Text(if (pct >= 0) "$pct" else "–", color = c, fontFamily = Mono, fontSize = 22.sp, style = TextStyle(shadow = Glow))
+            Text(if (pct >= 0) "$pct" else "–", color = c, fontFamily = Mono, fontSize = 22.sp, style = TextStyle(shadow = glow(c)))
         }
         Text(label, color = c, fontFamily = Mono, fontSize = 11.sp, letterSpacing = 1.5.sp)
         Text(sub, color = c.copy(alpha = 0.55f), fontFamily = Mono, fontSize = 9.sp)
+    }
+}
+
+// ------------------------------------------------------------------ TERMINAL
+
+@Composable
+private fun TerminalHome(ui: HomeUi) {
+    val context = LocalContext.current
+    val c = ui.style.accent
+    val s = ui.stats
+    @Composable
+    fun Prompt(cmd: String) {
+        Text("you@launcher-ad:~$ $cmd", color = c.copy(alpha = 0.55f), fontFamily = Mono, fontSize = 13.sp)
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {
+        Spacer(Modifier.height(14.dp))
+        Text("LAUNCHER-AD TERMINAL v2 · ${android.os.Build.MODEL.lowercase()} · tty1", color = c.copy(alpha = 0.4f), fontFamily = Mono, fontSize = 11.sp)
+        Spacer(Modifier.height(18.dp))
+        Prompt("date")
+        Text(
+            clockText(context, ui.now), color = c, fontFamily = Mono, fontSize = 68.sp, fontWeight = FontWeight.Light,
+            lineHeight = 70.sp, style = TextStyle(shadow = glow(c)),
+        )
+        Text(dateText(ui.now, "EEE d MMM yyyy  HH:mm:ss"), color = c.copy(alpha = 0.85f), fontFamily = Mono, fontSize = 13.sp)
+        if (s != null) {
+            Spacer(Modifier.height(14.dp))
+            Prompt("status")
+            Text(
+                "bat  ${s.battery.coerceAtLeast(0)}%${if (s.charging) " +chg" else ""}   ram ${s.ramPct.coerceAtLeast(0)}%\n" +
+                    "disk ${StatsFormat.size(s.storageFree)} free\nnet  ↓ ${StatsFormat.speed(s.down)}  ↑ ${StatsFormat.speed(s.up)}",
+                color = c.copy(alpha = 0.85f), fontFamily = Mono, fontSize = 13.sp, lineHeight = 19.sp,
+            )
+        }
+        ui.widgets?.let { Spacer(Modifier.height(16.dp)); Box(Modifier.offset(x = (-12).dp).fillMaxWidth()) { it() } }
+        Spacer(Modifier.weight(1f))
+        Prompt("ls ~/favourites")
+        ui.favourites.forEach { app ->
+            AppText(
+                app, ui.actions, size = 18.sp, color = c, weight = FontWeight.Normal, family = Mono,
+                prefix = "./", label = app.label.lowercase().replace(' ', '-'),
+            )
+        }
+        EmptyFavouritesHint(ui, c.copy(alpha = 0.6f))
+        Spacer(Modifier.height(18.dp))
+        SearchPill(HomeStyle.TERMINAL, ui.onSearch)
+        Spacer(Modifier.height(14.dp))
     }
 }
 

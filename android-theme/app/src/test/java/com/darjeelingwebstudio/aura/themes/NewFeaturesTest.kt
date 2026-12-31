@@ -13,6 +13,15 @@ import com.darjeelingwebstudio.aura.themes.launcher.SavedGesture
 import com.darjeelingwebstudio.aura.themes.launcher.StatsFormat
 import com.darjeelingwebstudio.aura.themes.launcher.StrokeKind
 import com.darjeelingwebstudio.aura.themes.launcher.Unistroke
+import com.darjeelingwebstudio.aura.themes.launcher.Units
+import com.darjeelingwebstudio.aura.themes.launcher.QuickActions
+import com.darjeelingwebstudio.aura.themes.launcher.Usage
+import com.darjeelingwebstudio.aura.themes.launcher.WeatherCodes
+import com.darjeelingwebstudio.aura.themes.launcher.LauncherPrefs
+import com.darjeelingwebstudio.aura.themes.launcher.GestureSlot
+import com.darjeelingwebstudio.aura.themes.launcher.HomeStyle
+import com.darjeelingwebstudio.aura.themes.launcher.Accent
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -99,5 +108,76 @@ class NewFeaturesTest {
         assertEquals("1.2 MB/s", StatsFormat.speed(1_250_000))
         assertEquals("40 KB/s", StatsFormat.speed(41_000))
         assertEquals("82 GB", StatsFormat.size(82L shl 30))
+    }
+
+    @Test fun units() {
+        assertEquals("3.107 mi", Units.convert("5 km in mi"))
+        assertEquals("86 f", Units.convert("30 c to f"))
+        assertEquals("154.324 lb", Units.convert("70 kg = lb"))
+        assertEquals("2048 mb", Units.convert("2 gb in mb"))
+        assertEquals("182.88 cm", Units.convert("6 ft to cm"))
+        assertNull(Units.convert("5 km in kg"))
+        assertNull(Units.convert("hello"))
+    }
+
+    @Test fun quickActions() {
+        assertEquals(Command.Torch, QuickActions.parse("Torch"))
+        assertEquals(Command.Timer(300, "5 min"), QuickActions.parse("timer 5 min"))
+        assertEquals(Command.Timer(300, "5 min"), QuickActions.parse("timer 5"))
+        assertEquals(Command.Timer(90, "90 sec"), QuickActions.parse("90 sec"))
+        assertEquals(Command.Timer(7200, "2 hr"), QuickActions.parse("2 hours timer"))
+        assertEquals(Command.Alarm(6, 30), QuickActions.parse("alarm 6:30"))
+        assertEquals(Command.Alarm(19, 0), QuickActions.parse("alarm 7pm"))
+        assertEquals(Command.Alarm(0, 15), QuickActions.parse("wake me at 12:15 am"))
+        assertEquals(Command.Note("Buy milk"), QuickActions.parse("note Buy milk"))
+        assertNull(QuickActions.parse("whatsapp"))
+        assertNull(QuickActions.parse("2024"))
+        assertNull(QuickActions.parse("alarm 25:00"))
+        // In search, quick actions come first.
+        assertEquals(Command.Torch, Commands.search("torch", emptyList(), emptyList(), true)[0])
+        assertEquals(Command.Answer("5 km in mi", "3.107 mi"), Commands.search("5 km in mi", emptyList(), emptyList(), true)[0])
+    }
+
+    @Test fun usageSuggestions() {
+        val m = mutableMapOf<String, IntArray>()
+        repeat(5) { Usage.record(m, "news", 8) }       // morning
+        repeat(3) { Usage.record(m, "netflix", 21) }   // evening
+        Usage.record(m, "netflix", 9)
+        assertEquals(listOf("news", "netflix"), Usage.suggest(m, listOf("news", "netflix", "never"), 9))
+        assertEquals(listOf("netflix", "news"), Usage.suggest(m, listOf("news", "netflix", "never"), 22))
+        val back = Usage.decode(Usage.encode(m))
+        assertEquals(m.keys, back.keys)
+        assertTrue(m.getValue("news").contentEquals(back.getValue("news")))
+    }
+
+    @Test fun weatherParsing() {
+        val json = """{"current":{"temperature_2m":13.6,"weather_code":45},"daily":{"temperature_2m_max":[16.2],"temperature_2m_min":[8.9]}}"""
+        val w = WeatherCodes.parse(json, "Darjeeling", 1L)!!
+        assertEquals(13.6, w.tempC, 0.001)
+        assertEquals("Fog", w.description)
+        assertEquals(16.2, w.highC!!, 0.001)
+        assertEquals(w, WeatherCodes.decode(WeatherCodes.encode(w)))
+        assertNull(WeatherCodes.parse("{}", null, 1L))
+    }
+
+    @Test fun backupRestoreAndMigration() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val prefs = LauncherPrefs(ctx)
+        prefs.style = HomeStyle.TERMINAL
+        prefs.accent = Accent.AMBER
+        prefs.note = "hello"
+        prefs.setAction(GestureSlot.SWIPE_LEFT, "torch")
+        val json = prefs.exportJson()
+        prefs.style = HomeStyle.TEXT; prefs.accent = Accent.AUTO; prefs.note = ""; prefs.setAction(GestureSlot.SWIPE_LEFT, "none")
+        assertTrue(prefs.importJson(json))
+        assertEquals(HomeStyle.TERMINAL, prefs.style)
+        assertEquals(Accent.AMBER, prefs.accent)
+        assertEquals("hello", prefs.note)
+        assertEquals("torch", prefs.action(GestureSlot.SWIPE_LEFT))
+        assertTrue(!prefs.importJson("{\"app\":\"Other\"}"))
+        // Older versions stored a bare app key for swipes.
+        ctx.getSharedPreferences("launcher_ad", 0).edit().putString("swipe_right", "com.whatsapp/com.whatsapp.Main|0").commit()
+        assertEquals("app:com.whatsapp/com.whatsapp.Main|0", prefs.action(GestureSlot.SWIPE_RIGHT))
+        assertEquals("drawer", prefs.action(GestureSlot.SWIPE_UP))
     }
 }

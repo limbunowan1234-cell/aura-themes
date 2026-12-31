@@ -62,3 +62,55 @@ object Calc {
         }
     }
 }
+
+/** "5 km in mi", "30 c to f", "2 gb in mb", "70 kg = lb". */
+object Units {
+    private class U(val dim: String, val factor: Double)
+
+    private val table: Map<String, U> = buildMap {
+        fun add(dim: String, factor: Double, vararg names: String) = names.forEach { put(it, U(dim, factor)) }
+        add("len", 0.001, "mm", "millimetre", "millimeter", "millimeters", "millimetres")
+        add("len", 0.01, "cm", "centimetre", "centimeter", "centimeters", "centimetres")
+        add("len", 1.0, "m", "metre", "meter", "meters", "metres")
+        add("len", 1000.0, "km", "kilometre", "kilometer", "kilometers", "kilometres")
+        add("len", 0.0254, "in", "inch", "inches")
+        add("len", 0.3048, "ft", "foot", "feet")
+        add("len", 0.9144, "yd", "yard", "yards")
+        add("len", 1609.344, "mi", "mile", "miles")
+        add("mass", 0.001, "g", "gram", "grams")
+        add("mass", 1.0, "kg", "kilo", "kilos", "kilogram", "kilograms")
+        add("mass", 0.45359237, "lb", "lbs", "pound", "pounds")
+        add("mass", 0.028349523125, "oz", "ounce", "ounces")
+        add("vol", 0.001, "ml", "millilitre", "milliliter")
+        add("vol", 1.0, "l", "litre", "liter", "litres", "liters")
+        add("vol", 3.785411784, "gal", "gallon", "gallons")
+        add("speed", 1.0, "kmh", "kph", "km/h")
+        add("speed", 1.609344, "mph")
+        add("data", 1.0, "kb")
+        add("data", 1024.0, "mb")
+        add("data", 1024.0 * 1024, "gb")
+        add("data", 1024.0 * 1024 * 1024, "tb")
+        add("temp", 0.0, "c", "°c", "celsius")
+        add("temp", 0.0, "f", "°f", "fahrenheit")
+        add("temp", 0.0, "k", "kelvin")
+    }
+
+    private val pattern = Regex("""^(-?\d+(?:\.\d+)?)\s*([a-z°/]+)\s+(?:in|to|=|as)\s+([a-z°/]+)$""")
+
+    fun convert(input: String): String? {
+        val m = pattern.find(input.trim().lowercase()) ?: return null
+        val value = m.groupValues[1].toDouble()
+        val (fromName, toName) = m.groupValues[2] to m.groupValues[3]
+        val from = table[fromName] ?: return null
+        val to = table[toName] ?: return null
+        if (from.dim != to.dim) return null
+        val result = if (from.dim == "temp") {
+            val c = when (fromName.removePrefix("°").first()) { 'f' -> (value - 32) * 5 / 9; 'k' -> value - 273.15; else -> value }
+            when (toName.removePrefix("°").first()) { 'f' -> c * 9 / 5 + 32; 'k' -> c + 273.15; else -> c }
+        } else {
+            value * from.factor / to.factor
+        }
+        val rounded = Math.round(result * 1000.0) / 1000.0
+        return Calc.format(rounded) + " " + toName
+    }
+}
