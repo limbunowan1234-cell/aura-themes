@@ -53,6 +53,7 @@ fun AuraAppTheme(content: @Composable () -> Unit) {
             secondaryContainer = Aura.Raised,
             onSecondaryContainer = Aura.Ink,
         ),
+        typography = AuraTypography,
         content = content,
     )
 }

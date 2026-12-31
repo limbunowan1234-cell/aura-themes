@@ -14,6 +14,9 @@ import com.darjeelingwebstudio.aura.themes.launcher.StatsFormat
 import com.darjeelingwebstudio.aura.themes.launcher.StrokeKind
 import com.darjeelingwebstudio.aura.themes.launcher.Unistroke
 import com.darjeelingwebstudio.aura.themes.launcher.Units
+import com.darjeelingwebstudio.aura.themes.launcher.DateWords
+import com.darjeelingwebstudio.aura.themes.launcher.TimeMath
+import com.darjeelingwebstudio.aura.themes.launcher.CountdownEvent
 import com.darjeelingwebstudio.aura.themes.launcher.QuickActions
 import com.darjeelingwebstudio.aura.themes.launcher.Usage
 import com.darjeelingwebstudio.aura.themes.launcher.WeatherCodes
@@ -179,5 +182,28 @@ class NewFeaturesTest {
         ctx.getSharedPreferences("launcher_ad", 0).edit().putString("swipe_right", "com.whatsapp/com.whatsapp.Main|0").commit()
         assertEquals("app:com.whatsapp/com.whatsapp.Main|0", prefs.action(GestureSlot.SWIPE_RIGHT))
         assertEquals("drawer", prefs.action(GestureSlot.SWIPE_UP))
+    }
+
+    @Test fun dateWordsAndTime() {
+        assertEquals("FIRST", DateWords.ordinal(1))
+        assertEquals("TWELFTH", DateWords.ordinal(12))
+        assertEquals("TWENTIETH", DateWords.ordinal(20))
+        assertEquals("TWENTY-SECOND", DateWords.ordinal(22))
+        assertEquals("THIRTY-FIRST", DateWords.ordinal(31))
+        val zone = java.time.ZoneId.of("Asia/Kolkata")
+        val noon = java.time.ZonedDateTime.of(2026, 12, 31, 12, 0, 0, 0, zone)
+        val p = TimeMath.progress(noon)
+        assertEquals(0.5f, p.day, 0.001f)
+        assertEquals(365, p.dayOfYear); assertEquals(0, p.daysLeft)
+        assertTrue(p.year > 0.99f)
+        assertEquals("9" to "days", TimeMath.countdown(noon, java.time.LocalDate.of(2027, 1, 9)))
+        assertEquals("12 h 0 m" to "to go", TimeMath.countdown(noon, java.time.LocalDate.of(2027, 1, 1)))
+        assertEquals("Today" to "it's here", TimeMath.countdown(noon, java.time.LocalDate.of(2026, 12, 31)))
+        assertEquals("+0:15 h", TimeMath.offsetFrom(noon, java.time.ZoneId.of("Asia/Kathmandu")))
+        assertEquals("−5:30 h", TimeMath.offsetFrom(noon, java.time.ZoneId.of("UTC")))
+        assertEquals("same time", TimeMath.offsetFrom(noon, zone))
+        val ev = CountdownEvent("Dashain", java.time.LocalDate.of(2027, 10, 9))
+        assertEquals(ev, CountdownEvent.decode(ev.encode()))
+        assertNull(CountdownEvent.decode("broken"))
     }
 }

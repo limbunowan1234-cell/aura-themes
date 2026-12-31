@@ -19,6 +19,12 @@ Rendered from the real Compose UI at Galaxy S24 size (`./gradlew testDebugUnitTe
 |---|---|---|---|---|
 | ![](screens/19-card-weather.jpg) | ![](screens/20-card-agenda.jpg) | ![](screens/21-card-note-amber.jpg) | ![](screens/22-card-screen-time.jpg) | ![](screens/23-accent-red.jpg) |
 
+**Advanced widgets and Control Center** (Big date, Analog, World clock, Month, Countdown, Year progress, System monitor, Quick toggles):
+
+| Big date | Glass | HUD | Month | Terminal | Control Center |
+|---|---|---|---|---|---|
+| ![](screens/26-widget-big-date.jpg) | ![](screens/27-widgets-glass.jpg) | ![](screens/28-widgets-hud.jpg) | ![](screens/29-widgets-month.jpg) | ![](screens/30-widgets-terminal.jpg) | ![](screens/31-control-center.jpg) |
+
 **Quick actions in search:**
 
 | timer 10 min | 5 km in mi |
@@ -40,6 +46,9 @@ If Maven Central rate-limits Robolectric's downloads, add `-ProbolectricRepo=htt
 | | |
 |---|---|
 | **6 home styles** | **Text** (words only, Olauncher/Niagara-like), **HUD** (sci-fi gauges for battery/RAM/storage, network speed, seconds), **Orbit** (favourites circle the eclipse; drag to spin), **Glass** (frosted neon cards), **Terminal** (command-line look over falling code), **Eclipse** (icon dock + clock). Switch any time from the long-press menu. |
+| **Advanced widgets** | Big date (day, ordinal date and month in giant letters; on by default), Analog clock, World clock (pick 4 of 25 cities), Month calendar, Countdown (tap to set), Year progress, System monitor rings, Quick toggles. Stack height follows each card; optional auto-rotate every 7 s. |
+| **Control Center** | Swipe down opens Launcher AD's own themed panel (big date, toggles, stats, note) with a button for Android notifications. The system shade itself can't be restyled by any launcher. |
+| **Type** | Sora for clocks and display text, Inter for the interface (both SIL Open Font License, licences in `app/src/main/assets/licenses`). Text style's clock is now a widget card. |
 | **Accent colours** | Style default, White, Cyan, Matrix green, Amber, Red, Violet, Pink, or **Wallpaper** (the wallpaper's main colour, brightened for black). |
 | **Built-in cards** | Add widget → Launcher AD cards: **Weather** (Open-Meteo, no account; asks for rough location), **Agenda** (next events; asks for calendar), **Quick note**, **Screen time** (today's total + top apps; needs Usage access). They slide in the widget stack with app widgets and can be reordered/removed in Edit widgets. |
 | **Quick actions** | Type in search: `torch`, `timer 10 min`, `90 sec`, `alarm 6:30` / `alarm 7pm`, `note buy milk`, unit conversions (`5 km in mi`, `30 c to f`, `70 kg = lb`, `2 gb in mb`), plus calendar events by title. |

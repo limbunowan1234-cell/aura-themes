@@ -90,6 +90,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.darjeelingwebstudio.aura.themes.MainActivity
 import com.darjeelingwebstudio.aura.themes.ui.Aura
+import com.darjeelingwebstudio.aura.themes.ui.Sora
 import com.darjeelingwebstudio.aura.themes.widget.EclipseWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -157,7 +158,7 @@ internal sealed interface StackPage {
     /** A built-in Launcher AD card. */
     data class Card(val kind: CardKind) : StackPage {
         override val key get() = "card-${kind.id}"
-        override val heightDp get() = 150
+        override val heightDp get() = kind.heightDp
     }
 
     /** Stand-in page for screenshot tests. */
@@ -169,6 +170,7 @@ internal sealed interface StackPage {
 internal fun WidgetStack(
     pages: List<StackPage>,
     initialPage: Int = 0,
+    autoRotate: Boolean = false,
     content: @Composable (StackPage, slide: (Int) -> Unit) -> Unit,
 ) {
     if (pages.isEmpty()) return
@@ -183,7 +185,20 @@ internal fun WidgetStack(
         if (pages.size > lastCount) state.animateScrollToPage(pages.size - 1)
         lastCount = pages.size
     }
-    val height = pages.maxOf { it.heightDp }.dp
+    // Smart Stack-style: optionally slide to the next page every few seconds.
+    LaunchedEffect(autoRotate, pages.size) {
+        if (!autoRotate || pages.size < 2) return@LaunchedEffect
+        while (true) {
+            delay(7000)
+            if (!state.isScrollInProgress) state.animateScrollToPage((state.currentPage + 1) % pages.size)
+        }
+    }
+    // Height follows the page you're on (and the one you're sliding to).
+    val target = maxOf(
+        pages[state.currentPage.coerceIn(0, pages.size - 1)].heightDp,
+        pages[state.targetPage.coerceIn(0, pages.size - 1)].heightDp,
+    )
+    val height by androidx.compose.animation.core.animateDpAsState(target.dp, label = "stackHeight")
     HorizontalPager(
         state = state,
         key = { pages[it].key },
@@ -282,7 +297,7 @@ internal fun HomeWidget(modifier: Modifier = Modifier) {
         Text("Launcher AD", color = Aura.Ink, fontSize = 16.sp, fontWeight = FontWeight.Medium)
         Text(day, color = Aura.Dim, fontSize = 12.sp)
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(time, color = Aura.Ink, fontSize = 64.sp, fontWeight = FontWeight.Light, lineHeight = 64.sp)
+            Text(time, color = Aura.Ink, fontSize = 64.sp, fontWeight = FontWeight.Light, lineHeight = 64.sp, fontFamily = Sora)
             Spacer(Modifier.weight(1f))
             Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(bottom = 10.dp)) {
                 if (battery >= 0) {
@@ -373,6 +388,8 @@ internal fun HomeMenu(
     onGestures: () -> Unit,
     onHidden: () -> Unit,
     onOpenStudio: () -> Unit,
+    autoRotate: Boolean = false,
+    onToggleAutoRotate: () -> Unit = {},
 ) {
     Box(
         Modifier.fillMaxSize().background(Color(0x99000000)).pointerInput(Unit) { detectTapGestures { onDismiss() } },
@@ -424,6 +441,7 @@ internal fun HomeMenu(
             MenuToggle("Animated background", "Moving space scene that reacts to tilt", animated, onToggleAnimated)
             MenuToggle("Live stats", "Battery, RAM, storage, network speed", showStats, onToggleStats)
             if (style == HomeStyle.ECLIPSE) MenuToggle("Eclipse clock", null, showClock, onToggleClock)
+            MenuToggle("Auto-rotate widgets", "Slide to the next card every 7 seconds", autoRotate, onToggleAutoRotate)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = onAddWidget, modifier = Modifier.weight(1f),

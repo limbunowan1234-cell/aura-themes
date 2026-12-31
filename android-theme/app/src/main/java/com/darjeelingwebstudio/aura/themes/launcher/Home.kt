@@ -95,6 +95,12 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
     var actionsBySlot by remember { mutableStateOf(GestureSlot.entries.associateWith { prefs.action(it) }) }
     var cards by remember { mutableStateOf(prefs.cards.mapNotNull { CardKind.of(it) }) }
     var note by remember { mutableStateOf(prefs.note) }
+    var worldCities by remember { mutableStateOf(prefs.worldCities) }
+    var countdown by remember { mutableStateOf(CountdownEvent.decode(prefs.countdown) ?: CountdownEvent.default(java.time.LocalDate.now())) }
+    var autoRotate by remember { mutableStateOf(prefs.autoRotate) }
+    var controlCenter by remember { mutableStateOf(false) }
+    var cityChooser by remember { mutableStateOf(false) }
+    var countdownEditor by remember { mutableStateOf(false) }
     val usage = remember { prefs.usage }
     var usageTick by remember { mutableIntStateOf(0) }
 
@@ -153,6 +159,7 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
     }
     LaunchedEffect(homePresses) {
         drawerOpen = false; homeMenu = false; picker = false; editing = false; noteEditor = false
+        controlCenter = false; cityChooser = false; countdownEditor = false
         gestureSettings = false; hiddenPanel = false; choose = null; drawFor = null
     }
 
@@ -280,7 +287,13 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
             action.startsWith("app:") -> byKey[action.removePrefix("app:")]?.let(::launch) ?: toast("That app isn't installed any more")
             action == "drawer" -> { drawerKeyboard = false; drawerOpen = true }
             action == "search" -> { drawerKeyboard = true; drawerOpen = true }
-            action == "notifications" -> expandNotifications(context)
+            action == "notifications" -> { controlCenter = false; expandNotifications(context) }
+            action == "control" -> controlCenter = true
+            action == "wifi" -> if (!start(Intent(Settings.Panel.ACTION_INTERNET_CONNECTIVITY))) start(Intent(Settings.ACTION_WIFI_SETTINGS))
+            action == "bluetooth" -> start(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+            action == "alarms" -> if (!start(Intent(AlarmClock.ACTION_SHOW_ALARMS))) toast("No clock app")
+            action == "display" -> start(Intent(Settings.ACTION_DISPLAY_SETTINGS))
+            action == "settings" -> start(Intent(Settings.ACTION_SETTINGS))
             action == "lock" -> if (!LockService.lock()) toast("Lock: long-press home → Gestures to switch it on")
             action == "torch" -> toggleTorch()
             action == "camera" -> if (!start(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))) toast("No camera app")
@@ -320,6 +333,8 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
     }
     val accentColor = accent.color ?: wallpaperAccent
 
+    val stats = rememberStats()
+    val now = rememberNow()
     val pages = buildList {
         if (style == HomeStyle.ECLIPSE && showClock) add(StackPage.Clock)
         cards.forEach { add(StackPage.Card(it)) }
@@ -327,7 +342,7 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
     }
     val stack: (@Composable () -> Unit)? = if (pages.isEmpty()) null else {
         {
-            WidgetStack(pages) { page, slide ->
+            WidgetStack(pages, autoRotate = autoRotate && !editing) { page, slide ->
                 when (page) {
                     is StackPage.Clock -> HomeWidget(Modifier.padding(horizontal = 28.dp))
                     is StackPage.Hosted -> HostedWidget(widgets, page.widget, editing, slide)
@@ -340,6 +355,14 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
                         onRemove = { setCards(cards - page.kind) },
                     ) {
                         when (page.kind) {
+                            CardKind.BIG_DATE -> BigDateCard(style, now)
+                            CardKind.ANALOG -> AnalogClockCard(style, now)
+                            CardKind.WORLD -> WorldClockCard(style, now, worldCities) { cityChooser = true }
+                            CardKind.MONTH -> MonthCard(style, now)
+                            CardKind.COUNTDOWN -> CountdownCard(style, now, countdown) { countdownEditor = true }
+                            CardKind.YEAR -> YearProgressCard(style, now)
+                            CardKind.SYSTEM -> SystemCard(style, stats)
+                            CardKind.TOGGLES -> TogglesCard(style, standardToggles(torchOn, ::runAction))
                             CardKind.WEATHER -> WeatherCard(style, weather, locationAllowed) { locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
                             CardKind.AGENDA -> AgendaCard(style, agenda, calendarAllowed,
                                 onAllow = { calendarPermission.launch(Manifest.permission.READ_CALENDAR) },
@@ -355,9 +378,6 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
             }
         }
     }
-    val stats = rememberStats()
-    val now = rememberNow()
-
     CompositionLocalProvider(LocalAccent provides accentColor) {
         Box(
             Modifier.fillMaxSize().homeGestures(
@@ -368,7 +388,7 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
             ),
         ) {
             if (animated) {
-                LiveBackground(style)
+                LiveBackground(style, compact = stack != null)
             } else if (style != HomeStyle.ECLIPSE) {
                 // Keep text readable on any wallpaper.
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x80000000), Color(0x33000000), Color(0x99000000)))))
@@ -441,6 +461,8 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
                     onEditWidgets = { homeMenu = false; editing = true },
                     onGestures = { homeMenu = false; gestureSettings = true },
                     onHidden = { homeMenu = false; hiddenPanel = true },
+                    autoRotate = autoRotate,
+                    onToggleAutoRotate = { autoRotate = !autoRotate; prefs.autoRotate = autoRotate },
                     onOpenStudio = {
                         homeMenu = false
                         context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -504,6 +526,30 @@ fun HomeScreen(homePresses: Int, widgets: WidgetController) {
                     },
                     onCancel = { drawFor = null },
                 )
+            }
+
+            AnimatedVisibility(
+                visible = controlCenter,
+                enter = slideInVertically { -it / 3 } + fadeIn(),
+                exit = slideOutVertically { -it / 3 } + fadeOut(),
+            ) {
+                BackHandler { controlCenter = false }
+                ControlCenter(
+                    style, now, stats, torchOn, note,
+                    onAction = { a -> if (a != "torch") controlCenter = false; runAction(a) },
+                    onNote = { controlCenter = false; noteEditor = true },
+                    onClose = { controlCenter = false },
+                )
+            }
+
+            if (cityChooser) {
+                BackHandler { cityChooser = false }
+                WorldCityChooser(worldCities, onSave = { worldCities = it; prefs.worldCities = it; cityChooser = false }, onClose = { cityChooser = false })
+            }
+
+            if (countdownEditor) {
+                BackHandler { countdownEditor = false }
+                CountdownEditor(countdown, onSave = { countdown = it; prefs.countdown = it.encode(); countdownEditor = false }, onCancel = { countdownEditor = false })
             }
 
             if (noteEditor) {

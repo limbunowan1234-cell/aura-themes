@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.darjeelingwebstudio.aura.themes.ui.Aura
+import com.darjeelingwebstudio.aura.themes.ui.Sora
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -56,7 +57,15 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Built-in cards that can join the widget stack (Kvaesitso / Nothing-style). */
-enum class CardKind(val id: String, val title: String, val blurb: String) {
+enum class CardKind(val id: String, val title: String, val blurb: String, val heightDp: Int = 150) {
+    BIG_DATE("bigdate", "Big date", "Day, date and month in full, giant letters", 290),
+    ANALOG("analog", "Analog clock", "Ticking hands in your accent colour", 230),
+    WORLD("world", "World clock", "Times in up to 4 cities, tap to choose", 190),
+    MONTH("month", "Month calendar", "This month with today marked", 260),
+    COUNTDOWN("countdown", "Countdown", "Days left to an event you choose"),
+    YEAR("year", "Year progress", "How much of the day, month and year is done", 170),
+    SYSTEM("system", "System monitor", "Battery, RAM and storage rings + network", 180),
+    TOGGLES("toggles", "Quick toggles", "Torch, Wi-Fi, Bluetooth, lock, camera, alarms", 130),
     WEATHER("weather", "Weather", "Temperature and sky where you are"),
     AGENDA("agenda", "Agenda", "Your next calendar events"),
     NOTE("note", "Quick note", "A note on your home screen"),
@@ -138,10 +147,10 @@ object CardData {
 
 /** Card frame that matches the home style. */
 @Composable
-fun StyledCard(style: HomeStyle, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun StyledCard(style: HomeStyle, onClick: (() -> Unit)? = null, height: Int = 150, content: @Composable ColumnScope.() -> Unit) {
     val accent = style.accent
     val click = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
-    val base = Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(150.dp)
+    val base = Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(height.dp)
     when (style) {
         HomeStyle.GLASS -> GlassCard(base.then(click), padding = 18, content = content)
         HomeStyle.HUD, HomeStyle.TERMINAL -> Column(
@@ -149,13 +158,17 @@ fun StyledCard(style: HomeStyle, onClick: (() -> Unit)? = null, content: @Compos
                 .border(1.dp, accent.copy(alpha = 0.4f), RoundedCornerShape(4.dp)).then(click).padding(16.dp),
             content = content,
         )
-        HomeStyle.TEXT -> Column(base.clip(RoundedCornerShape(20.dp)).then(click).padding(horizontal = 8.dp, vertical = 12.dp), content = content)
+        HomeStyle.TEXT -> Column(
+            base.clip(RoundedCornerShape(28.dp)).background(TextCardFill)
+                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(28.dp)).then(click).padding(horizontal = 22.dp, vertical = 16.dp),
+            content = content,
+        )
         else -> Column(base.clip(RoundedCornerShape(22.dp)).background(Color(0xCC111113)).then(click).padding(18.dp), content = content)
     }
 }
 
 @Composable
-private fun CardTitle(style: HomeStyle, text: String) {
+internal fun CardTitle(style: HomeStyle, text: String) {
     Text(
         if (style.mono) "// ${text.uppercase()}" else text, color = style.accent.copy(alpha = 0.6f),
         fontSize = 12.sp, fontFamily = if (style.mono) FontFamily.Monospace else null, letterSpacing = if (style.mono) 1.sp else 0.sp,
@@ -173,7 +186,7 @@ fun WeatherCard(style: HomeStyle, weather: WeatherNow?, allowed: Boolean, onAllo
             weather == null -> { Spacer(Modifier.height(10.dp)); Text("Getting weather…", color = accent.copy(alpha = 0.7f), fontSize = 16.sp, fontFamily = mono) }
             else -> {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(CardData.temp(weather.tempC), color = accent, fontSize = 54.sp, fontWeight = FontWeight.Light, fontFamily = mono)
+                    Text(CardData.temp(weather.tempC), color = accent, fontSize = 54.sp, fontWeight = FontWeight.Light, fontFamily = mono ?: Sora)
                     Spacer(Modifier.width(14.dp))
                     Text(weather.glyph, color = accent, fontSize = 34.sp)
                 }
@@ -229,7 +242,7 @@ fun ScreenTimeCard(style: HomeStyle, data: ScreenTime?, allowed: Boolean, onAllo
             !allowed -> { Spacer(Modifier.height(10.dp)); Text("Tap to allow usage access", color = accent, fontSize = 16.sp, fontFamily = mono) }
             data == null -> { Spacer(Modifier.height(10.dp)); Text("Loading…", color = accent.copy(alpha = 0.7f), fontSize = 14.sp, fontFamily = mono) }
             else -> {
-                Text(CardData.duration(data.totalMs), color = accent, fontSize = 44.sp, fontWeight = FontWeight.Light, fontFamily = mono)
+                Text(CardData.duration(data.totalMs), color = accent, fontSize = 44.sp, fontWeight = FontWeight.Light, fontFamily = mono ?: Sora)
                 Text(
                     data.top.joinToString("  ·  ") { (n, ms) -> "$n ${CardData.duration(ms)}" }.ifEmpty { "No app use yet today" },
                     color = accent.copy(alpha = 0.7f), fontSize = 12.sp, fontFamily = mono, maxLines = 2,

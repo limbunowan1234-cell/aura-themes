@@ -29,6 +29,18 @@ import com.darjeelingwebstudio.aura.themes.launcher.AppActions
 import com.darjeelingwebstudio.aura.themes.launcher.AppCategory
 import com.darjeelingwebstudio.aura.themes.launcher.Accent
 import com.darjeelingwebstudio.aura.themes.launcher.AgendaCard
+import com.darjeelingwebstudio.aura.themes.launcher.AnalogClockCard
+import com.darjeelingwebstudio.aura.themes.launcher.BigDateCard
+import com.darjeelingwebstudio.aura.themes.launcher.ControlCenter
+import com.darjeelingwebstudio.aura.themes.launcher.CountdownCard
+import com.darjeelingwebstudio.aura.themes.launcher.CountdownEvent
+import com.darjeelingwebstudio.aura.themes.launcher.DEFAULT_WORLD
+import com.darjeelingwebstudio.aura.themes.launcher.MonthCard
+import com.darjeelingwebstudio.aura.themes.launcher.SystemCard
+import com.darjeelingwebstudio.aura.themes.launcher.TogglesCard
+import com.darjeelingwebstudio.aura.themes.launcher.WorldClockCard
+import com.darjeelingwebstudio.aura.themes.launcher.YearProgressCard
+import com.darjeelingwebstudio.aura.themes.launcher.standardToggles
 import com.darjeelingwebstudio.aura.themes.launcher.AgendaItem
 import com.darjeelingwebstudio.aura.themes.launcher.CardKind
 import com.darjeelingwebstudio.aura.themes.launcher.GestureSlot
@@ -217,6 +229,14 @@ class ScreensTest {
             CardKind.WEATHER -> WeatherCard(style, sampleWeather, true) {}
             CardKind.AGENDA -> AgendaCard(style, sampleAgenda, true, {}, {})
             CardKind.NOTE -> NoteCard(style, "Send GorkhaTV invoice\nBuy milk on the way home") {}
+            CardKind.BIG_DATE -> BigDateCard(style, now)
+            CardKind.ANALOG -> AnalogClockCard(style, now)
+            CardKind.WORLD -> WorldClockCard(style, now, DEFAULT_WORLD) {}
+            CardKind.MONTH -> MonthCard(style, now)
+            CardKind.COUNTDOWN -> CountdownCard(style, now, CountdownEvent("Dashain", java.time.LocalDate.of(2027, 10, 9))) {}
+            CardKind.YEAR -> YearProgressCard(style, now)
+            CardKind.SYSTEM -> SystemCard(style, stats)
+            CardKind.TOGGLES -> TogglesCard(style, standardToggles(true) {})
             CardKind.SCREEN_TIME -> ScreenTimeCard(style, ScreenTime(8_040_000, listOf("WhatsApp" to 2_880_000L, "YouTube" to 1_860_000L, "Chrome" to 1_200_000L)), true) {}
         }
     }
@@ -226,7 +246,7 @@ class ScreensTest {
         val icons = IconProvider(LocalContext.current)
         androidx.compose.runtime.CompositionLocalProvider(LocalAccent provides accent) {
             Box(Modifier.fillMaxSize()) {
-                LiveBackground(style, frozenSeconds = 40f)
+                LiveBackground(style, frozenSeconds = 40f, compact = card != null)
                 val pages = if (card == null) emptyList() else listOf(StackPage.Card(card), StackPage.Sample("x", 150), StackPage.Sample("y", 150))
                 StyledHome(
                     HomeUi(
@@ -243,6 +263,41 @@ class ScreensTest {
     private fun styleShot(style: HomeStyle, name: String, favs: List<AppEntry> = dock, card: CardKind? = null, accent: androidx.compose.ui.graphics.Color? = null) {
         rule.setContent { AuraAppTheme { Styled(style, favs, card, accent) } }
         shot(name)
+    }
+
+    /** Several cards stacked vertically, to show many widgets in one screenshot. */
+    private fun gallery(style: HomeStyle, name: String, kinds: List<CardKind>, accent: androidx.compose.ui.graphics.Color? = null) {
+        rule.setContent {
+            AuraAppTheme {
+                androidx.compose.runtime.CompositionLocalProvider(LocalAccent provides accent) {
+                    Box(Modifier.fillMaxSize()) {
+                        LiveBackground(style, frozenSeconds = 40f, compact = true)
+                        androidx.compose.foundation.layout.Column(
+                            Modifier.fillMaxSize().padding(top = 36.dp),
+                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                        ) { kinds.forEach { Card(style, it) } }
+                    }
+                }
+            }
+        }
+        shot(name)
+    }
+
+    @Test fun s26_bigDate() = styleShot(HomeStyle.TEXT, "26-widget-big-date", text, CardKind.BIG_DATE)
+    @Test fun s27_bigDateGlass() = gallery(HomeStyle.GLASS, "27-widgets-glass", listOf(CardKind.BIG_DATE, CardKind.ANALOG, CardKind.COUNTDOWN))
+    @Test fun s28_hudWidgets() = gallery(HomeStyle.HUD, "28-widgets-hud", listOf(CardKind.SYSTEM, CardKind.WORLD, CardKind.YEAR, CardKind.TOGGLES))
+    @Test fun s29_month() = gallery(HomeStyle.TEXT, "29-widgets-month", listOf(CardKind.MONTH, CardKind.ANALOG, CardKind.YEAR), Accent.VIOLET.color)
+    @Test fun s30_terminalDate() = gallery(HomeStyle.TERMINAL, "30-widgets-terminal", listOf(CardKind.BIG_DATE, CardKind.WORLD, CardKind.TOGGLES))
+    @Test fun s31_controlCenter() {
+        rule.setContent {
+            AuraAppTheme {
+                Box(Modifier.fillMaxSize()) {
+                    LiveBackground(HomeStyle.GLASS, frozenSeconds = 40f)
+                    ControlCenter(HomeStyle.GLASS, now, stats, true, "Send GorkhaTV invoice\nBuy milk on the way home", {}, {}, {})
+                }
+            }
+        }
+        shot("31-control-center")
     }
 
     @Test fun s18_terminal() = styleShot(HomeStyle.TERMINAL, "18-style-terminal", text)

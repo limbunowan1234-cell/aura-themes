@@ -34,7 +34,7 @@ enum class GestureSlot(val key: String, val label: String, val default: String) 
     SWIPE_LEFT("swipe_left", "Swipe left", "camera"),
     SWIPE_RIGHT("swipe_right", "Swipe right", "phone"),
     SWIPE_UP("swipe_up", "Swipe up", "drawer"),
-    SWIPE_DOWN("swipe_down", "Swipe down", "notifications"),
+    SWIPE_DOWN("swipe_down", "Swipe down", "control"),
     DOUBLE_TAP("double_tap_action", "Double-tap", "lock"),
 }
 
@@ -43,7 +43,8 @@ object GestureActions {
         "none" to "Do nothing",
         "drawer" to "All apps",
         "search" to "Search (keyboard open)",
-        "notifications" to "Notifications",
+        "control" to "Control Center (Launcher AD)",
+        "notifications" to "Android notifications",
         "lock" to "Lock screen",
         "torch" to "Flashlight on/off",
         "camera" to "Camera",
@@ -104,7 +105,7 @@ class LauncherPrefs(context: Context) {
 
     /** Built-in cards in the widget stack, in order (see [CardKind]). */
     var cards: List<String>
-        get() = DockCodec.decode(sp.getString("cards", null))
+        get() = if (sp.contains("cards")) DockCodec.decode(sp.getString("cards", null)) else listOf("bigdate")
         set(value) = sp.edit().putString("cards", DockCodec.encode(value)).apply()
 
     var usage: MutableMap<String, IntArray>
@@ -114,6 +115,18 @@ class LauncherPrefs(context: Context) {
     var note: String
         get() = sp.getString("note", "") ?: ""
         set(value) = sp.edit().putString("note", value).apply()
+
+    var worldCities: List<String>
+        get() = if (sp.contains("world")) DockCodec.decode(sp.getString("world", null)) else DEFAULT_WORLD
+        set(value) = sp.edit().putString("world", DockCodec.encode(value)).apply()
+
+    var countdown: String?
+        get() = sp.getString("countdown", null)
+        set(value) = sp.edit().putString("countdown", value).apply()
+
+    var autoRotate: Boolean
+        get() = sp.getBoolean("auto_rotate", false)
+        set(value) = sp.edit().putBoolean("auto_rotate", value).apply()
 
     var weatherCache: String?
         get() = sp.getString("weather_cache", null)

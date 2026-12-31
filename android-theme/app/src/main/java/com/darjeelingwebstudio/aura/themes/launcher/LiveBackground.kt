@@ -37,7 +37,8 @@ import kotlin.random.Random
  * [frozenSeconds] draws a fixed frame (screenshot tests).
  */
 @Composable
-fun LiveBackground(style: HomeStyle, modifier: Modifier = Modifier, frozenSeconds: Float? = null) {
+/** [compact]: widgets are on screen, so the Text style's eclipse shrinks into the top-right corner. */
+fun LiveBackground(style: HomeStyle, modifier: Modifier = Modifier, frozenSeconds: Float? = null, compact: Boolean = false) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val state by lifecycle.currentStateAsState()
@@ -83,14 +84,15 @@ fun LiveBackground(style: HomeStyle, modifier: Modifier = Modifier, frozenSecond
             HomeStyle.TERMINAL -> drawRain(t, tiltX, drops, accent)
             HomeStyle.GLASS -> drawAurora(t, tiltX, tiltY)
             // Ring sits in each layout's empty space: under the clock for Text, behind the clock for Orbit.
-            HomeStyle.TEXT -> drawSpace(t, tiltX, tiltY, stars, rays, ringAt = 0.47f, radius = 0.21f)
+            HomeStyle.TEXT -> if (compact) drawSpace(t, tiltX, tiltY, stars, rays, ringAt = 0.115f, radius = 0.085f, ringX = 0.8f)
+                else drawSpace(t, tiltX, tiltY, stars, rays, ringAt = 0.47f, radius = 0.21f)
             HomeStyle.ORBIT -> drawSpace(t, tiltX, tiltY, stars, rays, ringAt = 0.36f)
             else -> drawSpace(t, tiltX, tiltY, stars, rays, ringAt = 0.27f)
         }
     }
 }
 
-private fun DrawScope.drawSpace(t: Float, tx: Float, ty: Float, stars: List<FloatArray>, rays: List<FloatArray>, ringAt: Float, radius: Float = 0.26f) {
+private fun DrawScope.drawSpace(t: Float, tx: Float, ty: Float, stars: List<FloatArray>, rays: List<FloatArray>, ringAt: Float, radius: Float = 0.26f, ringX: Float = 0.5f) {
     drawRect(Color(0xFF020203))
     val w = size.width; val h = size.height
     for (s in stars) {
@@ -100,7 +102,7 @@ private fun DrawScope.drawSpace(t: Float, tx: Float, ty: Float, stars: List<Floa
         val twinkle = 0.45f + 0.55f * (0.5f + 0.5f * sin(t * (0.6f + s[3] * 1.8f) + s[3] * 20f))
         drawCircle(Color.White.copy(alpha = 0.18f + 0.6f * depth * twinkle), radius = 0.6f + 1.6f * depth, center = Offset(x, y))
     }
-    val c = Offset(w / 2 + tx * 18f, h * ringAt + ty * 18f)
+    val c = Offset(w * ringX + tx * 18f, h * ringAt + ty * 18f)
     val r = min(w, h) * radius
     drawCircle(
         Brush.radialGradient(listOf(Color(0x55FFF6E8), Color(0x18FFF6E8), Color.Transparent), center = c, radius = r * 2.6f),

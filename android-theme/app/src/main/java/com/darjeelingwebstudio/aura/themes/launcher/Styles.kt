@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -56,6 +57,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.darjeelingwebstudio.aura.themes.ui.Aura
+import com.darjeelingwebstudio.aura.themes.ui.Inter
+import com.darjeelingwebstudio.aura.themes.ui.Sora
 import com.darjeelingwebstudio.aura.themes.widget.EclipseWidget
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -227,21 +230,52 @@ private fun EmptyFavouritesHint(ui: HomeUi, color: Color = Aura.Dim) {
 private fun TextHome(ui: HomeUi) {
     val context = LocalContext.current
     val ink = ui.style.accent
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 32.dp)) {
-        Spacer(Modifier.height(18.dp))
-        ui.stats?.let { Text(statsLine(it), color = ink.copy(alpha = 0.6f), fontSize = 11.sp, fontFamily = Mono, letterSpacing = 0.3.sp) }
-        Spacer(Modifier.height(36.dp))
-        Text(clockText(context, ui.now), color = ink, fontSize = 88.sp, fontWeight = FontWeight.Thin, lineHeight = 88.sp)
-        Text(dateText(ui.now).lowercase(), color = ink.copy(alpha = 0.6f), fontSize = 17.sp, fontWeight = FontWeight.Light)
-        ui.widgets?.let { Spacer(Modifier.height(24.dp)); Box(Modifier.offset(x = (-20).dp).fillMaxWidth()) { it() } }
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {
+        Spacer(Modifier.height(16.dp))
+        // The clock is a widget card, matching the cards in the stack below it.
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(TextCardFill)
+                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(28.dp))
+                .padding(horizontal = 22.dp, vertical = 18.dp),
+        ) {
+            Text(
+                EclipseWidget.greeting(hourOf(ui.now)).uppercase(), color = ink.copy(alpha = 0.55f),
+                fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 11.sp, letterSpacing = 2.sp,
+            )
+            Text(clockText(context, ui.now), color = ink, fontFamily = Sora, fontSize = 80.sp, fontWeight = FontWeight.Light, lineHeight = 86.sp)
+            Text(dateText(ui.now), color = ink.copy(alpha = 0.75f), fontFamily = Inter, fontSize = 16.sp, fontWeight = FontWeight.Normal)
+            ui.stats?.let {
+                Spacer(Modifier.height(14.dp))
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.08f)))
+                Spacer(Modifier.height(10.dp))
+                Text(statsLine(it), color = ink.copy(alpha = 0.55f), fontSize = 11.sp, fontFamily = Inter, letterSpacing = 0.3.sp, maxLines = 1)
+            }
+        }
+        ui.widgets?.let {
+            Spacer(Modifier.height(12.dp))
+            // Cards carry 12dp side padding; widen by that so their edges line up with the clock card.
+            Box(
+                Modifier.layout { m, c ->
+                    val p = 12.dp.roundToPx()
+                    val w = c.maxWidth + 2 * p
+                    val placeable = m.measure(c.copy(minWidth = w, maxWidth = w))
+                    layout(c.maxWidth, placeable.height) { placeable.place(-p, 0) }
+                },
+            ) { it() }
+        }
         Spacer(Modifier.weight(1f))
-        ui.favourites.forEach { AppText(it, ui.actions, size = 30.sp, color = ink) }
+        Column(Modifier.padding(horizontal = 12.dp)) {
+            ui.favourites.forEach { AppText(it, ui.actions, size = 28.sp, color = ink, family = Sora) }
+        }
         EmptyFavouritesHint(ui)
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(22.dp))
         SearchPill(HomeStyle.TEXT, ui.onSearch)
         Spacer(Modifier.height(14.dp))
     }
 }
+
+/** Charcoal from the brand palette, see-through so the eclipse glows behind it. */
+internal val TextCardFill = Color(0xB82A2A2A)
 
 // ------------------------------------------------------------------ HUD
 
@@ -436,7 +470,7 @@ private fun OrbitHome(ui: HomeUi) {
             Modifier.offset { IntOffset(0, (cy - with(density) { 46.dp.toPx() }).roundToInt()) }.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(clockText(context, ui.now), color = Aura.Ink, fontSize = 48.sp, fontWeight = FontWeight.Thin, lineHeight = 50.sp)
+            Text(clockText(context, ui.now), color = Aura.Ink, fontSize = 48.sp, fontWeight = FontWeight.ExtraLight, lineHeight = 50.sp, fontFamily = Sora)
             Text(dateText(ui.now, "EEE d MMM").uppercase(), color = Aura.Dim, fontSize = 11.sp, letterSpacing = 2.sp)
             ui.stats?.let { if (it.battery >= 0) Text("${it.battery}%" + if (it.charging) " ⚡" else "", color = Aura.Faint, fontSize = 11.sp) }
         }
@@ -498,7 +532,7 @@ private fun GlassHome(ui: HomeUi) {
         GlassCard(Modifier.fillMaxWidth(), padding = 22) {
             Text(EclipseWidget.greeting(hourOf(ui.now)), color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp)
             Text(
-                clockText(context, ui.now), color = Color.White, fontSize = 76.sp, fontWeight = FontWeight.ExtraLight, lineHeight = 78.sp,
+                clockText(context, ui.now), color = Color.White, fontSize = 76.sp, fontWeight = FontWeight.ExtraLight, lineHeight = 78.sp, fontFamily = Sora,
                 style = TextStyle(shadow = Shadow(Neon.Purple.copy(alpha = 0.8f), blurRadius = 30f)),
             )
             Text(dateText(ui.now), color = Color.White.copy(alpha = 0.7f), fontSize = 15.sp)
