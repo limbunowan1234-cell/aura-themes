@@ -6,6 +6,8 @@
     <!-- Launcher: swipe down for notifications, and the Uninstall option on app long-press. -->
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Command search: people. Asked only when you tap "Allow contacts" in search. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
 
     <!-- Icon coverage: see which installed apps the icon pack themes. Launchable apps only. -->
     <queries>
@@ -94,6 +96,20 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- Double-tap to lock. Switched on by the user in Accessibility; reads no screen content. -->
+        <service
+            android:name=".launcher.LockService"
+            android:exported="true"
+            android:label="@string/lock_service_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/lock_service" />
+        </service>
 
         <receiver
             android:name=".widget.EclipseWidget"

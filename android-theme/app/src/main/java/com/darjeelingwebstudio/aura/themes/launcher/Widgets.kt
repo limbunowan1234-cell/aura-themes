@@ -137,7 +137,13 @@ class WidgetController(private val activity: ComponentActivity) {
     }
 
     /** Tell the widget how big it is, so it picks the right layout. */
+    private val reported = mutableMapOf<Int, Pair<Int, Int>>()
+
+    /** Tells the widget its size; only when it actually changed. */
     fun reportSize(view: AppWidgetHostView, widthDp: Float, heightDp: Float) {
+        val size = widthDp.toInt() to heightDp.toInt()
+        if (reported[view.appWidgetId] == size) return
+        reported[view.appWidgetId] = size
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             view.updateAppWidgetSize(Bundle(), listOf(SizeF(widthDp, heightDp)))
         } else {

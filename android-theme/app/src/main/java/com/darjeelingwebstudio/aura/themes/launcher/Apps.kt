@@ -21,6 +21,8 @@ data class AppEntry(
     val userSerial: Long,
     /** null only for sample apps in screenshot tests. */
     val info: LauncherActivityInfo?,
+    /** Drawer group, see [AppCategory]. */
+    val category: String = AppCategory.OTHER,
 ) {
     /** Stable id used for the dock and the icon cache. */
     val key: String get() = "${component.flattenToShortString()}|$userSerial"
@@ -36,7 +38,8 @@ class AppsRepository(private val context: Context) {
         return launcherApps.profiles.flatMap { user ->
             val serial = users.getSerialNumberForUser(user)
             launcherApps.getActivityList(null, user).map { info ->
-                AppEntry(info.label.toString(), info.componentName, user, serial, info)
+                val pkg = info.componentName.packageName
+                AppEntry(info.label.toString(), info.componentName, user, serial, info, AppCategory.of(info.applicationInfo.category, pkg))
             }
         }
             .sortedWith(compareBy({ it.label.lowercase() }, { it.userSerial }))
@@ -87,5 +90,43 @@ class AppsRepository(private val context: Context) {
             val pkg = pm.resolveActivity(intent, 0)?.activityInfo?.packageName ?: return@mapNotNull null
             mine.firstOrNull { it.component.packageName == pkg }
         }.distinctBy { it.key }
+    }
+}
+
+/** Automatic drawer groups (like Smart Launcher): the app's own category, else a guess from its package. */
+object AppCategory {
+    const val OTHER = "Other"
+    val ORDER = listOf("Social", "Chat", "Media", "Music", "Photos", "Games", "Shopping", "Money", "Travel", "News", "Work", "Tools", OTHER)
+
+    private val hints = listOf(
+        "Chat" to listOf("whatsapp", "telegram", "messag", "signal", "sms", "mms", "dialer", "contacts", "skype", "discord"),
+        "Social" to listOf("facebook", "instagram", "twitter", "snapchat", "linkedin", "reddit", "threads", "pinterest", "sharechat", "moj"),
+        "Music" to listOf("spotify", "music", "gaana", "jiosaavn", "wynk", "soundcloud", "podcast", "radio"),
+        "Media" to listOf("youtube", "netflix", "hotstar", "primevideo", "video", "player", "mxtech", "jiocinema", "zee5", "sonyliv", "twitch"),
+        "Photos" to listOf("camera", "gallery", "photo", "snapseed", "lightroom", "picsart", "canva"),
+        "Games" to listOf("game", "pubg", "bgmi", "freefire", "supercell", "ludo", "chess", "roblox"),
+        "Shopping" to listOf("amazon", "flipkart", "myntra", "meesho", "swiggy", "zomato", "blinkit", "zepto", "bigbasket", "ajio", "nykaa"),
+        "Money" to listOf("pay", "upi", "bank", "wallet", "paytm", "phonepe", "zerodha", "groww", "sbi", "hdfc", "icici", "finance"),
+        "Travel" to listOf("maps", "uber", "olacabs", "rapido", "irctc", "makemytrip", "goibibo", "airbnb", "booking", "redbus"),
+        "News" to listOf("news", "inshorts", "dailyhunt", "khabar", "times"),
+        "Work" to listOf("gmail", "mail", "outlook", "docs", "sheets", "slides", "drive", "office", "teams", "zoom", "meet", "slack", "notion", "calendar", "keep", "notes"),
+        "Tools" to listOf("settings", "clock", "calculator", "files", "myfiles", "weather", "health", "chrome", "browser", "firefox", "vpn", "launcher", "playstore", "vending"),
+    )
+
+    fun of(androidCategory: Int, pkg: String): String {
+        val p = pkg.lowercase()
+        hints.firstOrNull { (_, words) -> words.any { p.contains(it) } }?.let { return it.first }
+        return when (androidCategory) {
+            0 -> "Games"          // CATEGORY_GAME
+            1 -> "Music"          // CATEGORY_AUDIO
+            2 -> "Media"          // CATEGORY_VIDEO
+            3 -> "Photos"         // CATEGORY_IMAGE
+            4 -> "Social"         // CATEGORY_SOCIAL
+            5 -> "News"           // CATEGORY_NEWS
+            6 -> "Travel"         // CATEGORY_MAPS
+            7 -> "Work"           // CATEGORY_PRODUCTIVITY
+            8 -> "Tools"          // CATEGORY_ACCESSIBILITY
+            else -> OTHER
+        }
     }
 }

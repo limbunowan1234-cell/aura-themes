@@ -26,7 +26,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.ui.draw.clip
 import androidx.test.core.app.ApplicationProvider
 import com.darjeelingwebstudio.aura.themes.launcher.AppActions
-import com.darjeelingwebstudio.aura.themes.launcher.AppDrawer
+import com.darjeelingwebstudio.aura.themes.launcher.AppCategory
+import com.darjeelingwebstudio.aura.themes.launcher.Command
+import com.darjeelingwebstudio.aura.themes.launcher.CommandDrawer
+import com.darjeelingwebstudio.aura.themes.launcher.GestureSettings
+import com.darjeelingwebstudio.aura.themes.launcher.GestureTrail
+import com.darjeelingwebstudio.aura.themes.launcher.HomeStyle
+import com.darjeelingwebstudio.aura.themes.launcher.HomeUi
+import com.darjeelingwebstudio.aura.themes.launcher.LiveBackground
+import com.darjeelingwebstudio.aura.themes.launcher.Pt
+import com.darjeelingwebstudio.aura.themes.launcher.SavedGesture
+import com.darjeelingwebstudio.aura.themes.launcher.Stats
+import com.darjeelingwebstudio.aura.themes.launcher.StyledHome
+import com.darjeelingwebstudio.aura.themes.launcher.accent
 import com.darjeelingwebstudio.aura.themes.launcher.AppEntry
 import com.darjeelingwebstudio.aura.themes.launcher.HomeBody
 import com.darjeelingwebstudio.aura.themes.launcher.HomeMenu
@@ -90,7 +102,8 @@ class ScreensTest {
         "Weather" to "com.sec.android.daemonapp/com.sec.android.daemonapp.app.MainActivity",
         "Health" to "com.sec.android.app.shealth/com.sec.android.app.shealth.home.HomeActivity",
     ).map { (label, comp) ->
-        AppEntry(label, ComponentName.unflattenFromString(comp)!!, Process.myUserHandle(), 0, null)
+        val cn = ComponentName.unflattenFromString(comp)!!
+        AppEntry(label, cn, Process.myUserHandle(), 0, null, AppCategory.of(-1, cn.packageName))
     }.sortedBy { it.label.lowercase() }
 
     private val dock = listOf("Phone", "Messages", "Camera", "Chrome", "Settings").map { n -> sample.first { it.label == n } }
@@ -126,7 +139,7 @@ class ScreensTest {
                     }
                 }
             },
-            dock = dock, appsLoaded = true, icons = icons, actions = noop, swipeArea = Modifier, onOpenDrawer = {},
+            dock = dock, appsLoaded = true, icons = icons, actions = noop, swipeArea = Modifier, onOpenDrawer = {}, onSearch = {},
         )
     }
 
@@ -176,28 +189,100 @@ class ScreensTest {
         shot("01b-home-widget-slid")
     }
 
-    @Test fun s02_drawer() {
-        rule.setContent {
-            AuraAppTheme {
-                val icons = IconProvider(LocalContext.current)
-                Box(Modifier.fillMaxSize()) { Wallpaper(); AppDrawer(sample, icons, noop) {} }
-            }
+    private val stats = Stats(76, false, 54, 82L shl 30, 256L shl 30, 1_250_000, 41_000)
+    private val text = listOf("Phone", "WhatsApp", "Camera", "Spotify", "Maps").map { n -> sample.first { it.label == n } }
+
+    @Composable
+    private fun Styled(style: HomeStyle, favs: List<AppEntry> = dock) {
+        val icons = IconProvider(LocalContext.current)
+        Box(Modifier.fillMaxSize()) {
+            LiveBackground(style, frozenSeconds = 40f)
+            StyledHome(
+                HomeUi(
+                    style = style, now = 1798731780000L, stats = stats, favourites = favs, appsLoaded = true,
+                    icons = icons, actions = noop, animated = true, widgets = null, onSearch = {}, onOpenDrawer = {},
+                ),
+            )
         }
-        shot("02-all-apps")
     }
 
-    @Test fun s03_homeMenu() {
+    private fun styleShot(style: HomeStyle, name: String, favs: List<AppEntry> = dock) {
+        rule.setContent { AuraAppTheme { Styled(style, favs) } }
+        shot(name)
+    }
+
+    @Test fun s10_text() = styleShot(HomeStyle.TEXT, "10-style-text", text)
+    @Test fun s11_hud() = styleShot(HomeStyle.HUD, "11-style-hud", text)
+    @Test fun s12_orbit() = styleShot(HomeStyle.ORBIT, "12-style-orbit")
+    @Test fun s13_glass() = styleShot(HomeStyle.GLASS, "13-style-glass")
+
+    private fun drawer(style: HomeStyle, name: String, query: String = "") {
         rule.setContent {
             AuraAppTheme {
                 val icons = IconProvider(LocalContext.current)
                 Box(Modifier.fillMaxSize()) {
-                    Wallpaper()
-                    Home(icons)
-                    HomeMenu(true, true, {}, {}, {}, {}, {})
+                    LiveBackground(style, frozenSeconds = 40f)
+                    CommandDrawer(
+                        style = style, apps = sample, icons = icons, actions = noop, autoFocus = false,
+                        contactsAllowed = true,
+                        lookupContacts = { q -> if (q.startsWith("wa", true)) listOf(Command.Contact("Wangchuk Lepcha", "content://x")) else emptyList() },
+                        onCommand = {}, onClose = {}, initialQuery = query,
+                    )
+                }
+            }
+        }
+        shot(name)
+    }
+
+    @Test fun s02_drawer() = drawer(HomeStyle.TEXT, "02-all-apps")
+    @Test fun s02b_drawerIcons() = drawer(HomeStyle.GLASS, "02b-all-apps-icons")
+    @Test fun s14_search() = drawer(HomeStyle.TEXT, "14-search", "wa")
+    @Test fun s15_maths() = drawer(HomeStyle.HUD, "15-search-maths", "18% of 2450")
+
+    @Test fun s03_homeMenu() {
+        rule.setContent {
+            AuraAppTheme {
+                Box(Modifier.fillMaxSize()) {
+                    Styled(HomeStyle.TEXT, text)
+                    HomeMenu(
+                        HomeStyle.TEXT, animated = true, showStats = true, showClock = true, hasWidgets = true, hiddenCount = 2,
+                        onStyle = {}, onToggleAnimated = {}, onToggleStats = {}, onToggleClock = {}, onDismiss = {},
+                        onAddWidget = {}, onEditWidgets = {}, onGestures = {}, onHidden = {}, onOpenStudio = {},
+                    )
                 }
             }
         }
         shot("03-long-press-menu")
+    }
+
+    /** A "W" for WhatsApp and a circle for Camera. */
+    private val sampleW = listOf(Pt(0f, 0f), Pt(25f, 100f), Pt(50f, 30f), Pt(75f, 100f), Pt(100f, 0f))
+    private val sampleO = (0..32).map { val a = it / 32.0 * 2 * Math.PI; Pt((50 + 50 * Math.cos(a)).toFloat(), (50 + 50 * Math.sin(a)).toFloat()) }
+
+    @Test fun s16_gestures() {
+        rule.setContent {
+            AuraAppTheme {
+                GestureSettings(
+                    doubleTapLock = true, lockServiceOn = false, swipeLeftLabel = "Camera", swipeRightLabel = "Phone",
+                    gestures = listOf("WhatsApp" to SavedGesture("w", sampleW), "Camera" to SavedGesture("c", sampleO)),
+                    onDoubleTapLock = {}, onOpenAccessibility = {}, onPickSwipe = {}, onAddGesture = {}, onDeleteGesture = {}, onClose = {},
+                )
+            }
+        }
+        shot("16-gestures")
+    }
+
+    @Test fun s17_drawToOpen() {
+        rule.setContent {
+            AuraAppTheme {
+                Box(Modifier.fillMaxSize()) {
+                    Styled(HomeStyle.TEXT, text)
+                    val d = androidx.compose.ui.platform.LocalDensity.current.density
+                    GestureTrail(sampleW.map { androidx.compose.ui.geometry.Offset((90 + it.x * 2.3f) * d, (330 + it.y * 1.6f) * d) }, HomeStyle.TEXT.accent)
+                }
+            }
+        }
+        shot("17-draw-to-open")
     }
 
     @Test fun s04_widgetPicker() {

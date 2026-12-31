@@ -5,6 +5,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items as listItems
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -96,130 +99,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@Composable
-fun HomeScreen(homePresses: Int, widgets: WidgetController) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val repo = remember { AppsRepository(context) }
-    val icons = remember { IconProvider(context) }
-    val prefs = remember { LauncherPrefs(context) }
-
-    var apps by remember { mutableStateOf<List<AppEntry>>(emptyList()) }
-    var dockKeys by remember { mutableStateOf(prefs.dock ?: emptyList()) }
-    var drawerOpen by remember { mutableStateOf(false) }
-    var homeMenu by remember { mutableStateOf(false) }
-    var picker by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf(false) }
-    var showClock by remember { mutableStateOf(prefs.showClock) }
-
-    fun reload() = scope.launch {
-        val list = withContext(Dispatchers.IO) { repo.load() }
-        icons.clear()
-        apps = list
-        if (prefs.dock == null) {
-            dockKeys = repo.defaultDock(list).map { it.key }
-            prefs.dock = dockKeys
-        }
-    }
-
-    DisposableEffect(Unit) {
-        reload()
-        val cb = repo.register { reload() }
-        onDispose { repo.unregister(cb) }
-    }
-    LaunchedEffect(homePresses) { drawerOpen = false; homeMenu = false; picker = false; editing = false }
-
-    val byKey = apps.associateBy { it.key }
-    val dock = dockKeys.mapNotNull { byKey[it] }
-    fun setDock(keys: List<String>) { dockKeys = keys; prefs.dock = keys }
-    val actions = AppActions(
-        launch = { repo.launch(it) },
-        info = { repo.openAppInfo(it) },
-        uninstall = { repo.uninstall(it) },
-        inDock = { it.key in dockKeys },
-        toggleDock = { a -> setDock(if (a.key in dockKeys) DockCodec.remove(dockKeys, a.key) else DockCodec.add(dockKeys, a.key)) },
-    )
-
-    val swipe = with(LocalDensity.current) { 60.dp.toPx() }
-    val swipeArea = Modifier.pointerInput(Unit) {
-        var total = 0f
-        detectVerticalDragGestures(
-            onDragStart = { total = 0f },
-            onDragEnd = {
-                if (total < -swipe) drawerOpen = true
-                else if (total > swipe) expandNotifications(context)
-            },
-        ) { _, dy -> total += dy }
-    }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .pointerInput(Unit) { detectTapGestures(onLongPress = { homeMenu = true }) },
-    ) {
-        val pages = buildList {
-            if (showClock) add(StackPage.Clock)
-            widgets.placed.forEach { add(StackPage.Hosted(it)) }
-        }
-        HomeBody(
-            stack = {
-                WidgetStack(pages) { page, slide ->
-                    when (page) {
-                        is StackPage.Clock -> HomeWidget(Modifier.padding(horizontal = 28.dp))
-                        is StackPage.Hosted -> HostedWidget(widgets, page.widget, editing, slide)
-                        is StackPage.Sample -> Unit
-                    }
-                }
-            },
-            dock = dock,
-            appsLoaded = apps.isNotEmpty(),
-            icons = icons,
-            actions = actions,
-            swipeArea = swipeArea,
-            onOpenDrawer = { drawerOpen = true },
-        )
-
-        if (editing) {
-            Box(Modifier.fillMaxSize().statusBarsPadding().padding(12.dp), contentAlignment = Alignment.TopEnd) {
-                Button(
-                    onClick = { editing = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = Aura.Ink, contentColor = Aura.Black),
-                ) { Text("Done") }
-            }
-            BackHandler { editing = false }
-        }
-
-        AnimatedVisibility(
-            visible = drawerOpen,
-            enter = slideInVertically { it / 3 } + fadeIn(),
-            exit = slideOutVertically { it / 3 } + fadeOut(),
-        ) {
-            BackHandler { drawerOpen = false }
-            AppDrawer(apps, icons, actions, onClose = { drawerOpen = false })
-        }
-
-        if (picker) {
-            BackHandler { picker = false }
-            WidgetPicker(widgets, onPick = { info -> picker = false; widgets.add(info) }, onClose = { picker = false })
-        }
-
-        if (homeMenu) {
-            BackHandler { homeMenu = false }
-            HomeMenu(
-                showClock = showClock,
-                hasWidgets = widgets.placed.isNotEmpty(),
-                onDismiss = { homeMenu = false },
-                onAddWidget = { homeMenu = false; picker = true },
-                onEditWidgets = { homeMenu = false; editing = true },
-                onToggleClock = { showClock = !showClock; prefs.showClock = showClock; homeMenu = false },
-                onOpenStudio = {
-                    homeMenu = false
-                    context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                },
-            )
-        }
-    }
-}
-
 /** The home screen's visible layout. Also used by the screenshot tests. */
 @Composable
 internal fun HomeBody(
@@ -230,13 +109,18 @@ internal fun HomeBody(
     actions: AppActions,
     swipeArea: Modifier,
     onOpenDrawer: () -> Unit,
+    onSearch: (() -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         // Open wallpaper area: swipe up for apps, down for notifications.
         Spacer(Modifier.weight(1f).fillMaxWidth().then(swipeArea))
         Column(swipeArea.fillMaxWidth()) {
             stack()
-            Spacer(Modifier.height(24.dp))
+            if (onSearch != null) {
+                Spacer(Modifier.height(18.dp))
+                SearchPill(HomeStyle.ECLIPSE, onSearch, Modifier.padding(horizontal = 24.dp))
+            }
+            Spacer(Modifier.height(18.dp))
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
@@ -324,10 +208,27 @@ class AppActions(
     val uninstall: (AppEntry) -> Unit,
     val inDock: (AppEntry) -> Boolean,
     val toggleDock: (AppEntry) -> Unit,
+    val drawGesture: ((AppEntry) -> Unit)? = null,
+    val hide: ((AppEntry) -> Unit)? = null,
 )
 
+/** Long-press menu for an app, shared by every style. */
+@Composable
+fun AppMenu(expanded: Boolean, app: AppEntry, actions: AppActions, onDismiss: () -> Unit) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, containerColor = Aura.Raised) {
+        DropdownMenuItem(
+            text = { Text(if (actions.inDock(app)) "Remove from favourites" else "Add to favourites") },
+            onClick = { onDismiss(); actions.toggleDock(app) },
+        )
+        actions.drawGesture?.let { f -> DropdownMenuItem(text = { Text("Draw a gesture…") }, onClick = { onDismiss(); f(app) }) }
+        actions.hide?.let { f -> DropdownMenuItem(text = { Text("Hide app") }, onClick = { onDismiss(); f(app) }) }
+        DropdownMenuItem(text = { Text("App info") }, onClick = { onDismiss(); actions.info(app) })
+        DropdownMenuItem(text = { Text("Uninstall") }, onClick = { onDismiss(); actions.uninstall(app) })
+    }
+}
+
 /** Pulls down the notification shade (normal permission EXPAND_STATUS_BAR). Silently does nothing if blocked. */
-private fun expandNotifications(context: Context) {
+internal fun expandNotifications(context: Context) {
     try {
         @Suppress("WrongConstant")
         val sbm = context.getSystemService("statusbar") ?: return
@@ -439,79 +340,28 @@ internal fun AppIcon(app: AppEntry, icons: IconProvider, actions: AppActions, sh
                 )
             }
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Aura.Raised) {
-            DropdownMenuItem(
-                text = { Text(if (actions.inDock(app)) "Remove from dock" else "Add to dock") },
-                onClick = { menu = false; actions.toggleDock(app) },
-            )
-            DropdownMenuItem(text = { Text("App info") }, onClick = { menu = false; actions.info(app) })
-            DropdownMenuItem(text = { Text("Uninstall") }, onClick = { menu = false; actions.uninstall(app) })
-        }
-    }
-}
-
-// ------------------------------------------------------------------ drawer
-@Composable
-internal fun AppDrawer(apps: List<AppEntry>, icons: IconProvider, actions: AppActions, onClose: () -> Unit) {
-    var query by remember { mutableStateOf("") }
-    val focus = LocalFocusManager.current
-    val shown = if (query.isBlank()) apps else apps.filter { it.label.contains(query.trim(), ignoreCase = true) }
-    val closeDrag = with(LocalDensity.current) { 60.dp.toPx() }
-
-    Column(
-        Modifier.fillMaxSize().background(Color(0xF0050506)).statusBarsPadding().navigationBarsPadding().imePadding(),
-    ) {
-        Column(
-            Modifier.fillMaxWidth().pointerInput(Unit) {
-                var total = 0f
-                detectVerticalDragGestures(onDragStart = { total = 0f }, onDragEnd = { if (total > closeDrag) onClose() }) { _, dy -> total += dy }
-            }.padding(start = 20.dp, end = 20.dp, top = 12.dp),
-        ) {
-            Text("﹀", color = Aura.Faint, fontSize = 14.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
-            Text("All apps", color = Aura.Ink, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(10.dp))
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = { Text("Search ${apps.size} apps", color = Aura.Faint) },
-                singleLine = true,
-                shape = RoundedCornerShape(16.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                keyboardActions = KeyboardActions(onGo = {
-                    shown.firstOrNull()?.let { actions.launch(it); onClose() }
-                    focus.clearFocus()
-                }),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Aura.Dim, unfocusedBorderColor = Aura.Line,
-                    focusedTextColor = Aura.Ink, unfocusedTextColor = Aura.Ink, cursorColor = Aura.Ink,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(4),
-            contentPadding = PaddingValues(12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.weight(1f),
-        ) {
-            items(shown, key = { it.key }) { app ->
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    AppIcon(app, icons, actions, showLabel = true, size = 50.dp)
-                }
-            }
-        }
+        AppMenu(menu, app, actions) { menu = false }
     }
 }
 
 // ------------------------------------------------------------------ home menu
 @Composable
 internal fun HomeMenu(
+    style: HomeStyle,
+    animated: Boolean,
+    showStats: Boolean,
     showClock: Boolean,
     hasWidgets: Boolean,
+    hiddenCount: Int,
+    onStyle: (HomeStyle) -> Unit,
+    onToggleAnimated: () -> Unit,
+    onToggleStats: () -> Unit,
+    onToggleClock: () -> Unit,
     onDismiss: () -> Unit,
     onAddWidget: () -> Unit,
     onEditWidgets: () -> Unit,
-    onToggleClock: () -> Unit,
+    onGestures: () -> Unit,
+    onHidden: () -> Unit,
     onOpenStudio: () -> Unit,
 ) {
     Box(
@@ -519,32 +369,64 @@ internal fun HomeMenu(
         contentAlignment = Alignment.BottomCenter,
     ) {
         Column(
-            Modifier.navigationBarsPadding().padding(16.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp)).background(Aura.Surface)
-                .border(1.dp, Aura.Line, RoundedCornerShape(24.dp)).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.navigationBarsPadding().padding(12.dp).fillMaxWidth()
+                .clip(RoundedCornerShape(26.dp)).background(Aura.Surface)
+                .border(1.dp, Aura.Line, RoundedCornerShape(26.dp))
+                .pointerInput(Unit) { detectTapGestures { } }
+                .verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Launcher AD", color = Aura.Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-            Button(
-                onClick = onAddWidget, modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Aura.Ink, contentColor = Aura.Black),
-            ) { Text("Add widget") }
-            if (hasWidgets) OutlinedButton(onClick = onEditWidgets, modifier = Modifier.fillMaxWidth()) { Text("Edit widgets") }
-            OutlinedButton(onClick = onToggleClock, modifier = Modifier.fillMaxWidth()) {
-                Text(if (showClock) "Hide Eclipse clock" else "Show Eclipse clock")
+            Text("HOME STYLE", color = Aura.Faint, fontSize = 11.sp, letterSpacing = 1.5.sp)
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HomeStyle.entries.forEach { s ->
+                    val on = s == style
+                    Column(
+                        Modifier.width(104.dp).clip(RoundedCornerShape(16.dp))
+                            .background(if (on) Aura.Ink else Aura.Raised)
+                            .clickable { onStyle(s) }.padding(12.dp),
+                    ) {
+                        Text(s.label, color = if (on) Aura.Black else Aura.Ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(s.blurb, color = if (on) Aura.Black.copy(alpha = 0.7f) else Aura.Dim, fontSize = 11.sp, lineHeight = 14.sp)
+                    }
+                }
             }
-            OutlinedButton(onClick = onOpenStudio, modifier = Modifier.fillMaxWidth()) { Text("Wallpapers, themes & settings") }
-            Text(
-                "Swipe up for all apps · swipe down for notifications · long-press an app to add it to the dock",
-                color = Aura.Dim, fontSize = 12.sp,
-            )
+            Spacer(Modifier.height(4.dp))
+            MenuToggle("Animated background", "Moving space scene that reacts to tilt", animated, onToggleAnimated)
+            MenuToggle("Live stats", "Battery, RAM, storage, network speed", showStats, onToggleStats)
+            if (style == HomeStyle.ECLIPSE) MenuToggle("Eclipse clock", null, showClock, onToggleClock)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onAddWidget, modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = Aura.Ink, contentColor = Aura.Black),
+                ) { Text("Add widget") }
+                if (hasWidgets) OutlinedButton(onClick = onEditWidgets, modifier = Modifier.weight(1f)) { Text("Edit widgets") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onGestures, modifier = Modifier.weight(1f)) { Text("Gestures") }
+                OutlinedButton(onClick = onHidden, modifier = Modifier.weight(1f)) { Text(if (hiddenCount > 0) "Hidden ($hiddenCount)" else "Hidden apps") }
+            }
+            OutlinedButton(onClick = onOpenStudio, modifier = Modifier.fillMaxWidth()) { Text("Wallpapers, themes & icons") }
         }
+    }
+}
+
+@Composable
+private fun MenuToggle(title: String, sub: String?, on: Boolean, onToggle: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onToggle).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Aura.Ink, fontSize = 15.sp)
+            if (sub != null) Text(sub, color = Aura.Dim, fontSize = 11.sp)
+        }
+        androidx.compose.material3.Switch(
+            checked = on, onCheckedChange = { onToggle() },
+            colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = Aura.Ink, checkedThumbColor = Aura.Black),
+        )
     }
 }
 
 // ------------------------------------------------------------------ hosted widgets
 @Composable
-private fun HostedWidget(widgets: WidgetController, w: PlacedWidget, editing: Boolean, slide: (Int) -> Unit) {
+internal fun HostedWidget(widgets: WidgetController, w: PlacedWidget, editing: Boolean, slide: (Int) -> Unit) {
     val density = LocalDensity.current
     Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(w.heightDp.dp)) {
         AndroidView(
@@ -579,7 +461,7 @@ private fun HostedWidget(widgets: WidgetController, w: PlacedWidget, editing: Bo
 internal class ProviderRow(val key: String, val info: AppWidgetProviderInfo?, val label: String, val app: String, val preview: ImageBitmap?)
 
 @Composable
-private fun WidgetPicker(widgets: WidgetController, onPick: (AppWidgetProviderInfo) -> Unit, onClose: () -> Unit) {
+internal fun WidgetPicker(widgets: WidgetController, onPick: (AppWidgetProviderInfo) -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     val rows by produceState<List<ProviderRow>?>(null) {
         value = withContext(Dispatchers.IO) {

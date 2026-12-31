@@ -3,4 +3,6 @@
     <string name="app_name">Launcher AD</string>
     <string name="widget_name">AD Eclipse</string>
     <string name="widget_description">Time, date, battery and a greeting in the Eclipse style</string>
+    <string name="lock_service_name">Launcher AD Lock</string>
+    <string name="lock_service_description">Lets you double-tap an empty part of the Launcher AD home screen to turn the screen off. It does not read or collect anything on your screen.</string>
 </resources>

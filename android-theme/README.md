@@ -5,15 +5,21 @@ Samsung Galaxy (target: S24, Android 16). No other launcher needed. It shares it
 
 ## Screens
 
-Rendered from the real Compose UI at Galaxy S24 size (`./gradlew testDebugUnitTest --tests '*ScreensTest*' -Pscreens`, output in `app/build/screens/`). Sample apps stand in for installed ones.
+Rendered from the real Compose UI at Galaxy S24 size (`./gradlew testDebugUnitTest --tests '*ScreensTest*' -Pscreens`, output in `app/build/screens/`). Sample apps and stats stand in for real ones.
 
-| Home | Widget stack slid | All apps | Long-press | Add widget |
-|---|---|---|---|---|
-| ![](screens/01-home.jpg) | ![](screens/01b-home-widget-slid.jpg) | ![](screens/02-all-apps.jpg) | ![](screens/03-long-press-menu.jpg) | ![](screens/04-add-widget.jpg) |
+**Five home styles** (long-press home → Home style):
 
-| First open | Themes | Wallpapers | Icons | Preview |
+| Text | HUD | Orbit | Glass | Eclipse |
 |---|---|---|---|---|
-| ![](screens/05-first-open.jpg) | ![](screens/06-settings-themes.jpg) | ![](screens/07-settings-wallpapers.jpg) | ![](screens/08-settings-icons.jpg) | ![](screens/09-wallpaper-preview.jpg) |
+| ![](screens/10-style-text.jpg) | ![](screens/11-style-hud.jpg) | ![](screens/12-style-orbit.jpg) | ![](screens/13-style-glass.jpg) | ![](screens/01-home.jpg) |
+
+| All apps (A–Z bar, categories) | With icons | Search | Maths | Menu | Gestures | Draw to open |
+|---|---|---|---|---|---|---|
+| ![](screens/02-all-apps.jpg) | ![](screens/02b-all-apps-icons.jpg) | ![](screens/14-search.jpg) | ![](screens/15-search-maths.jpg) | ![](screens/03-long-press-menu.jpg) | ![](screens/16-gestures.jpg) | ![](screens/17-draw-to-open.jpg) |
+
+| Widget stack slid | Add widget | First open | Themes | Wallpapers | Icons | Preview |
+|---|---|---|---|---|---|---|
+| ![](screens/01b-home-widget-slid.jpg) | ![](screens/04-add-widget.jpg) | ![](screens/05-first-open.jpg) | ![](screens/06-settings-themes.jpg) | ![](screens/07-settings-wallpapers.jpg) | ![](screens/08-settings-icons.jpg) | ![](screens/09-wallpaper-preview.jpg) |
 
 If Maven Central rate-limits Robolectric's downloads, add `-ProbolectricRepo=https://maven-central.storage-download.googleapis.com/maven2`.
 
@@ -21,6 +27,12 @@ If Maven Central rate-limits Robolectric's downloads, add `-ProbolectricRepo=htt
 
 | | |
 |---|---|
+| **5 home styles** | **Text** (words only, Olauncher/Niagara-like), **HUD** (sci-fi gauges for battery/RAM/storage, network speed, seconds), **Orbit** (favourites circle the eclipse; drag to spin), **Glass** (frosted neon cards), **Eclipse** (icon dock + clock). Switch any time from the long-press menu. |
+| **Command search** | One box: apps (prefix, initials like "yt", skipped letters like "wtsp"), maths ("18% of 2450"), contacts (after you allow it), 18 settings pages ("brightness" → Display), web search. Keyboard Go runs the top result; tap an answer to copy it. |
+| **App drawer** | A–Z letter bar (tap or slide), automatic categories (Social, Chat, Media, Money…), hidden apps. |
+| **Live stats** | Battery, RAM, storage free, network ↓/↑, updated every second only while home is in front. |
+| **Gestures** | Double-tap to lock (needs the "Launcher AD Lock" accessibility switch; Android may first need App info → ⋮ → Allow restricted settings for APK installs), swipe left/right open any app (default Camera/Phone), swipe up = apps, down = notifications, and **draw a shape** to open an app (long-press app → Draw a gesture). |
+| **Animated background** | Moving star field + eclipse corona (HUD: scanning grid, Glass: aurora), shifts as you tilt the phone; pauses when home isn't visible. Off = your wallpaper. |
 | **Home screen** | Your wallpaper, a slideable widget stack (Eclipse clock + any widgets, page dots) and a 5-app dock. |
 | **Automatic setup** | Opening Launcher AD goes straight to Android's "Set as default home" dialog (no setup screens). After you accept, the Eclipse wallpapers are set on home + lock and the new home screen opens. If a phone doesn't show the dialog, the system Home-app setting opens instead. Android always requires that one confirmation. |
 | **Any app's widgets** | Long-press home → **Add widget** lists every installed widget (weather, calendar, music, search…). Android asks once to allow Launcher AD to create widgets, then the widget's own setup screen if it has one. Widgets join the stack: swipe left/right between them, even over clickable widgets. **Edit widgets**: ◀ ▶ reorder, 4 sizes, remove. |
